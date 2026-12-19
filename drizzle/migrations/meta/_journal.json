@@ -8,6 +8,13 @@
       "when": 1797714263547,
       "tag": "0000_restore_abstract_personal_accounts",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797714529936,
+      "tag": "0001_restrict_abstract_table_grants",
+      "breakpoints": true
     }
   ]
 }

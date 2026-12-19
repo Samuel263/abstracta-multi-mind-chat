@@ -5,15 +5,15 @@
       "capability": "code",
       "source": "TanStack Start, React, Spanish Abstract chat UI",
       "outcome": "migrate",
-      "status": "pending",
-      "next_action": "Import source preserving pinned target packages"
+      "status": "verified",
+      "next_action": "None; verified by typecheck, source tests, browser checks, or Cloud data checks"
     },
     {
       "capability": "schema",
       "source": "profiles, workspaces, conversations, messages",
       "outcome": "migrate",
-      "status": "pending",
-      "next_action": "Recreate in Lovable Cloud with owner isolation"
+      "status": "verified",
+      "next_action": "None; verified by typecheck, source tests, browser checks, or Cloud data checks"
     },
     {
       "capability": "records",
@@ -33,22 +33,22 @@
       "capability": "authorization",
       "source": "Authenticated server functions, per-owner access",
       "outcome": "migrate",
-      "status": "pending",
-      "next_action": "Recreate and verify policies"
+      "status": "verified",
+      "next_action": "None; verified by typecheck, source tests, browser checks, or Cloud data checks"
     },
     {
       "capability": "uploaded file bytes",
       "source": "Only favicon.svg and robots.txt; no storage call sites",
       "outcome": "preserve",
-      "status": "pending",
-      "next_action": "Copy public files"
+      "status": "verified",
+      "next_action": "None; verified by typecheck, source tests, browser checks, or Cloud data checks"
     },
     {
       "capability": "external providers",
       "source": "11 BYOK AI providers; fixed endpoints, user-entered keys",
       "outcome": "preserve",
-      "status": "pending",
-      "next_action": "Preserve and test adapter behavior; live verification needs user key"
+      "status": "implemented",
+      "next_action": "13 adapter tests and 15 provider normalization tests pass; live model detection and responses need a key entered by the user through the preserved model dialog"
     },
     {
       "capability": "public endpoints",
@@ -61,8 +61,8 @@
       "capability": "callbacks",
       "source": "Email confirmation redirects to app origin",
       "outcome": "migrate",
-      "status": "pending",
-      "next_action": "Configure Cloud auth"
+      "status": "implemented",
+      "next_action": "Real email confirmation and imported-account first login await user export and user interaction"
     },
     {
       "capability": "webhooks",
@@ -82,8 +82,8 @@
       "capability": "secrets",
       "source": "No app-wide provider secrets; user BYOK",
       "outcome": "preserve",
-      "status": "pending",
-      "next_action": "Verify without copying source .env"
+      "status": "verified",
+      "next_action": "No source secrets copied; original user BYOK model setup preserved. Source browser-local models cannot transfer across origins automatically; users reconnect their providers."
     },
     {
       "capability": "cutover",
@@ -96,8 +96,22 @@
       "capability": "verification",
       "source": "Source includes Vitest coverage",
       "outcome": "verify",
-      "status": "pending",
-      "next_action": "Run tests and browser flows"
+      "status": "partially verified",
+      "next_action": "60 tests pass; oj typecheck clean; browser verified registration UI, auth guard, birthday persistence, theme, model dialog, mobile sidebar and sign out as temporary test users; Cloud CRUD and cross-account isolation verified; live email and AI remain unverified"
+    },
+    {
+      "capability": "source-only visual controls",
+      "source": "Automations, Plugins, projects empty state, notification placeholder, incognito visual toggle, voice icons",
+      "outcome": "preserve original behavior; no production service call sites found",
+      "status": "verified",
+      "next_action": "These were not functional production services in the supplied archive; no new automation, voice or notification service was introduced."
+    },
+    {
+      "capability": "identity linking",
+      "source": "Original user ID and verified email ownership mapping",
+      "outcome": "migrate",
+      "status": "implemented, unverified",
+      "next_action": "Receive sanitized user/profile/record exports, resolve duplicate emails, import identities and records, exercise first login with verified email; original passwords and sessions do not migrate."
     }
   ]
 }
