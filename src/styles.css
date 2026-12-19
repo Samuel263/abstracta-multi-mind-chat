@@ -724,3 +724,29 @@
 :root{--scrim:rgba(0,0,0,.55);--drawer-sh:0 18px 50px rgba(0,0,0,.5)}
 :root[data-theme="light"]{--scrim:rgba(0,0,0,.22);--drawer-sh:0 18px 50px rgba(0,0,0,.16)}
 .workspace-menu{box-shadow:var(--drawer-sh)}
+
+/* Markdown en mensajes (usuario y IA). El reset global quita márgenes, así que se restauran aquí. */
+.md{white-space:normal;overflow-wrap:anywhere;min-width:0}
+.md>*+*{margin-top:12px}
+.md p{white-space:pre-wrap}
+.md h1,.md h2,.md h3,.md h4,.md h5,.md h6{font-weight:600;line-height:1.3;letter-spacing:-.2px}
+.md h1{font-size:1.35em}.md h2{font-size:1.2em}.md h3{font-size:1.08em}.md h4,.md h5,.md h6{font-size:1em}
+.md ul,.md ol{padding-left:22px}
+.md ul{list-style:disc}.md ol{list-style:decimal}
+.md li+li{margin-top:4px}
+.md li>ul,.md li>ol{margin-top:4px}
+.md a{color:inherit;text-decoration:underline;text-underline-offset:2px;text-decoration-color:var(--muted)}
+.md a:hover{text-decoration-color:currentColor}
+.md strong{font-weight:600}
+.md blockquote{padding-left:12px;border-left:3px solid var(--panel-border);color:var(--muted)}
+.md hr{border:0;height:1px;background:var(--panel-border)}
+.md code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em;padding:.15em .4em;border-radius:6px;background:var(--hov)}
+.md pre{overflow-x:auto;padding:12px 14px;border-radius:10px;border:1px solid var(--panel-border);background:var(--panel);line-height:1.5;scrollbar-width:thin}
+.md pre code{padding:0;background:none;border-radius:0;font-size:.88em;white-space:pre}
+.md-table{overflow-x:auto;scrollbar-width:thin}
+.md table{border-collapse:collapse;font-size:.95em}
+.md th,.md td{padding:6px 12px;border:1px solid var(--panel-border);text-align:left;vertical-align:top}
+.md th{font-weight:600;background:var(--hov)}
+.md input[type="checkbox"]{margin-right:6px;vertical-align:middle}
+.md li:has(>input[type="checkbox"]){list-style:none;margin-left:-22px}
+.md-img{color:var(--muted);font-style:italic}

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { initializeInterface } from "./chat-interactions";
+import { MessageMarkdown } from "./message-markdown";
 import { AddModelDialog, type DetectResult } from "./add-model-dialog";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuLabel } from './ui/dropdown-menu';
 
@@ -119,8 +120,8 @@ function MainPanel(props: ChatProps) {
       <h1 className="home-title" id="homeTitle"></h1>
     </div>
     <div className="scroll" id="scroll" ref={scrollRef}><div className="col">
-      {(props.messages ?? []).map(message => <div key={message.id} className={message.role === 'user' ? 'bubble' : 'msg'}><div className="real message-text">{message.content}</div></div>)}
-      {props.pendingText && <div className="bubble"><div className="real message-text">{props.pendingText}</div></div>}
+      {(props.messages ?? []).map(message => <div key={message.id} className={message.role === 'user' ? 'bubble' : 'msg'}><div className="real"><MessageMarkdown text={message.content} /></div></div>)}
+      {props.pendingText && <div className="bubble"><div className="real"><MessageMarkdown text={props.pendingText} /></div></div>}
       {props.pending && <div role="status" className="msg">Pensando…</div>}
       {props.hasMoreMessages && <button className="auth-text-button" onClick={props.onMoreMessages}>Más mensajes</button>}
     </div></div>

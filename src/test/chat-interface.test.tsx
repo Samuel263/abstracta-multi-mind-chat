@@ -80,6 +80,36 @@ describe('Imported React interface', () => {
     expect(button).not.toHaveClass('ready');
   });
 
+  it('renders markdown in assistant and user messages', () => {
+    render(<ChatInterface activeId="c" chats={[{ id: 'c', title: 'Chat' }]} messages={[
+      { id: '1', role: 'user', content: 'Quiero **negrita** y `código`' },
+      { id: '2', role: 'assistant', content: '# Título\n\n- uno\n- dos\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\n```js\nconst x = 1;\n```' },
+    ]} />);
+    act(() => { vi.advanceTimersByTime(3500); });
+    expect(document.querySelector('.bubble strong')).toHaveTextContent('negrita');
+    expect(document.querySelector('.bubble code')).toHaveTextContent('código');
+    expect(document.querySelector('.msg h1')).toHaveTextContent('Título');
+    expect(document.querySelectorAll('.msg li')).toHaveLength(2);
+    expect(document.querySelector('.msg .md-table table td')).toHaveTextContent('1');
+    expect(document.querySelector('.msg pre code')).toHaveTextContent('const x = 1;');
+  });
+
+  it('treats message markdown as untrusted: no raw HTML, safe links, no remote images', () => {
+    render(<ChatInterface activeId="c" chats={[{ id: 'c', title: 'Chat' }]} messages={[
+      { id: '1', role: 'assistant', content: '<script>window.__pwned=1</script>\n\nTexto <b>html</b> [ok](https://example.com) [mal](javascript:alert(1)) ![logo](https://evil.test/p.png)' },
+    ]} />);
+    act(() => { vi.advanceTimersByTime(3500); });
+    const msg = document.querySelector('.msg') as HTMLElement;
+    expect(msg.querySelector('script')).toBeNull();
+    expect(msg.querySelector('b')).toBeNull();
+    expect(msg.querySelector('img')).toBeNull();
+    expect(msg).toHaveTextContent('logo');
+    const links = [...msg.querySelectorAll('a')];
+    expect(links.find(a => a.getAttribute('href') === 'https://example.com')).toHaveAttribute('target', '_blank');
+    expect(links.find(a => a.getAttribute('href') === 'https://example.com')?.getAttribute('rel')).toContain('noopener');
+    expect(links.some(a => /^javascript:/i.test(a.getAttribute('href') ?? ''))).toBe(false);
+  });
+
   it('shows the sent message right away and leaves the welcome view while it is pending', () => {
     render(<ChatInterface pendingText="Mensaje en camino" pending />);
     act(() => { vi.advanceTimersByTime(3500); });
