@@ -186,7 +186,7 @@ function MainPanel(props: ChatProps) {
         <div className="mm" id="mm" role="menu" aria-label="Modelo"></div>
       </div>
       <div className="a model" role="button" tabIndex={0} aria-haspopup="menu" aria-expanded="false" aria-label="Seleccionar modelo">
-        <svg className="model-plus" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
+        <svg className="model-plus" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z"></path><rect x="3" y="14" width="7" height="7" rx="1"></rect><circle cx="17.5" cy="17.5" r="3.5"></circle></svg>
         <i className="model-provider-logo" aria-hidden="true" /><span>{"Add provider"}</span><span className="lvl">{""}</span>
         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" style={{"marginLeft": "5px", "color": "var(--model-chev)"} as CSSProperties}><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
       </div>

@@ -118,7 +118,7 @@ describe('Imported React interface', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Pensando…');
   });
 
-  it('offers a plus and "Add provider" without a provider, with no sparkles icon', () => {
+  it('offers a shapes icon and "Add provider" without a provider, with no sparkles icon', () => {
     mount();
     const model = screen.getByRole('button', { name: 'Seleccionar modelo' });
     expect(model).toHaveClass('empty');
