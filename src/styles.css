@@ -714,9 +714,13 @@
 
 /* Enviar: se vuelve sólido (negro en tema claro) cuando hay texto listo para enviar. */
 .app .demo-send{transition:background-color .16s ease,color .16s ease,opacity .16s ease}
-.app .demo-send.ready{background:var(--text);color:var(--panel);opacity:1}
-.app .demo-send.ready:hover{opacity:.85}
+.app .demo-send.ready{border:1px solid transparent;background:linear-gradient(var(--dk-fill),var(--dk-fill)) padding-box,linear-gradient(180deg,var(--dk-bd-1) 0%,var(--dk-bd-2) 45%,var(--dk-bd-3) 100%) border-box;color:var(--dk-fg);opacity:1}
 
 /* Micrófono y "Auto" pegados al botón de enviar en ambas vistas (ya no hay botón de voz que dejaba hueco). */
 .app .hit.mic{right:52px!important}
 .app .auto{right:92px}
+
+/* Los menús en portal viven fuera de .app: sin estas variables en :root el workspace-menu se quedaba sin sombra. */
+:root{--scrim:rgba(0,0,0,.55);--drawer-sh:0 18px 50px rgba(0,0,0,.5)}
+:root[data-theme="light"]{--scrim:rgba(0,0,0,.22);--drawer-sh:0 18px 50px rgba(0,0,0,.16)}
+.workspace-menu{box-shadow:var(--drawer-sh)}
