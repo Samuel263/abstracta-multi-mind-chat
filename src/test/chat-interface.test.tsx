@@ -69,6 +69,17 @@ describe('Imported React interface', () => {
     expect(send).toHaveBeenCalledTimes(1);
   });
 
+  it('turns the send button solid only when there is text to send', () => {
+    render(<ChatInterface onSend={vi.fn()} />);
+    act(() => { vi.advanceTimersByTime(3500); });
+    const button = screen.getByRole('button', { name: 'Enviar mensaje' });
+    expect(button).not.toHaveClass('ready');
+    fireEvent.change(screen.getByLabelText('Mensaje'), { target: { value: 'Hola' } });
+    expect(button).toHaveClass('ready');
+    fireEvent.change(screen.getByLabelText('Mensaje'), { target: { value: '   ' } });
+    expect(button).not.toHaveClass('ready');
+  });
+
   it('shows the sent message right away and leaves the welcome view while it is pending', () => {
     render(<ChatInterface pendingText="Mensaje en camino" pending />);
     act(() => { vi.advanceTimersByTime(3500); });
