@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { apiKeySchema, type ModelOption, type ProviderId } from '@/lib/model-providers';
+import { ProviderLogo } from './provider-logo';
 import { modelNameSchema, modelStore } from '@/lib/model-store';
 
 export interface DetectResult { provider: ProviderId; providerLabel: string; models: ModelOption[] }
@@ -11,7 +12,7 @@ const MAX_VISIBLE = 200;
 const DETECT_DELAY_MS = 450;
 
 export function AddModelDialog({ detect }: Props) {
-  const { addOpen } = useSyncExternalStore(modelStore.subscribe, modelStore.getSnapshot, modelStore.getSnapshot);
+  const { addOpen, pending, loading } = useSyncExternalStore(modelStore.subscribe, modelStore.getSnapshot, modelStore.getSnapshot);
   const [apiKey, setApiKey] = useState('');
   const [reveal, setReveal] = useState(false);
   const [status, setStatus] = useState<Status>('idle');
@@ -70,38 +71,38 @@ export function AddModelDialog({ detect }: Props) {
   }
   const nameCheck = modelNameSchema.safeParse(name);
   const duplicate = nameCheck.success && modelStore.nameTaken(nameCheck.data);
-  const canSave = status === 'ready' && !!detected && !!chosen && nameCheck.success && !duplicate;
+  const canSave = !pending && !loading && status === 'ready' && !!detected && !!chosen && nameCheck.success && !duplicate;
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!canSave || !detected || !chosen || !nameCheck.success) return;
     try {
-      modelStore.add({ name: nameCheck.data, provider: detected.provider, modelId: chosen, apiKey: apiKey.trim() });
+      await modelStore.add({ name: nameCheck.data, provider: detected.provider, modelId: chosen, apiKey: apiKey.trim() });
       modelStore.closeAdd();
     } catch (error) { setFormError(error instanceof Error ? error.message : 'No se pudo guardar el modelo.'); }
   }
 
   return (
-    <Dialog.Root open={addOpen} onOpenChange={open => { if (!open) modelStore.closeAdd(); }}>
+    <Dialog.Root open={addOpen} onOpenChange={open => { if (!open && !pending) modelStore.closeAdd(); }}>
       <Dialog.Portal>
         <Dialog.Overlay className="amd-overlay" />
         <Dialog.Content className="amd" onCloseAutoFocus={event => { event.preventDefault(); document.querySelector<HTMLElement>('.model')?.focus(); }}>
-          <form onSubmit={submit} noValidate>
+          <form onSubmit={submit} noValidate aria-busy={pending}>
             <Dialog.Title className="amd-title">Agregar modelo propio</Dialog.Title>
             <Dialog.Description className="amd-desc">Conecta tu proveedor: pega tu API key y detectamos el proveedor por ti.</Dialog.Description>
 
             <div className="amd-field">
               <label className="amd-label" htmlFor="amd-api-key">API key</label>
               <span className="amd-keybox">
-                <input className="amd-input" id="amd-api-key" name="apiKey" type={reveal ? 'text' : 'password'} value={apiKey} onChange={event => setApiKey(event.target.value)} placeholder="Pega aquí tu API key" autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} aria-describedby="amd-key-status" autoFocus />
+                <input className="amd-input" id="amd-api-key" name="apiKey" type={reveal ? 'text' : 'password'} value={apiKey} disabled={pending} onChange={event => setApiKey(event.target.value)} placeholder="Pega aquí tu API key" autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} aria-describedby="amd-key-status" autoFocus />
                 <button type="button" className="amd-eye" onClick={() => setReveal(value => !value)} aria-label={reveal ? 'Ocultar API key' : 'Mostrar API key'} aria-pressed={reveal}>{reveal ? 'Ocultar' : 'Mostrar'}</button>
               </span>
             </div>
             <div className="amd-status" id="amd-key-status" role="status" aria-live="polite">
               {status === 'detecting' && <span className="amd-info"><i className="amd-spin" aria-hidden="true" />Detectando proveedor…</span>}
-              {status === 'ready' && detected && <span className="amd-ok"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>Proveedor detectado: <b>{detected.providerLabel}</b> · {detected.models.length} {detected.models.length === 1 ? 'modelo disponible' : 'modelos disponibles'}</span>}
+              {status === 'ready' && detected && <span className="amd-ok"><ProviderLogo provider={detected.provider} />Proveedor detectado: <b>{detected.providerLabel}</b> · {detected.models.length} {detected.models.length === 1 ? 'modelo disponible' : 'modelos disponibles'}</span>}
               {status === 'error' && <span className="amd-bad" role="alert">{problem}</span>}
-              {status === 'idle' && <span className="amd-hint">Se guarda solo en este navegador. Al usarla pasa por el servidor de Abstract únicamente para llegar a tu proveedor; no se almacena allí.</span>}
+              {status === 'idle' && <span className="amd-hint">Se guarda cifrada en tu cuenta privada de Cloud. Estará disponible cuando inicies sesión en otros dispositivos.</span>}
             </div>
 
             {status === 'ready' && detected && (
@@ -111,7 +112,7 @@ export function AddModelDialog({ detect }: Props) {
                 <div className="amd-list" role="listbox" aria-labelledby="amd-models-label">
                   {filtered.slice(0, MAX_VISIBLE).map(model => (
                     <button key={model.id} type="button" role="option" aria-selected={chosen === model.id} className={`amd-opt${chosen === model.id ? ' sel' : ''}`} onClick={() => choose(model)}>
-                      <span className="amd-opt-t"><span>{model.label}</span>{model.label !== model.id && <small>{model.id}</small>}</span>
+                      <ProviderLogo provider={detected.provider} size={18} /><span className="amd-opt-t"><span>{model.label}</span>{model.label !== model.id && <small>{model.id}</small>}</span>
                       <svg className="amd-ck" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
                     </button>
                   ))}
@@ -132,8 +133,8 @@ export function AddModelDialog({ detect }: Props) {
             {formError && <p className="amd-bad" role="alert">{formError}</p>}
 
             <div className="amd-actions">
-              <button type="button" className="amd-ghost" onClick={() => modelStore.closeAdd()}>Cancelar</button>
-              <button type="submit" className="amd-primary" disabled={!canSave}>Guardar y usar</button>
+              <button type="button" className="amd-ghost" disabled={pending} onClick={() => modelStore.closeAdd()}>Cancelar</button>
+              <button type="submit" className="amd-primary" disabled={!canSave}>{pending ? 'Guardando en Cloud…' : 'Guardar y usar'}</button>
             </div>
           </form>
         </Dialog.Content>

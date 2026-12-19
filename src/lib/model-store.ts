@@ -1,76 +1,78 @@
-import { z } from 'zod';
-import { apiKeySchema, providerIdSchema, type ProviderId } from './model-providers';
+import { newModelSchema, type CustomModel, type NewModel, type ModelAdapter } from './model-contract';
+export { modelNameSchema } from './model-contract';
+export type { CustomModel, NewModel } from './model-contract';
 
-/**
- * Modelos propios del usuario. Las claves se guardan solo en este navegador,
- * separadas por cuenta, y nunca se escriben en la base de datos.
- */
-export const modelNameSchema = z.string().trim().min(1, 'Ponle un nombre al modelo.').max(40, 'Usa 40 caracteres como máximo.');
-
-const storedModelSchema = z.object({
-  id: z.string().min(1),
-  name: modelNameSchema,
-  provider: providerIdSchema,
-  modelId: z.string().min(1).max(200),
-  apiKey: apiKeySchema,
-});
-export type CustomModel = z.infer<typeof storedModelSchema>;
-export interface NewModel { name: string; provider: ProviderId; modelId: string; apiKey: string }
-
-export interface ModelState { owner: string | null; models: CustomModel[]; selectedId: string | null; addOpen: boolean }
-
-const MODELS_KEY = 'abstract.models.v1';
-const SELECTED_KEY = 'abstract.model.selected.v1';
-
-let state: ModelState = { owner: null, models: [], selectedId: null, addOpen: false };
+export interface ModelState { owner: string | null; models: CustomModel[]; selectedId: string | null; addOpen: boolean; loading: boolean; pending: boolean; error: string }
+let state: ModelState = { owner: null, models: [], selectedId: null, addOpen: false, loading: false, pending: false, error: '' };
+let adapter: ModelAdapter | null = null;
+let generation = 0;
 const listeners = new Set<() => void>();
-
 function emit(next: ModelState) { state = next; listeners.forEach(listener => listener()); }
-function read(key: string): string | null { try { return localStorage.getItem(key); } catch { return null; } }
-function write(key: string, value: string | null) { try { if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, value); } catch { /* Sin almacenamiento: queda solo en memoria. */ } }
-function persist(next: ModelState) {
-  if (!next.owner) return;
-  write(`${MODELS_KEY}:${next.owner}`, JSON.stringify(next.models));
-  write(`${SELECTED_KEY}:${next.owner}`, next.selectedId);
-}
-function load(owner: string): Pick<ModelState, 'models' | 'selectedId'> {
-  let models: CustomModel[] = [];
+function read(key: string) { try { return localStorage.getItem(key); } catch { return null; } }
+function legacy(owner: string) {
   try {
-    const parsed: unknown = JSON.parse(read(`${MODELS_KEY}:${owner}`) ?? '[]');
-    if (Array.isArray(parsed)) models = parsed.flatMap(item => { const result = storedModelSchema.safeParse(item); return result.success ? [result.data] : []; });
-  } catch { models = []; }
-  const saved = read(`${SELECTED_KEY}:${owner}`);
-  return { models, selectedId: models.some(model => model.id === saved) ? saved : models[0]?.id ?? null };
+    const parsed: unknown = JSON.parse(read(`abstract.models.v1:${owner}`) ?? '[]');
+    return Array.isArray(parsed) ? parsed.flatMap(item => { const value = newModelSchema.safeParse(item); return value.success ? [value.data] : []; }) : [];
+  } catch { return []; }
 }
-
+function clearLegacy(owner: string) { try { localStorage.removeItem(`abstract.models.v1:${owner}`); localStorage.removeItem(`abstract.model.selected.v1:${owner}`); } catch { /* Retry on next visit if browser denies removal. */ } }
+async function refresh(ticket: number, cloud: ModelAdapter) {
+  const next = await cloud.load();
+  if (ticket === generation) emit({ ...state, ...next, loading: false, error: '' });
+}
+async function mutation<T>(work: (cloud: ModelAdapter) => Promise<T>): Promise<T> {
+  const cloud = adapter, ticket = generation;
+  if (!cloud || !state.owner || state.loading) throw new Error('Espera a que tus modelos de Cloud terminen de cargar.');
+  if (state.pending) throw new Error('Hay un cambio de modelo en curso. Inténtalo nuevamente.');
+  emit({ ...state, pending: true, error: '' });
+  try {
+    const result = await work(cloud);
+    await refresh(ticket, cloud);
+    return result;
+  } catch (error) {
+    if (ticket === generation) emit({ ...state, error: error instanceof Error ? error.message : 'No se pudo sincronizar el modelo con Cloud.' });
+    throw error;
+  } finally { if (ticket === generation) emit({ ...state, pending: false }); }
+}
 export const modelStore = {
   subscribe(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; },
   getSnapshot(): ModelState { return state; },
   selected(): CustomModel | null { return state.models.find(model => model.id === state.selectedId) ?? null; },
-  /** Carga los modelos de la cuenta indicada (o vacía el estado al cerrar sesión). */
   setOwner(owner: string | null) {
-    if (owner !== null && owner === state.owner) return;
-    emit(owner ? { owner, ...load(owner), addOpen: false } : { owner: null, models: [], selectedId: null, addOpen: false });
+    generation += 1; adapter = null;
+    emit({ owner, models: [], selectedId: null, addOpen: false, loading: !!owner, pending: false, error: '' });
   },
-  nameTaken(name: string) { const wanted = name.trim().toLowerCase(); return state.models.some(model => model.name.toLowerCase() === wanted); },
-  add(input: NewModel): CustomModel {
-    const parsed = storedModelSchema.parse({ id: crypto.randomUUID(), ...input });
+  async connect(owner: string, cloud: ModelAdapter) {
+    modelStore.setOwner(owner); adapter = cloud;
+    await modelStore.reload();
+  },
+  async reload() {
+    const cloud = adapter, owner = state.owner, ticket = generation;
+    if (!cloud || !owner) return;
+    emit({ ...state, loading: true, error: '' });
+    try {
+      const selectedId = read(`abstract.model.selected.v1:${owner}`);
+      const old = legacy(owner).sort((a,b) => Number(a.id === selectedId) - Number(b.id === selectedId));
+      for (let offset = 0; offset < old.length; offset += 20) {
+        await cloud.importLegacy(old.slice(offset, offset + 20), old.some(model => model.id === selectedId) ? selectedId : null);
+      }
+      await refresh(ticket, cloud);
+      if (ticket === generation) clearLegacy(owner);
+    } catch (error) {
+      if (ticket === generation) emit({ ...state, loading: false, error: error instanceof Error ? error.message : 'No se pudieron cargar tus modelos de Cloud. Reintenta para sincronizarlos.' });
+    }
+  },
+  nameTaken(name: string) { return state.models.some(model => model.name.toLowerCase() === name.trim().toLowerCase()); },
+  async add(input: NewModel): Promise<CustomModel> {
+    const parsed = newModelSchema.parse({ id: crypto.randomUUID(), ...input });
     if (modelStore.nameTaken(parsed.name)) throw new Error('Ya tienes un modelo con ese nombre.');
-    const next = { ...state, models: [...state.models, parsed], selectedId: parsed.id };
-    persist(next); emit(next);
-    return parsed;
+    return mutation(cloud => cloud.save(parsed));
   },
-  select(id: string) {
+  async select(id: string) {
     if (!state.models.some(model => model.id === id) || id === state.selectedId) return;
-    const next = { ...state, selectedId: id };
-    persist(next); emit(next);
+    await mutation(cloud => cloud.select(id));
   },
-  remove(id: string) {
-    const models = state.models.filter(model => model.id !== id);
-    const selectedId = state.selectedId === id ? models[0]?.id ?? null : state.selectedId;
-    const next = { ...state, models, selectedId };
-    persist(next); emit(next);
-  },
+  async remove(id: string) { await mutation(cloud => cloud.remove(id)); },
   openAdd() { if (!state.addOpen) emit({ ...state, addOpen: true }); },
-  closeAdd() { if (state.addOpen) emit({ ...state, addOpen: false }); },
+  closeAdd() { if (!state.pending && state.addOpen) emit({ ...state, addOpen: false }); },
 };

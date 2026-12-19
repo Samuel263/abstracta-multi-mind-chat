@@ -4,9 +4,9 @@ import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { chatMessageRows } from './chat-rules';
 import { ProviderError, completeChat, detectProvider, type ChatTurn } from './model-gateway';
-import { apiKeySchema, providerIdSchema, providerLabel } from './model-providers';
+import { apiKeySchema, providerLabel } from './model-providers';
 
-// Las API keys llegan por petición desde el navegador del propietario; no se guardan ni se registran.
+// Saved credentials are resolved server-side for the authenticated owner.
 function database(client: unknown) { return client as SupabaseClient; }
 const HISTORY_LIMIT = 40;
 
@@ -22,9 +22,11 @@ export const detectModelProvider = createServerFn({ method: 'POST' }).middleware
 export const sendModelMessage = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(z.object({
   conversationId: z.string().uuid().nullable(),
   text: z.string().trim().min(1).max(4000),
-  model: z.object({ provider: providerIdSchema, modelId: z.string().min(1).max(200), apiKey: apiKeySchema }),
+  modelId: z.string().uuid(),
 })).handler(async ({ context, data }) => {
   const db = database(context.supabase);
+  const { resolveSavedModel } = await import('./saved-models.server');
+  const model = await resolveSavedModel(context.userId, data.modelId);
   let history: ChatTurn[] = [];
   if (data.conversationId) {
     const chat = await db.from('conversations').select('id').eq('id', data.conversationId).eq('owner_id', context.userId).single();
@@ -35,7 +37,7 @@ export const sendModelMessage = createServerFn({ method: 'POST' }).middleware([r
   }
   // Primero el modelo: si falla no guardamos nada y el usuario puede reintentar sin duplicar mensajes.
   let reply: string;
-  try { reply = await completeChat({ ...data.model, messages: [...history, { role: 'user', content: data.text }] }); }
+  try { reply = await completeChat({ ...model, messages: [...history, { role: 'user', content: data.text }] }); }
   catch (error) { throw new Error(error instanceof ProviderError ? error.message : 'No se pudo obtener respuesta del modelo. Inténtalo nuevamente.'); }
   if (!reply) throw new Error('El modelo no devolvió texto. Prueba de nuevo o elige otro modelo.');
   let id = data.conversationId;

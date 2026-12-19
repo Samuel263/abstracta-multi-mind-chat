@@ -1,4 +1,5 @@
 import { modelStore } from '@/lib/model-store';
+import { providerLogoMarkup } from './provider-logo';
 import { providerLabel } from '@/lib/model-providers';
 
 export function initializeInterface() {
@@ -92,12 +93,15 @@ export function initializeInterface() {
   function dialogOpen(){return !!document.querySelector('.amd')}
   function renderMenu(){
     var snap=modelStore.getSnapshot(),h='';
+    if(snap.loading) h+='<div class="mm-empty" role="status">Cargando tus modelos de Cloud…</div>';
+    if(snap.pending) h+='<div class="mm-empty" role="status">Sincronizando con Cloud…</div>';
+    if(snap.error) h+='<div class="mm-empty mm-error" role="alert">'+esc(snap.error)+'</div><button class="mm-r" type="button" data-retry="1">Reintentar sincronización</button>';
     if(!snap.models.length){
       h+='<div class="mm-empty"><b>Conecta tu propio modelo</b><span>Usa la API key de tu proveedor (OpenAI, Anthropic, Google, OpenRouter y más). Detectamos el proveedor por ti.</span></div>';
     }else{
       snap.models.forEach(function(m){
         var sel=m.id===snap.selectedId,ask=confirmId===m.id;
-        h+='<div class="mm-line"><button class="mm-r opt'+(sel?' sel':'')+'" type="button" role="menuitemradio" aria-checked="'+sel+'" data-pick="'+esc(m.id)+'"><span class="mm-nm"><span class="mm-n">'+esc(m.name)+'</span><small>'+esc(providerLabel(m.provider))+'</small></span>'+CK+'</button>'
+        h+='<div class="mm-line"><button class="mm-r opt'+(sel?' sel':'')+'" type="button" role="menuitemradio" aria-checked="'+sel+'" data-pick="'+esc(m.id)+'" '+(snap.pending?'disabled':'')+'>'+providerLogoMarkup(m.provider)+'<span class="mm-nm"><span class="mm-n">'+esc(m.name)+'</span><small>'+esc(providerLabel(m.provider))+'</small></span>'+CK+'</button>'
           +'<button class="mm-del'+(ask?' ask':'')+'" type="button" aria-label="'+(ask?'Confirmar: eliminar ':'Eliminar ')+esc(m.name)+'" title="'+(ask?'Pulsa de nuevo para eliminar':'Eliminar modelo')+'" data-remove="'+esc(m.id)+'">'+(ask?'<span>Eliminar</span>':XI)+'</button></div>';
       });
       h+='<div class="mm-sep"></div>';
@@ -108,6 +112,8 @@ export function initializeInterface() {
   function syncBtn(){
     var m=modelStore.selected();
     modelBtn.querySelector('span:not(.lvl)').textContent=m?m.name:'Elegir modelo';
+    var logo=modelBtn.querySelector('.model-provider-logo');
+    if(logo) logo.innerHTML=m?providerLogoMarkup(m.provider,15):'';
     modelBtn.querySelector('.lvl').textContent=m?providerLabel(m.provider):'';
   }
   function setModelMenu(open){
@@ -117,13 +123,15 @@ export function initializeInterface() {
   }
   on(mmw,'click',function(e){
     e.stopPropagation();
-    var t=e.target.closest('[data-pick],[data-remove],[data-add]');if(!t||!mm.contains(t))return;
+    var t=e.target.closest('[data-pick],[data-remove],[data-add],[data-retry]');if(!t||!mm.contains(t))return;
+    if(t.dataset.retry){void modelStore.reload();return}
+    if(modelStore.getSnapshot().pending||modelStore.getSnapshot().loading)return;
     if(t.dataset.add){setModelMenu(false);modelStore.openAdd();return}
     if(t.dataset.remove){
-      if(confirmId===t.dataset.remove){confirmId=null;modelStore.remove(t.dataset.remove)}else{confirmId=t.dataset.remove;renderMenu()}
+      if(confirmId===t.dataset.remove){confirmId=null;modelStore.remove(t.dataset.remove).catch(function(){})}else{confirmId=t.dataset.remove;renderMenu()}
       return;
     }
-    modelStore.select(t.dataset.pick);setModelMenu(false);modelBtn.focus();
+    modelStore.select(t.dataset.pick).then(function(){setModelMenu(false);modelBtn.focus()}).catch(function(){});
   });
   cleanups.push(modelStore.subscribe(function(){renderMenu();syncBtn()}));
   function btnToggle(){if(modelOpen&&mmw.classList.contains('adv')){mmw.classList.remove('adv');syncLoop()}else setModelMenu(!modelOpen)}

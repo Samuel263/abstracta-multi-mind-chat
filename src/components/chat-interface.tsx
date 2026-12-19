@@ -170,7 +170,7 @@ function MainPanel(props: ChatProps) {
       </div>
       <div className="a model" role="button" tabIndex={0} aria-haspopup="menu" aria-expanded="false" aria-label="Seleccionar modelo">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" style={{"marginRight": "4px", "marginLeft": "-1px"} as CSSProperties}><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"></path><path d="M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z"></path></svg>
-        <span>{"Elegir modelo"}</span><span className="lvl">{""}</span>
+        <i className="model-provider-logo" aria-hidden="true" /><span>{"Elegir modelo"}</span><span className="lvl">{""}</span>
         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" style={{"marginLeft": "5px", "color": "var(--model-chev)"} as CSSProperties}><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
       </div>
 

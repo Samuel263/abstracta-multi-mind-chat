@@ -5,6 +5,7 @@ import { useServerFn } from '@tanstack/react-start';
 import { supabase } from '@/integrations/supabase/client';
 import { loadAccount, loadChats, loadMessages, saveBirthday } from '@/lib/account.functions';
 import { detectModelProvider, sendModelMessage } from '@/lib/models.functions';
+import { loadSavedModels, saveCloudModel, selectCloudModel, deleteCloudModel, importBrowserModels } from '@/lib/saved-models.functions';
 import { modelStore } from '@/lib/model-store';
 import { birthdaySchema, needsBirthday } from '@/lib/chat-rules';
 import { ChatInterface } from './chat-interface';
@@ -14,6 +15,7 @@ export function AccountChat() {
   const cache = useQueryClient();
   const accountFn = useServerFn(loadAccount), chatsFn = useServerFn(loadChats), messagesFn = useServerFn(loadMessages);
   const birthdayFn = useServerFn(saveBirthday), sendFn = useServerFn(sendModelMessage), detectFn = useServerFn(detectModelProvider);
+  const loadModelsFn = useServerFn(loadSavedModels), saveModelFn = useServerFn(saveCloudModel), selectModelFn = useServerFn(selectCloudModel), deleteModelFn = useServerFn(deleteCloudModel), importModelsFn = useServerFn(importBrowserModels);
   const [active, setActive] = useState<string | null>(null);
   const [validation, setValidation] = useState('');
   const account = useQuery({ queryKey: ['account'], queryFn: () => accountFn(), retry: false });
@@ -22,11 +24,21 @@ export function AccountChat() {
   const messages = useInfiniteQuery({ queryKey: ['messages', active], queryFn: ({ pageParam }) => messagesFn({ data: { id: active!, offset: pageParam } }), initialPageParam: 0, getNextPageParam: (last, all) => last.length === 100 ? all.flat().length : undefined, enabled: ready && !!active });
   const birthday = useMutation({ mutationFn: (value: string) => birthdayFn({ data: value }), onSuccess: async () => { await cache.invalidateQueries({ queryKey: ['account'] }); } });
   const userId = account.data?.userId;
-  useEffect(() => { if (userId) modelStore.setOwner(userId); }, [userId]);
+  useEffect(() => {
+    if (!userId) return;
+    void modelStore.connect(userId, {
+      load: () => loadModelsFn(),
+      save: data => saveModelFn({ data }),
+      select: id => selectModelFn({ data: { id } }),
+      remove: id => deleteModelFn({ data: { id } }),
+      importLegacy: (models, selectedId) => importModelsFn({ data: { models, selectedId } }),
+    });
+    return () => modelStore.setOwner(null);
+  }, [userId, loadModelsFn, saveModelFn, selectModelFn, deleteModelFn, importModelsFn]);
   const send = useMutation({ mutationFn: (text: string) => {
     const model = modelStore.selected();
     if (!model) { modelStore.openAdd(); return Promise.reject(new Error('Agrega un modelo con tu API key para empezar a conversar.')); }
-    return sendFn({ data: { conversationId: active, text, model: { provider: model.provider, modelId: model.modelId, apiKey: model.apiKey } } });
+    return sendFn({ data: { conversationId: active, text, modelId: model.id } });
   }, onSuccess: async result => { setActive(result.conversationId); await Promise.all([cache.invalidateQueries({ queryKey: ['chats'] }), cache.invalidateQueries({ queryKey: ['messages', result.conversationId] })]); } });
   async function signOut() {
     await cache.cancelQueries(); cache.clear();

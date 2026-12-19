@@ -1,0 +1,6 @@
+CREATE FUNCTION public.validate_selected_model() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ BEGIN IF new.selected_model_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM public.saved_models WHERE id=new.selected_model_id AND owner_id=new.id) THEN RAISE EXCEPTION 'Invalid model selection'; END IF; RETURN new; END; $$;
+REVOKE ALL ON FUNCTION public.validate_selected_model() FROM PUBLIC,anon,authenticated;
+CREATE TRIGGER validate_selected_model BEFORE INSERT OR UPDATE OF selected_model_id ON public.profiles FOR EACH ROW EXECUTE FUNCTION public.validate_selected_model();
+CREATE FUNCTION public.maintain_model_selection() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ BEGIN IF TG_OP='INSERT' THEN UPDATE public.profiles SET selected_model_id=new.id WHERE id=new.owner_id; RETURN new; ELSE UPDATE public.profiles SET selected_model_id=(SELECT id FROM public.saved_models WHERE owner_id=old.owner_id ORDER BY created_at,id LIMIT 1) WHERE id=old.owner_id AND selected_model_id=old.id; RETURN old; END IF; END; $$;
+REVOKE ALL ON FUNCTION public.maintain_model_selection() FROM PUBLIC,anon,authenticated;
+CREATE TRIGGER saved_model_selection AFTER INSERT OR DELETE ON public.saved_models FOR EACH ROW EXECUTE FUNCTION public.maintain_model_selection();

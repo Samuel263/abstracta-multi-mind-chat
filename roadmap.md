@@ -6,3 +6,9 @@
 - [ ] Import existing records and users — waiting for CSV/JSON exports.
 - [ ] Verify live AI responses — waiting for a user-entered provider key.
 - [ ] Publish and check cutover — waiting for publishing decision.
+
+# Cloud provider storage and logos
+- [x] Create encrypted, server-only provider storage and private selection.
+- [x] Replace browser persistence with Cloud save, load, select, and delete; import existing browser models.
+- [x] Add original-color logos from the shared AI-logo library.
+- [ ] Verify Cloud persistence, isolation, provider-key resolution, error states, and logos.

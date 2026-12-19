@@ -682,3 +682,9 @@
 .amd :focus-visible{outline:2px solid var(--ws-bg);outline-offset:2px}
 @media (max-width:520px){.amd{padding:20px;border-radius:18px}.amd-actions{flex-direction:column-reverse}.amd-ghost,.amd-primary{width:100%}}
 @media (prefers-reduced-motion:reduce){.amd,.amd-overlay,.amd-step,.amd-spin{animation-duration:.01ms!important;animation-iteration-count:1!important}.amd-opt,.amd-ck,.mm-del{transition:none}}
+
+/* Keep library brand colors and gradients intact in every provider surface. */
+.provider-logo{display:inline-block;flex:none;vertical-align:middle;color:var(--text)}
+.model-provider-logo{display:inline-flex;align-items:center;margin-right:5px}.model-provider-logo:empty{display:none}
+.mm-line .provider-logo{margin-right:9px}.mm-error{color:var(--stop-red)}
+.amd-ok .provider-logo{color:var(--text)}

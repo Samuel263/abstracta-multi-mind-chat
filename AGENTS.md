@@ -33,3 +33,6 @@ use the editor.
 - Preserve the imported TanStack Start route structure and pinned target packages; this keeps the original app compatible with Lovable hosting.
 - Account data lives in Lovable Cloud with owner-scoped access; original user IDs are linked only after verified email ownership.
 - Preserve the imported BYOK provider adapters with fixed server-side endpoints; migration must not replace users’ selected AI providers.
+
+- Saved BYOK credentials are encrypted in server-only Cloud storage and resolved by authenticated owner/model ID; browser state contains metadata only to prevent credential exposure.
+- Provider branding comes from per-brand Lobe Icons imports; original colors and gradients stay intact without runtime logo lookups.

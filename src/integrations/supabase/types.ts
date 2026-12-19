@@ -115,6 +115,7 @@ export type Database = {
           created_at: string
           display_name: string
           id: string
+          selected_model_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -122,14 +123,55 @@ export type Database = {
           created_at?: string
           display_name?: string
           id: string
+          selected_model_id?: string | null
         }
         Update: {
           birthday?: string | null
           created_at?: string
           display_name?: string
           id?: string
+          selected_model_id?: string | null
         }
         Relationships: []
+      }
+      saved_models: {
+        Row: {
+          api_key_ciphertext: string
+          created_at: string
+          id: string
+          model_id: string
+          name: string
+          owner_id: string
+          provider: string
+        }
+        ComputedFields: never
+        Insert: {
+          api_key_ciphertext: string
+          created_at?: string
+          id?: string
+          model_id: string
+          name: string
+          owner_id: string
+          provider: string
+        }
+        Update: {
+          api_key_ciphertext?: string
+          created_at?: string
+          id?: string
+          model_id?: string
+          name?: string
+          owner_id?: string
+          provider?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "saved_models_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       workspaces: {
         Row: {

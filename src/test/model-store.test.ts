@@ -1,53 +1,58 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { modelStore } from '@/lib/model-store';
-
-const sample = { name: 'Mi GPT', provider: 'openai' as const, modelId: 'gpt-x', apiKey: 'sk-proj-abcdefghijk' };
+import { testModelAdapter } from './model-test-adapter';
+const sample = { name: 'Mi GPT', provider: 'openai' as const, modelId: 'gpt-x', apiKey: 'test-only-key' };
 beforeEach(() => { localStorage.clear(); modelStore.setOwner(null); });
-
-describe('Modelos propios', () => {
-  it('guarda un modelo, lo deja seleccionado y lo recupera al volver a entrar', () => {
-    modelStore.setOwner('ana');
-    const saved = modelStore.add(sample);
+describe('Cloud models', () => {
+  it('persists through the Cloud adapter and reloads without browser storage or keys', async () => {
+    const cloud = testModelAdapter();
+    await modelStore.connect('ana',cloud);
+    const saved = await modelStore.add(sample);
     expect(modelStore.selected()?.id).toBe(saved.id);
+    expect(modelStore.selected()).not.toHaveProperty('apiKey');
+    expect(localStorage.length).toBe(0);
     modelStore.setOwner(null);
-    expect(modelStore.getSnapshot().models).toEqual([]);
-    modelStore.setOwner('ana');
+    await modelStore.connect('ana',cloud);
     expect(modelStore.selected()).toMatchObject({ name: 'Mi GPT', modelId: 'gpt-x' });
   });
-  it('separa los modelos y las claves de cada cuenta', () => {
-    modelStore.setOwner('ana'); modelStore.add(sample);
-    modelStore.setOwner(null); modelStore.setOwner('luis');
+  it('clears models on account change', async () => {
+    await modelStore.connect('ana',testModelAdapter()); await modelStore.add(sample);
+    await modelStore.connect('luis',testModelAdapter()); expect(modelStore.getSnapshot().models).toEqual([]);
+  });
+  it('imports old browser models and removes local keys only after Cloud succeeds', async () => {
+    const id = crypto.randomUUID();
+    localStorage.setItem('abstract.models.v1:ana',JSON.stringify([{id,...sample}]));
+    localStorage.setItem('abstract.model.selected.v1:ana',id);
+    await modelStore.connect('ana',testModelAdapter());
+    expect(modelStore.selected()).toMatchObject({id,name:sample.name});
+    expect(localStorage.length).toBe(0);
+  });
+  it('retains browser models and shows retryable error when import fails', async () => {
+    localStorage.setItem('abstract.models.v1:ana',JSON.stringify([{id:crypto.randomUUID(),...sample}]));
+    const cloud = testModelAdapter(); cloud.importLegacy=vi.fn().mockRejectedValue(new Error('Cloud unavailable'));
+    await modelStore.connect('ana',cloud);
+    expect(localStorage.getItem('abstract.models.v1:ana')).not.toBeNull();
+    expect(modelStore.getSnapshot().error).toBe('Cloud unavailable');
+  });
+  it('rejects case-insensitive duplicates and syncs selection/deletion', async () => {
+    await modelStore.connect('ana',testModelAdapter()); const first=await modelStore.add(sample);
+    await expect(modelStore.add({...sample,name:'MI GPT'})).rejects.toThrow('Ya tienes');
+    const second=await modelStore.add({...sample,name:'Otro'});
+    await modelStore.select(first.id); expect(modelStore.selected()?.id).toBe(first.id);
+    await modelStore.remove(first.id); expect(modelStore.selected()?.id).toBe(second.id);
+    await modelStore.remove(second.id); expect(modelStore.selected()).toBeNull();
+  });
+  it('does not report a save as successful when Cloud rejects it', async () => {
+    const cloud=testModelAdapter(); cloud.save=vi.fn().mockRejectedValue(new Error('Save failed'));
+    await modelStore.connect('ana',cloud);
+    await expect(modelStore.add(sample)).rejects.toThrow('Save failed');
     expect(modelStore.getSnapshot().models).toEqual([]);
+    expect(modelStore.getSnapshot().pending).toBe(false);
   });
-  it('rechaza nombres repetidos sin distinguir mayúsculas', () => {
-    modelStore.setOwner('ana'); modelStore.add(sample);
-    expect(modelStore.nameTaken('  mi gpt ')).toBe(true);
-    expect(() => modelStore.add({ ...sample, name: 'MI GPT' })).toThrow('Ya tienes un modelo con ese nombre.');
-  });
-  it('al eliminar el seleccionado pasa al siguiente y al último deja la selección vacía', () => {
-    modelStore.setOwner('ana');
-    const first = modelStore.add(sample), second = modelStore.add({ ...sample, name: 'Otro' });
-    expect(modelStore.selected()?.id).toBe(second.id);
-    modelStore.remove(second.id);
-    expect(modelStore.selected()?.id).toBe(first.id);
-    modelStore.remove(first.id);
-    expect(modelStore.selected()).toBeNull();
-  });
-  it('descarta datos guardados corruptos o con forma inválida', () => {
-    localStorage.setItem('abstract.models.v1:ana', JSON.stringify([{ id: '1', name: 'Bien', provider: 'openai', modelId: 'm', apiKey: 'sk-proj-abcdefghijk' }, { id: '2', provider: 'nope' }]));
-    modelStore.setOwner('ana');
-    expect(modelStore.getSnapshot().models.map(model => model.name)).toEqual(['Bien']);
-    modelStore.setOwner(null);
-    localStorage.setItem('abstract.models.v1:ana', '{no es json');
-    modelStore.setOwner('ana');
-    expect(modelStore.getSnapshot().models).toEqual([]);
-  });
-  it('avisa a los suscriptores y permite cancelar la suscripción', () => {
-    let calls = 0;
-    const off = modelStore.subscribe(() => { calls += 1; });
-    modelStore.openAdd(); modelStore.closeAdd();
-    off(); modelStore.openAdd();
-    expect(calls).toBe(2);
-    modelStore.closeAdd();
+  it('ignores a stale load from the previous account', async () => {
+    const cloud=testModelAdapter(); let finish: ((value: {models: [];selectedId: null}) => void) | undefined;
+    cloud.load=()=>new Promise(resolve=>{finish=resolve;});
+    const loading=modelStore.connect('ana',cloud); modelStore.setOwner(null); finish?.({models:[],selectedId:null}); await loading;
+    expect(modelStore.getSnapshot().owner).toBeNull();
   });
 });

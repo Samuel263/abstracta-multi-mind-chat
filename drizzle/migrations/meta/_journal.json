@@ -15,6 +15,20 @@
       "when": 1797714529936,
       "tag": "0001_restrict_abstract_table_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797714742991,
+      "tag": "0002_cloud_saved_models",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797714826309,
+      "tag": "0003_maintain_saved_model_selection",
+      "breakpoints": true
     }
   ]
 }

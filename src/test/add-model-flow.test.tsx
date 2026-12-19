@@ -1,13 +1,15 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ChatInterface } from '@/components/chat-interface';
+import { testModelAdapter } from './model-test-adapter';
 import { modelStore } from '@/lib/model-store';
 
 const detect = vi.fn();
-beforeEach(() => {
+beforeEach(async () => {
   vi.useFakeTimers();
   localStorage.clear();
   modelStore.setOwner(null); modelStore.closeAdd();
+  await modelStore.connect('test', testModelAdapter());
   detect.mockReset();
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
 });
@@ -45,7 +47,7 @@ describe('Agregar un modelo propio', () => {
     await settle();
 
     expect(detect).toHaveBeenCalledWith('sk-proj-abcdefghijklmnop');
-    expect(within(dialog).getByText('OpenAI')).toBeInTheDocument();
+    expect(within(dialog).getByText('OpenAI', { selector: 'b' })).toBeInTheDocument();
     expect(within(dialog).getByRole('listbox')).toBeInTheDocument();
     expect(within(dialog).getByRole('button', { name: 'Guardar y usar' })).toBeDisabled();
 
@@ -55,8 +57,9 @@ describe('Agregar un modelo propio', () => {
     fireEvent.change(name, { target: { value: 'Mi GPT' } });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Guardar y usar' }));
 
+    await settle();
     expect(screen.queryByRole('dialog')).toBeNull();
-    expect(modelStore.selected()).toMatchObject({ name: 'Mi GPT', provider: 'openai', modelId: 'gpt-b', apiKey: 'sk-proj-abcdefghijklmnop' });
+    expect(modelStore.selected()).toMatchObject({ name: 'Mi GPT', provider: 'openai', modelId: 'gpt-b' });
     expect(modelButton()).toHaveTextContent('Mi GPT');
     expect(modelButton()).toHaveTextContent('OpenAI');
     fireEvent.click(modelButton());
@@ -89,7 +92,7 @@ describe('Agregar un modelo propio', () => {
   });
 
   it('impide repetir el nombre de un modelo existente', async () => {
-    modelStore.add({ name: 'Mi GPT', provider: 'openai', modelId: 'gpt-a', apiKey: 'sk-proj-abcdefghijk' });
+    await modelStore.add({ name: 'Mi GPT', provider: 'openai', modelId: 'gpt-a', apiKey: 'sk-proj-abcdefghijk' });
     detect.mockResolvedValue({ provider: 'groq', providerLabel: 'Groq', models: [{ id: 'llama', label: 'llama' }] });
     mount();
     act(() => modelStore.openAdd());
@@ -112,24 +115,26 @@ describe('Agregar un modelo propio', () => {
     expect(within(screen.getByRole('dialog')).getByLabelText('API key')).toHaveValue('');
   });
 
-  it('el menú lista los modelos guardados, permite cambiar de modelo y elimina con confirmación', () => {
-    modelStore.add({ name: 'Primero', provider: 'openai', modelId: 'a', apiKey: 'sk-proj-abcdefghijk' });
-    modelStore.add({ name: 'Segundo', provider: 'anthropic', modelId: 'b', apiKey: 'sk-ant-abcdefghijk' });
+  it('el menú lista los modelos guardados, permite cambiar de modelo y elimina con confirmación', async () => {
+    await modelStore.add({ name: 'Primero', provider: 'openai', modelId: 'a', apiKey: 'sk-proj-abcdefghijk' });
+    await modelStore.add({ name: 'Segundo', provider: 'anthropic', modelId: 'b', apiKey: 'sk-ant-abcdefghijk' });
     mount();
     expect(modelButton()).toHaveTextContent('Segundo');
     fireEvent.click(modelButton());
     fireEvent.click(within(menu()).getByRole('menuitemradio', { name: /Primero/ }));
+    await settle();
     expect(modelStore.selected()?.name).toBe('Primero');
     expect(document.getElementById('mmw')).not.toHaveClass('open');
     fireEvent.click(modelButton());
     fireEvent.click(within(menu()).getByRole('button', { name: 'Eliminar Segundo' }));
     expect(modelStore.getSnapshot().models).toHaveLength(2);
     fireEvent.click(within(menu()).getByRole('button', { name: 'Confirmar: eliminar Segundo' }));
+    await settle();
     expect(modelStore.getSnapshot().models.map(model => model.name)).toEqual(['Primero']);
   });
 
-  it('trata el nombre del modelo como texto, nunca como HTML', () => {
-    modelStore.add({ name: '<img src=x onerror=alert(1)>', provider: 'openai', modelId: 'a', apiKey: 'sk-proj-abcdefghijk' });
+  it('trata el nombre del modelo como texto, nunca como HTML', async () => {
+    await modelStore.add({ name: '<img src=x onerror=alert(1)>', provider: 'openai', modelId: 'a', apiKey: 'sk-proj-abcdefghijk' });
     mount();
     fireEvent.click(modelButton());
     expect(menu().querySelector('img')).toBeNull();
