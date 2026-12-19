@@ -1,0 +1,103 @@
+{
+  "source": "code-archive",
+  "capabilities": [
+    {
+      "capability": "code",
+      "source": "TanStack Start, React, Spanish Abstract chat UI",
+      "outcome": "migrate",
+      "status": "pending",
+      "next_action": "Import source preserving pinned target packages"
+    },
+    {
+      "capability": "schema",
+      "source": "profiles, workspaces, conversations, messages",
+      "outcome": "migrate",
+      "status": "pending",
+      "next_action": "Recreate in Lovable Cloud with owner isolation"
+    },
+    {
+      "capability": "records",
+      "source": "No exports bundled",
+      "outcome": "migrate",
+      "status": "pending",
+      "next_action": "Request CSV or JSON exports after preview"
+    },
+    {
+      "capability": "auth identities",
+      "source": "Email/password; no user export bundled",
+      "outcome": "migrate",
+      "status": "pending",
+      "next_action": "Request original IDs and emails; verify first login after import"
+    },
+    {
+      "capability": "authorization",
+      "source": "Authenticated server functions, per-owner access",
+      "outcome": "migrate",
+      "status": "pending",
+      "next_action": "Recreate and verify policies"
+    },
+    {
+      "capability": "uploaded file bytes",
+      "source": "Only favicon.svg and robots.txt; no storage call sites",
+      "outcome": "preserve",
+      "status": "pending",
+      "next_action": "Copy public files"
+    },
+    {
+      "capability": "external providers",
+      "source": "11 BYOK AI providers; fixed endpoints, user-entered keys",
+      "outcome": "preserve",
+      "status": "pending",
+      "next_action": "Preserve and test adapter behavior; live verification needs user key"
+    },
+    {
+      "capability": "public endpoints",
+      "source": "No external public API routes detected",
+      "outcome": "not applicable",
+      "status": "verified",
+      "next_action": "None"
+    },
+    {
+      "capability": "callbacks",
+      "source": "Email confirmation redirects to app origin",
+      "outcome": "migrate",
+      "status": "pending",
+      "next_action": "Configure Cloud auth"
+    },
+    {
+      "capability": "webhooks",
+      "source": "None detected",
+      "outcome": "not applicable",
+      "status": "verified",
+      "next_action": "None"
+    },
+    {
+      "capability": "schedules",
+      "source": "No schedule call sites; unused generated cron helper",
+      "outcome": "not applicable",
+      "status": "verified",
+      "next_action": "None"
+    },
+    {
+      "capability": "secrets",
+      "source": "No app-wide provider secrets; user BYOK",
+      "outcome": "preserve",
+      "status": "pending",
+      "next_action": "Verify without copying source .env"
+    },
+    {
+      "capability": "cutover",
+      "source": "No published domain or external callers supplied",
+      "outcome": "pending",
+      "status": "pending",
+      "next_action": "Publish and update any existing site links"
+    },
+    {
+      "capability": "verification",
+      "source": "Source includes Vitest coverage",
+      "outcome": "verify",
+      "status": "pending",
+      "next_action": "Run tests and browser flows"
+    }
+  ]
+}

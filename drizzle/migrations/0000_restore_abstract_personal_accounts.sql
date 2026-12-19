@@ -1,0 +1,45 @@
+CREATE TABLE public.profiles (id uuid PRIMARY KEY, display_name text NOT NULL DEFAULT 'Usuario', birthday date, created_at timestamptz NOT NULL DEFAULT now());
+GRANT SELECT, UPDATE ON public.profiles TO authenticated; GRANT ALL ON public.profiles TO service_role;
+ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+CREATE POLICY profiles_read ON public.profiles FOR SELECT TO authenticated USING (id=(select auth.uid()));
+CREATE POLICY profiles_update ON public.profiles FOR UPDATE TO authenticated USING (id=(select auth.uid())) WITH CHECK (id=(select auth.uid()));
+CREATE TABLE public.workspaces (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), owner_id uuid NOT NULL UNIQUE REFERENCES public.profiles(id) ON DELETE CASCADE ON UPDATE CASCADE, name text NOT NULL DEFAULT 'Mi workspace', created_at timestamptz NOT NULL DEFAULT now());
+GRANT SELECT,INSERT,UPDATE,DELETE ON public.workspaces TO authenticated; GRANT ALL ON public.workspaces TO service_role;
+ALTER TABLE public.workspaces ENABLE ROW LEVEL SECURITY;
+CREATE POLICY workspaces_owner ON public.workspaces FOR ALL TO authenticated USING (owner_id=(select auth.uid())) WITH CHECK (owner_id=(select auth.uid()));
+CREATE TABLE public.conversations (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), owner_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE ON UPDATE CASCADE, title text NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), UNIQUE(id,owner_id));
+GRANT SELECT,INSERT,UPDATE,DELETE ON public.conversations TO authenticated; GRANT ALL ON public.conversations TO service_role;
+ALTER TABLE public.conversations ENABLE ROW LEVEL SECURITY;
+CREATE POLICY conversations_owner ON public.conversations FOR ALL TO authenticated USING (owner_id=(select auth.uid())) WITH CHECK (owner_id=(select auth.uid()));
+CREATE INDEX conversations_owner_created_idx ON public.conversations(owner_id,created_at DESC,id);
+CREATE TABLE public.messages (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), conversation_id uuid NOT NULL, owner_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE ON UPDATE CASCADE, role text NOT NULL CHECK(role IN ('user','assistant')), content text NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), FOREIGN KEY(conversation_id,owner_id) REFERENCES public.conversations(id,owner_id) ON DELETE CASCADE ON UPDATE CASCADE);
+GRANT SELECT,INSERT,UPDATE,DELETE ON public.messages TO authenticated; GRANT ALL ON public.messages TO service_role;
+ALTER TABLE public.messages ENABLE ROW LEVEL SECURITY;
+CREATE POLICY messages_owner ON public.messages FOR ALL TO authenticated USING (owner_id=(select auth.uid())) WITH CHECK (owner_id=(select auth.uid()));
+CREATE INDEX messages_owner_conversation_created_idx ON public.messages(owner_id,conversation_id,created_at,id);
+CREATE INDEX messages_conversation_owner_idx ON public.messages(conversation_id,owner_id);
+CREATE TABLE public.migration_identities (original_user_id uuid PRIMARY KEY, email text NOT NULL, cloud_user_id uuid UNIQUE, linked_at timestamptz);
+CREATE UNIQUE INDEX migration_email_unique ON public.migration_identities(lower(email));
+GRANT ALL ON public.migration_identities TO service_role;
+ALTER TABLE public.migration_identities ENABLE ROW LEVEL SECURITY;
+CREATE FUNCTION public.create_personal_account() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ BEGIN
+INSERT INTO public.profiles(id,display_name) VALUES(new.id,coalesce(nullif(left(trim(new.raw_user_meta_data->>'display_name'),80),''),'Usuario')) ON CONFLICT(id) DO NOTHING;
+INSERT INTO public.workspaces(owner_id,name) VALUES(new.id,'Mi workspace') ON CONFLICT(owner_id) DO NOTHING;
+RETURN new; END; $$;
+REVOKE ALL ON FUNCTION public.create_personal_account() FROM PUBLIC,anon,authenticated;
+CREATE TRIGGER on_auth_user_created_personal_account AFTER INSERT ON auth.users FOR EACH ROW EXECUTE FUNCTION public.create_personal_account();
+CREATE FUNCTION public.link_migrated_identity() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ DECLARE source_id uuid; BEGIN
+IF new.email_confirmed_at IS NULL THEN RETURN new; END IF;
+SELECT original_user_id INTO source_id FROM public.migration_identities WHERE lower(email)=lower(new.email) AND cloud_user_id IS NULL FOR UPDATE;
+IF source_id IS NULL THEN RETURN new; END IF;
+IF source_id <> new.id AND EXISTS(SELECT 1 FROM public.profiles WHERE id=source_id) THEN
+UPDATE public.profiles target SET display_name=source.display_name,birthday=source.birthday FROM public.profiles source WHERE target.id=new.id AND source.id=source_id;
+DELETE FROM public.workspaces WHERE owner_id=new.id;
+UPDATE public.workspaces SET owner_id=new.id WHERE owner_id=source_id;
+UPDATE public.conversations SET owner_id=new.id WHERE owner_id=source_id;
+DELETE FROM public.profiles WHERE id=source_id;
+END IF;
+UPDATE public.migration_identities SET cloud_user_id=new.id,linked_at=now() WHERE original_user_id=source_id;
+RETURN new; END; $$;
+REVOKE ALL ON FUNCTION public.link_migrated_identity() FROM PUBLIC,anon,authenticated;
+CREATE TRIGGER on_verified_migrated_identity AFTER INSERT OR UPDATE OF email_confirmed_at ON auth.users FOR EACH ROW EXECUTE FUNCTION public.link_migrated_identity();

@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Architecture
+- Preserve the imported TanStack Start route structure and pinned target packages; this keeps the original app compatible with Lovable hosting.
+- Account data lives in Lovable Cloud with owner-scoped access; original user IDs are linked only after verified email ownership.
+- Preserve the imported BYOK provider adapters with fixed server-side endpoints; migration must not replace users’ selected AI providers.
