@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { initializeInterface } from "./chat-interactions";
 import { AddModelDialog, type DetectResult } from "./add-model-dialog";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuLabel } from './ui/dropdown-menu';
@@ -6,7 +6,7 @@ import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuRad
 import type { ChatSummary, ChatMessage } from '@/lib/chat-rules';
 interface ChatProps {
   displayName?: string; workspaceName?: string; chats?: ChatSummary[]; messages?: ChatMessage[];
-  activeId?: string | null; onSelect?: (id: string) => void; onNew?: () => void;
+  activeId?: string | null; pendingText?: string; onSelect?: (id: string) => void; onNew?: () => void;
   onSend?: (text: string) => Promise<void>; onSignOut?: () => void; pending?: boolean; error?: string;
   hasMoreChats?: boolean; hasMoreMessages?: boolean; onMoreChats?: () => void; onMoreMessages?: () => void;
   onDetectModels?: (apiKey: string) => Promise<DetectResult>;
@@ -14,11 +14,11 @@ interface ChatProps {
 export function ChatInterface(props: ChatProps = {}) {
   useEffect(() => initializeInterface(), []);
   useEffect(() => {
-    const home = !props.activeId;
+    const home = !props.activeId && !props.pendingText;
     document.querySelector('.app')?.classList.toggle('view-home', home);
     const crumb = document.querySelector('.crumb span:last-child');
     if (crumb) crumb.textContent = home ? 'New Conversation' : props.chats?.find(chat => chat.id === props.activeId)?.title ?? 'Conversación';
-  }, [props.activeId, props.chats]);
+  }, [props.activeId, props.chats, props.pendingText]);
   return (<div className="app view-home is-loading is-loading-main" aria-busy="true">
 
   
@@ -97,17 +97,30 @@ function Sidebar(props: ChatProps) { return (<aside className="sidebar" id="side
 
 function MainPanel(props: ChatProps) {
   const [draft, setDraft] = useState('');
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const sending = useRef(false);
   async function send() {
-    if (!draft.trim() || props.pending || !props.onSend) return;
-    try { await props.onSend(draft.trim()); setDraft(''); } catch { /* The owner renders the mutation error. */ }
+    const text = draft.trim();
+    if (!text || props.pending || sending.current || !props.onSend) return;
+    // El mensaje sale del cuadro al instante; si falla, se devuelve para poder reintentar sin reescribir.
+    sending.current = true; setDraft('');
+    try { await props.onSend(text); }
+    catch { setDraft(current => current || text); /* The owner renders the mutation error. */ }
+    finally { sending.current = false; }
   }
+  // Mantiene visible lo último de la conversación (mensaje enviado, "Pensando…" y respuesta).
+  useEffect(() => {
+    const box = scrollRef.current;
+    if (box) box.scrollTop = box.scrollHeight;
+  }, [props.messages?.length, props.pendingText, props.pending, props.activeId]);
   return (<main className="main">
     <div className="home">
       <div className="logo-wrap"><canvas id="homeLogoGL" width="360" height="312" aria-hidden="true"></canvas><svg className="home-logo" id="homeLogo" viewBox="-60 -60 1728 1498"><defs><linearGradient id="hlg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style={{"stopColor": "var(--hl-a)"} as CSSProperties}></stop><stop offset="1" style={{"stopColor": "var(--hl-b)"} as CSSProperties}></stop></linearGradient></defs></svg></div>
       <h1 className="home-title" id="homeTitle"></h1>
     </div>
-    <div className="scroll" id="scroll"><div className="col">
+    <div className="scroll" id="scroll" ref={scrollRef}><div className="col">
       {(props.messages ?? []).map(message => <div key={message.id} className={message.role === 'user' ? 'bubble' : 'msg'}><div className="real message-text">{message.content}</div></div>)}
+      {props.pendingText && <div className="bubble"><div className="real message-text">{props.pendingText}</div></div>}
       {props.pending && <div role="status" className="msg">Pensando…</div>}
       {props.hasMoreMessages && <button className="auth-text-button" onClick={props.onMoreMessages}>Más mensajes</button>}
     </div></div>
@@ -130,7 +143,10 @@ function MainPanel(props: ChatProps) {
       <DropdownMenuContent className="workspace-menu" align="start" side="top" sideOffset={8}>
         <DropdownMenuLabel>Workspace</DropdownMenuLabel>
         <DropdownMenuRadioGroup value={props.workspaceName ?? 'Mi workspace'}>
-          <DropdownMenuRadioItem value={props.workspaceName ?? 'Mi workspace'}>{props.workspaceName ?? 'Mi workspace'}</DropdownMenuRadioItem>
+          <DropdownMenuRadioItem hideIndicator value={props.workspaceName ?? 'Mi workspace'}>
+            <div className="wi" aria-hidden="true">{(props.workspaceName ?? 'Mi workspace').charAt(0).toUpperCase()}</div>
+            <span className="wmn">{props.workspaceName ?? 'Mi workspace'}</span>
+          </DropdownMenuRadioItem>
         </DropdownMenuRadioGroup>
       </DropdownMenuContent>
       </DropdownMenu>
@@ -155,7 +171,7 @@ function MainPanel(props: ChatProps) {
         <i className="sk" style={{"right": "12px", "top": "56px", "width": "28px", "height": "28px", "borderRadius": "50%"} as CSSProperties}></i>
       </div>
 
-      <textarea className="a ph message-input" aria-label="Mensaje" placeholder="Escribe un mensaje…" value={draft} maxLength={4000} onChange={e => setDraft(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send(); } }} />
+      <textarea className="a ph message-input" aria-label="Mensaje" placeholder="Escribe un mensaje…" value={draft} maxLength={4000} onChange={e => setDraft(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send(); } }} />
       {props.error && <div className="chat-error" role="alert">{props.error}</div>}
       <div className="a hit" style={{"left": "12px", "top": "56px", "color": "var(--comp-plus)"} as CSSProperties}><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12.001 4.00101V20.001" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.9"></path><path d="M20.001 12.001L4.00098 12.001" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.9"></path></svg></div>
 
@@ -169,8 +185,8 @@ function MainPanel(props: ChatProps) {
         <div className="mm" id="mm" role="menu" aria-label="Modelo"></div>
       </div>
       <div className="a model" role="button" tabIndex={0} aria-haspopup="menu" aria-expanded="false" aria-label="Seleccionar modelo">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" style={{"marginRight": "4px", "marginLeft": "-1px"} as CSSProperties}><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"></path><path d="M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z"></path></svg>
-        <i className="model-provider-logo" aria-hidden="true" /><span>{"Elegir modelo"}</span><span className="lvl">{""}</span>
+        <svg className="model-plus" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
+        <i className="model-provider-logo" aria-hidden="true" /><span>{"Add provider"}</span><span className="lvl">{""}</span>
         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" style={{"marginLeft": "5px", "color": "var(--model-chev)"} as CSSProperties}><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
       </div>
 

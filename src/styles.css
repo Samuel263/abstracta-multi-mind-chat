@@ -688,3 +688,26 @@
 .model-provider-logo{display:inline-flex;align-items:center;margin-right:5px}.model-provider-logo:empty{display:none}
 .mm-line .provider-logo{margin-right:9px}.mm-error{color:var(--stop-red)}
 .amd-ok .provider-logo{color:var(--text)}
+
+/* Botón de proveedor: "+" solo cuando aún no hay proveedor; con uno elegido solo se ve su logo. */
+.model .model-plus{display:none;flex:none;margin:0 5px 0 -1px}
+.model.empty .model-plus{display:block}
+
+/* Menú de workspace: misma entrada/salida que el resto de menús y el icono real del workspace. */
+.workspace-menu{transform-origin:var(--radix-dropdown-menu-content-transform-origin,bottom left)}
+.workspace-menu[data-state="open"]{animation:wsMenuIn 220ms cubic-bezier(.16,1,.3,1) both}
+.workspace-menu[data-state="closed"]{animation:wsMenuOut 160ms cubic-bezier(.4,0,1,1) both}
+.workspace-menu[data-side="bottom"][data-state="open"]{animation-name:wsMenuInDown}
+.workspace-menu[data-side="bottom"][data-state="closed"]{animation-name:wsMenuOutDown}
+@keyframes wsMenuIn{from{opacity:0;transform:translateY(7px) scale(.975)}to{opacity:1;transform:none}}
+@keyframes wsMenuOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(7px) scale(.975)}}
+@keyframes wsMenuInDown{from{opacity:0;transform:translateY(-7px) scale(.975)}to{opacity:1;transform:none}}
+@keyframes wsMenuOutDown{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-7px) scale(.975)}}
+.workspace-menu [role="menuitemradio"]{display:flex;align-items:center;gap:10px;padding:7px 10px}
+.workspace-menu .wi{flex:none;width:22px;height:22px;border-radius:6px;background:var(--ws-bg);color:var(--on-accent);display:grid;place-items:center;font-size:12px;font-weight:600;line-height:1;letter-spacing:0}
+.workspace-menu .wmn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.workspace-menu[data-state]{animation-duration:.01ms!important}}
+
+/* El botón de enviar debe verse también dentro de una conversación (antes quedaba con opacity:0). */
+.app:not(.view-home) .demo-send{opacity:1}
+.app:not(.view-home) .demo-send:disabled{opacity:.35}

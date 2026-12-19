@@ -45,6 +45,57 @@ describe('Imported React interface', () => {
     expect(screen.getByLabelText('Mensaje')).toHaveValue('');
   });
 
+  it('clears the draft immediately and restores it if sending fails', async () => {
+    let reject: (error: Error) => void = () => undefined;
+    const send = vi.fn().mockReturnValue(new Promise<void>((_, fail) => { reject = fail; }));
+    render(<ChatInterface onSend={send} />);
+    act(() => { vi.advanceTimersByTime(3500); });
+    fireEvent.change(screen.getByLabelText('Mensaje'), { target: { value: 'No se pierde' } });
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Enviar mensaje' })); });
+    expect(screen.getByLabelText('Mensaje')).toHaveValue('');
+    await act(async () => { reject(new Error('fallo')); });
+    expect(screen.getByLabelText('Mensaje')).toHaveValue('No se pierde');
+  });
+
+  it('does not send twice while a message is in flight or while composing with an IME', async () => {
+    const send = vi.fn().mockReturnValue(new Promise<void>(() => undefined));
+    render(<ChatInterface onSend={send} />);
+    act(() => { vi.advanceTimersByTime(3500); });
+    const input = screen.getByLabelText('Mensaje');
+    fireEvent.change(input, { target: { value: 'Hola' } });
+    fireEvent.keyDown(input, { key: 'Enter', isComposing: true });
+    expect(send).not.toHaveBeenCalled();
+    await act(async () => { fireEvent.keyDown(input, { key: 'Enter' }); fireEvent.keyDown(input, { key: 'Enter' }); });
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows the sent message right away and leaves the welcome view while it is pending', () => {
+    render(<ChatInterface pendingText="Mensaje en camino" pending />);
+    act(() => { vi.advanceTimersByTime(3500); });
+    expect(document.querySelector('.app')).not.toHaveClass('view-home');
+    expect(screen.getByText('Mensaje en camino')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Pensando…');
+  });
+
+  it('offers a plus and "Add provider" without a provider, with no sparkles icon', () => {
+    mount();
+    const model = screen.getByRole('button', { name: 'Seleccionar modelo' });
+    expect(model).toHaveClass('empty');
+    expect(model).toHaveTextContent('Add provider');
+    expect(model.querySelector('svg.model-plus')).not.toBeNull();
+    expect(model.querySelector('path[d^="M12 3l1.9"]')).toBeNull();
+  });
+
+  it('shows the real workspace icon (letter square) in the workspace menu instead of a dot', async () => {
+    vi.useRealTimers();
+    render(<ChatInterface workspaceName="Lucía" />);
+    const trigger = screen.getByRole('button', { name: 'Seleccionar workspace' });
+    await act(async () => { fireEvent.keyDown(trigger, { key: 'ArrowDown' }); });
+    const item = await screen.findByRole('menuitemradio', { name: /Lucía/ });
+    expect(item.querySelector('.wi')).toHaveTextContent('L');
+    expect(item.querySelector('svg')).toBeNull();
+  });
+
   it('opens and closes the model menu without removing its exit content', () => {
     mount();
     const model = screen.getByRole('button', { name: 'Seleccionar modelo' });

@@ -111,7 +111,8 @@ export function initializeInterface() {
   }
   function syncBtn(){
     var m=modelStore.selected();
-    modelBtn.querySelector('span:not(.lvl)').textContent=m?m.name:'Elegir modelo';
+    modelBtn.classList.toggle('empty',!m);
+    modelBtn.querySelector('span:not(.lvl)').textContent=m?m.name:'Add provider';
     var logo=modelBtn.querySelector('.model-provider-logo');
     if(logo) logo.innerHTML=m?providerLogoMarkup(m.provider,15):'';
     modelBtn.querySelector('.lvl').textContent=m?providerLabel(m.provider):'';

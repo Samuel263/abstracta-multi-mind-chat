@@ -30,7 +30,8 @@ describe('Agregar un modelo propio', () => {
     expect(menu()).toHaveTextContent('Conecta tu propio modelo');
     expect(menu()).toHaveTextContent('Agregar modelo propio');
     expect(menu()).not.toHaveTextContent('Gemini');
-    expect(modelButton()).toHaveTextContent('Elegir modelo');
+    expect(modelButton()).toHaveTextContent('Add provider');
+    expect(modelButton()).toHaveClass('empty');
   });
 
   it('detecta el proveedor, lista sus modelos, pide un nombre y deja el modelo listo para usar', async () => {
@@ -62,6 +63,8 @@ describe('Agregar un modelo propio', () => {
     expect(modelStore.selected()).toMatchObject({ name: 'Mi GPT', provider: 'openai', modelId: 'gpt-b' });
     expect(modelButton()).toHaveTextContent('Mi GPT');
     expect(modelButton()).toHaveTextContent('OpenAI');
+    expect(modelButton()).not.toHaveClass('empty');
+    expect(modelButton()).not.toHaveTextContent('Add provider');
     fireEvent.click(modelButton());
     expect(within(menu()).getByRole('menuitemradio', { name: /Mi GPT/ })).toHaveAttribute('aria-checked', 'true');
   });
