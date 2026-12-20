@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
-import { newModelSchema } from './model-contract';
+import { newModelSchema, updateModelSchema } from './model-contract';
 
 export const loadSavedModels = createServerFn({ method: 'GET' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const { listSavedModels } = await import('./saved-models.server');
@@ -27,4 +27,12 @@ export const importBrowserModels = createServerFn({ method: 'POST' }).middleware
     if (input.id === data.selectedId) selected = model.id;
   }
   if (selected) await selectSavedModel(context.userId, selected);
+});
+export const updateCloudModel = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(updateModelSchema).handler(async ({ context, data }) => {
+  const { updateSavedModel } = await import('./saved-models.server');
+  return updateSavedModel(context.userId, data);
+});
+export const loadSavedModelOptions = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(z.object({ id: z.string().uuid() })).handler(async ({ context, data }) => {
+  const { listSavedModelOptions } = await import('./saved-models.server');
+  return listSavedModelOptions(context.userId, data.id);
 });

@@ -1,8 +1,10 @@
 import { supabaseAdmin } from '@/integrations/supabase/client.server';
 import { encryptModelKey, decryptModelKey } from './model-credentials.server';
-import { savedModelSchema, type CloudModelState, type CustomModel, type newModelSchema } from './model-contract';
+import { savedModelSchema, type CloudModelState, type CustomModel, type UpdateModel, type newModelSchema } from './model-contract';
 import type { z } from 'zod';
-import type { ProviderId } from './model-providers';
+import { PROVIDERS, providerLabel, type ProviderId } from './model-providers';
+import { ProviderError, detectProvider, listModels } from './model-gateway';
+import type { ModelCandidate } from './model-failover';
 
 const columns = 'id,name,provider,model_id';
 function dto(row: { id: string; name: string; provider: string; model_id: string }): CustomModel {
@@ -51,4 +53,43 @@ export async function resolveSavedModel(owner: string, id: string) {
   const result = await supabaseAdmin.from('saved_models').select('id,provider,model_id,api_key_ciphertext').eq('id', id).eq('owner_id', owner).single();
   if (result.error) throw new Error('No tienes acceso a este modelo. Vuelve a seleccionarlo.');
   return { provider: result.data.provider as ProviderId, modelId: result.data.model_id, apiKey: await decryptModelKey(result.data.api_key_ciphertext, owner, id) };
+}
+
+/** El modelo elegido y, en orden de creación, los demás modelos del usuario para usarlos si el elegido falla. */
+export async function listModelCandidates(owner: string, primaryId: string): Promise<{ primary: ModelCandidate; fallbacks: ModelCandidate[] }> {
+  const { models } = await listSavedModels(owner);
+  const toCandidate = (model: CustomModel): ModelCandidate => ({ id: model.id, name: model.name, provider: model.provider, load: () => resolveSavedModel(owner, model.id) });
+  const chosen = models.find(model => model.id === primaryId);
+  if (!chosen) throw new Error('No tienes acceso a este modelo. Vuelve a seleccionarlo.');
+  return { primary: toCandidate(chosen), fallbacks: models.filter(model => model.id !== primaryId).map(toCandidate) };
+}
+
+/** Modelos disponibles con la clave guardada, para el menú de edición. Incluye siempre el modelo actual. */
+export async function listSavedModelOptions(owner: string, id: string) {
+  const saved = await resolveSavedModel(owner, id);
+  try {
+    const models = await listModels(saved.provider, saved.apiKey);
+    const withCurrent = models.some(model => model.id === saved.modelId) ? models : [{ id: saved.modelId, label: saved.modelId }, ...models];
+    return { provider: saved.provider, providerLabel: PROVIDERS[saved.provider].label, models: withCurrent };
+  } catch (error) {
+    throw new Error(error instanceof ProviderError ? `No pudimos consultar los modelos con la API key guardada: ${error.message}` : 'No se pudieron consultar los modelos de este proveedor.');
+  }
+}
+
+/** Edita nombre y modelo; si llega una API key nueva, la valida con el proveedor y reemplaza la guardada. */
+export async function updateSavedModel(owner: string, input: UpdateModel): Promise<CustomModel> {
+  const current = await supabaseAdmin.from('saved_models').select('id').eq('id', input.id).eq('owner_id', owner).maybeSingle();
+  if (current.error || !current.data) throw new Error('No tienes acceso a este modelo.');
+  const patch: { name: string; model_id: string; provider?: string; api_key_ciphertext?: string } = { name: input.name, model_id: input.modelId };
+  if (input.apiKey) {
+    let found: Awaited<ReturnType<typeof detectProvider>>;
+    try { found = await detectProvider(input.apiKey); }
+    catch (error) { throw new Error(error instanceof ProviderError ? error.message : 'No se pudo validar la API key. Inténtalo nuevamente.'); }
+    if (!found.models.some(model => model.id === input.modelId)) throw new Error(`El modelo elegido no está disponible con esta API key de ${providerLabel(found.provider)}.`);
+    patch.provider = found.provider;
+    patch.api_key_ciphertext = await encryptModelKey(input.apiKey, owner, input.id);
+  }
+  const result = await supabaseAdmin.from('saved_models').update(patch).eq('id', input.id).eq('owner_id', owner).select(columns).single();
+  if (result.error) throw new Error(result.error.code === '23505' ? 'Ya tienes un modelo con ese nombre.' : 'No se pudieron guardar los cambios del modelo. Inténtalo nuevamente.');
+  return dto(result.data);
 }

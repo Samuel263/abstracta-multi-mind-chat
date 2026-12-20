@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { initializeInterface } from "./chat-interactions";
 import { MessageMarkdown } from "./message-markdown";
 import { AddModelDialog, type DetectResult } from "./add-model-dialog";
+import { EditModelDialog } from "./edit-model-dialog";
 
 import type { ChatSummary, ChatMessage } from '@/lib/chat-rules';
 interface ChatProps {
@@ -10,6 +11,8 @@ interface ChatProps {
   onSend?: (text: string) => Promise<void>; onSignOut?: () => void; pending?: boolean; error?: string;
   hasMoreChats?: boolean; hasMoreMessages?: boolean; onMoreChats?: () => void; onMoreMessages?: () => void;
   onDetectModels?: (apiKey: string) => Promise<DetectResult>;
+  onListModelOptions?: (id: string) => Promise<DetectResult>;
+  notice?: string;
 }
 export function ChatInterface(props: ChatProps = {}) {
   useEffect(() => initializeInterface(), []);
@@ -31,6 +34,7 @@ export function ChatInterface(props: ChatProps = {}) {
   
   <MainPanel {...props} />
   <AddModelDialog detect={props.onDetectModels} />
+  <EditModelDialog detect={props.onDetectModels} listOptions={props.onListModelOptions} />
 </div>);
 }
 
@@ -117,7 +121,7 @@ function MainPanel(props: ChatProps) {
   useEffect(() => {
     const box = scrollRef.current;
     if (box) box.scrollTop = box.scrollHeight;
-  }, [props.messages?.length, props.pendingText, props.streamingText, props.pending, props.activeId]);
+  }, [props.messages?.length, props.pendingText, props.streamingText, props.pending, props.activeId, props.notice]);
   return (<main className="main">
     <div className="home">
       <div className="logo-wrap"><canvas id="homeLogoGL" width="360" height="312" aria-hidden="true"></canvas><svg className="home-logo" id="homeLogo" viewBox="-60 -60 1728 1498"><defs><linearGradient id="hlg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style={{"stopColor": "var(--hl-a)"} as CSSProperties}></stop><stop offset="1" style={{"stopColor": "var(--hl-b)"} as CSSProperties}></stop></linearGradient></defs></svg></div>
@@ -126,6 +130,7 @@ function MainPanel(props: ChatProps) {
     <div className="scroll" id="scroll" ref={scrollRef}><div className="col">
       {(props.messages ?? []).map(message => <div key={message.id} className={message.role === 'user' ? 'bubble' : 'msg'}><div className="real"><MessageMarkdown text={message.content} /></div></div>)}
       {props.pendingText && <div className="bubble"><div className="real"><MessageMarkdown text={props.pendingText} /></div></div>}
+      {props.notice && <div role="status" className="msg fallback-notice">{props.notice}</div>}
       {props.streamingText && <StreamingMessage text={props.streamingText} />}
       {props.pending && !props.streamingText && <div role="status" className="msg">Pensando…</div>}
       {props.hasMoreMessages && <button className="auth-text-button" onClick={props.onMoreMessages}>Más mensajes</button>}

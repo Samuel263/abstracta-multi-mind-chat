@@ -16,7 +16,8 @@ const CHAT_TIMEOUT_MS = 120_000;
 function scrub(text: string, key: string) { return key ? text.split(key).join('•••') : text; }
 
 function describeFailure(status: number, body: unknown, key: string) {
-  const record = body && typeof body === 'object' ? body as Record<string, unknown> : {};
+  const first = Array.isArray(body) ? body[0] : body;
+  const record = first && typeof first === 'object' ? first as Record<string, unknown> : {};
   const nested = record['error'];
   const raw = typeof nested === 'string' ? nested
     : nested && typeof nested === 'object' && typeof (nested as Record<string, unknown>)['message'] === 'string' ? String((nested as Record<string, unknown>)['message'])
@@ -121,8 +122,8 @@ function completionText(provider: ProviderId, body: unknown): string {
 }
 
 function streamDelta(provider: ProviderId, body: unknown, apiKey: string): string {
-  const record = body && typeof body === 'object' ? body as Record<string, unknown> : {};
-  if (record['error']) throw new ProviderError(describeFailure(502, body, apiKey), 'other');
+  const record = body && typeof body === 'object' && !Array.isArray(body) ? body as Record<string, unknown> : {};
+  if (Array.isArray(body) || record['error']) throw new ProviderError(describeFailure(502, body, apiKey), 'other');
   if (provider === 'anthropic') {
     if (record['type'] !== 'content_block_delta') return '';
     const delta = record['delta'];

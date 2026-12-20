@@ -23,7 +23,7 @@ export interface ProviderInfo {
 export const PROVIDERS: Record<ProviderId, ProviderInfo> = {
   openai: { id: 'openai', label: 'OpenAI', chat: 'openai', base: 'https://api.openai.com/v1' },
   anthropic: { id: 'anthropic', label: 'Anthropic', chat: 'anthropic', base: 'https://api.anthropic.com/v1' },
-  google: { id: 'google', label: 'Google Gemini', chat: 'openai', base: 'https://generativelanguage.googleapis.com/v1beta/openai', listBase: 'https://generativelanguage.googleapis.com/v1beta' },
+  google: { id: 'google', label: 'Google AI Studio', chat: 'openai', base: 'https://generativelanguage.googleapis.com/v1beta/openai', listBase: 'https://generativelanguage.googleapis.com/v1beta' },
   openrouter: { id: 'openrouter', label: 'OpenRouter', chat: 'openai', base: 'https://openrouter.ai/api/v1', validatePath: '/key' },
   groq: { id: 'groq', label: 'Groq', chat: 'openai', base: 'https://api.groq.com/openai/v1' },
   mistral: { id: 'mistral', label: 'Mistral', chat: 'openai', base: 'https://api.mistral.ai/v1' },
@@ -48,7 +48,7 @@ export function candidateProviders(rawKey: string): ProviderId[] {
   if (key.startsWith('sk-ant-')) return ['anthropic'];
   if (key.startsWith('sk-or-')) return ['openrouter'];
   if (/^sk-(proj|svcacct|admin)-/.test(key)) return ['openai'];
-  if (key.startsWith('AIza')) return ['google'];
+  if (key.startsWith('AIza') || key.startsWith('AQ.')) return ['google'];
   if (key.startsWith('gsk_')) return ['groq'];
   if (key.startsWith('xai-')) return ['xai'];
   if (key.startsWith('fw_')) return ['fireworks'];

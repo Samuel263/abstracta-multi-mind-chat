@@ -27,7 +27,7 @@ export const sendModelMessage = createServerFn({ method: 'POST' }).middleware([r
   const prepared = await prepareModelChat(db, context.userId, data);
   // Primero el modelo: si falla no guardamos nada y el usuario puede reintentar sin duplicar mensajes.
   let reply: string;
-  try { reply = await completeChat({ ...prepared.model, messages: prepared.messages }); }
+  try { reply = await completeChat({ ...(await prepared.primary.load()), messages: prepared.messages }); }
   catch (error) { throw new Error(error instanceof ProviderError ? error.message : 'No se pudo obtener respuesta del modelo. Inténtalo nuevamente.'); }
   if (!reply) throw new Error('El modelo no devolvió texto. Prueba de nuevo o elige otro modelo.');
   const id = await saveModelChat(db, context.userId, data.conversationId, data.text, reply);

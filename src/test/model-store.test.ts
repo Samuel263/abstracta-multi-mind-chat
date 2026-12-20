@@ -42,6 +42,16 @@ describe('Cloud models', () => {
     await modelStore.remove(first.id); expect(modelStore.selected()?.id).toBe(second.id);
     await modelStore.remove(second.id); expect(modelStore.selected()).toBeNull();
   });
+  it('edits name and model, blocks duplicate names and closes the edit state when the model disappears', async () => {
+    await modelStore.connect('ana',testModelAdapter()); const first=await modelStore.add(sample); const second=await modelStore.add({...sample,name:'Otro'});
+    modelStore.openEdit(first.id); expect(modelStore.getSnapshot().editId).toBe(first.id);
+    await modelStore.update({id:first.id,name:'Renombrado',modelId:'gpt-y'});
+    expect(modelStore.getSnapshot().models.find(m=>m.id===first.id)).toMatchObject({name:'Renombrado',modelId:'gpt-y'});
+    await expect(modelStore.update({id:first.id,name:'OTRO',modelId:'gpt-y'})).rejects.toThrow('Ya tienes');
+    await modelStore.update({id:second.id,name:'otro',modelId:'gpt-z'});
+    await modelStore.remove(first.id); expect(modelStore.getSnapshot().editId).toBeNull();
+    modelStore.openEdit('no-existe'); expect(modelStore.getSnapshot().editId).toBeNull();
+  });
   it('does not report a save as successful when Cloud rejects it', async () => {
     const cloud=testModelAdapter(); cloud.save=vi.fn().mockRejectedValue(new Error('Save failed'));
     await modelStore.connect('ana',cloud);

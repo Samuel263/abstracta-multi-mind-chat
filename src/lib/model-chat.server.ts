@@ -5,8 +5,8 @@ import type { ChatTurn } from './model-gateway';
 const HISTORY_LIMIT = 40;
 
 export async function prepareModelChat(db: SupabaseClient, ownerId: string, input: { conversationId: string | null; text: string; modelId: string }) {
-  const { resolveSavedModel } = await import('./saved-models.server');
-  const model = await resolveSavedModel(ownerId, input.modelId);
+  const { listModelCandidates } = await import('./saved-models.server');
+  const { primary, fallbacks } = await listModelCandidates(ownerId, input.modelId);
   let history: ChatTurn[] = [];
   if (input.conversationId) {
     const chat = await db.from('conversations').select('id').eq('id', input.conversationId).eq('owner_id', ownerId).single();
@@ -15,7 +15,7 @@ export async function prepareModelChat(db: SupabaseClient, ownerId: string, inpu
     if (past.error) throw new Error('No se pudo cargar el historial del chat.');
     history = (past.data as { role: string; content: string }[]).reverse().flatMap(row => row.role === 'user' || row.role === 'assistant' ? [{ role: row.role, content: row.content } as ChatTurn] : []);
   }
-  return { model, messages: [...history, { role: 'user', content: input.text } as ChatTurn] };
+  return { primary, fallbacks, messages: [...history, { role: 'user', content: input.text } as ChatTurn] };
 }
 
 export async function saveModelChat(db: SupabaseClient, ownerId: string, conversationId: string | null, text: string, reply: string) {

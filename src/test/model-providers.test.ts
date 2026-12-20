@@ -21,6 +21,10 @@ describe('Detección de proveedor por formato de clave', () => {
     expect(candidateProviders('a1'.repeat(32))).toEqual(['together']);
     expect(candidateProviders('claveRaraSinPrefijo123')).toEqual(['mistral', 'together']);
   });
+  it('reconoce las claves de Google AI Studio (AIza… y AQ.…)', () => {
+    expect(candidateProviders('AIzaSyA1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q')).toEqual(['google']);
+    expect(candidateProviders('AQ.Ab8RN6Iexample-key-value')).toEqual(['google']);
+  });
   it('ignora espacios alrededor de la clave', () => {
     expect(candidateProviders('  sk-ant-abc  ')).toEqual(['anthropic']);
   });

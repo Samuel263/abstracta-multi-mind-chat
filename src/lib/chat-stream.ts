@@ -8,12 +8,16 @@ export const chatStreamInputSchema = z.object({
 
 const streamEventSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('delta'), text: z.string() }),
+  z.object({ type: z.literal('reset') }),
+  z.object({ type: z.literal('switch'), from: z.string().max(60), to: z.string().max(60), reason: z.string().max(100) }),
   z.object({ type: z.literal('done'), conversationId: z.string().uuid() }),
   z.object({ type: z.literal('error'), message: z.string().min(1).max(500) }),
 ]);
 
 /** Lee NDJSON para no depender de la reconexión automática de EventSource en un POST autenticado. */
-export async function readChatStream(response: Response, onDelta: (text: string) => void): Promise<string> {
+export interface FailoverHandlers { onReset?: () => void; onSwitch?: (info: { from: string; to: string; reason: string }) => void }
+
+export async function readChatStream(response: Response, onDelta: (text: string) => void, handlers: FailoverHandlers = {}): Promise<string> {
   if (!response.body) throw new Error('No se pudo abrir la respuesta en streaming.');
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
@@ -26,6 +30,8 @@ export async function readChatStream(response: Response, onDelta: (text: string)
     try { event = streamEventSchema.parse(JSON.parse(line)); }
     catch { throw new Error('No se pudo interpretar la respuesta en streaming.'); }
     if (event.type === 'delta') onDelta(event.text);
+    else if (event.type === 'reset') handlers.onReset?.();
+    else if (event.type === 'switch') handlers.onSwitch?.({ from: event.from, to: event.to, reason: event.reason });
     else if (event.type === 'done') conversationId = event.conversationId;
     else throw new Error(event.message);
   }
@@ -46,7 +52,7 @@ export async function readChatStream(response: Response, onDelta: (text: string)
 export async function streamModelMessage(input: z.infer<typeof chatStreamInputSchema> & {
   accessToken: string;
   onDelta: (text: string) => void;
-}): Promise<{ conversationId: string }> {
+} & FailoverHandlers): Promise<{ conversationId: string }> {
   const response = await fetch('/api/chat/stream', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${input.accessToken}` },
@@ -56,5 +62,5 @@ export async function streamModelMessage(input: z.infer<typeof chatStreamInputSc
     const body = await response.json().catch(() => undefined) as { error?: unknown } | undefined;
     throw new Error(typeof body?.error === 'string' ? body.error : 'No se pudo iniciar la respuesta. Inténtalo nuevamente.');
   }
-  return { conversationId: await readChatStream(response, input.onDelta) };
+  return { conversationId: await readChatStream(response, input.onDelta, { ...(input.onReset ? { onReset: input.onReset } : {}), ...(input.onSwitch ? { onSwitch: input.onSwitch } : {}) }) };
 }

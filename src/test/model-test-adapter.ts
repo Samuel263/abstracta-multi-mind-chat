@@ -9,6 +9,14 @@ export function testModelAdapter(): ModelAdapter {
       if (state.models.some(m => m.name.toLowerCase() === model.name.toLowerCase())) throw new Error('Ya tienes un modelo con ese nombre.');
       state = { models: [...state.models, model], selectedId: model.id }; return model;
     },
+    async update(input) {
+      const { apiKey: _key, ...patch } = input;
+      if (state.models.some(m => m.id !== patch.id && m.name.toLowerCase() === patch.name.toLowerCase())) throw new Error('Ya tienes un modelo con ese nombre.');
+      const current = state.models.find(m => m.id === patch.id);
+      if (!current) throw new Error('No tienes acceso a este modelo.');
+      const next = { ...current, name: patch.name, modelId: patch.modelId };
+      state = { ...state, models: state.models.map(m => m.id === patch.id ? next : m) }; return next;
+    },
     async select(id) { state.selectedId = id; },
     async remove(id) { state.models = state.models.filter(m => m.id !== id); if(state.selectedId === id) state.selectedId = state.models[0]?.id ?? null; },
     async importLegacy(models, selectedId) {

@@ -28,7 +28,11 @@ describe('Detección probando proveedores', () => {
   });
   it('en Google trata el 400 de clave inválida como clave rechazada', async () => {
     const fetcher = f(() => reply(400, { error: { message: 'API key not valid. Please pass a valid API key.' } }));
-    await expect(detectProvider('AIzaSyInvalidInvalidInvalidInvalid0000', fetcher)).rejects.toMatchObject({ kind: 'auth', message: expect.stringContaining('Google Gemini no aceptó') });
+    await expect(detectProvider('AIzaSyInvalidInvalidInvalidInvalid0000', fetcher)).rejects.toMatchObject({ kind: 'auth', message: expect.stringContaining('Google AI Studio no aceptó') });
+  });
+  it('en Google lee el mensaje cuando el error llega dentro de un arreglo', async () => {
+    const fetcher = f(() => reply(429, [{ error: { code: 429, message: 'Quota exceeded for this model', status: 'RESOURCE_EXHAUSTED' } }]));
+    await expect(completeChat({ provider: 'google', modelId: 'gemini-x', apiKey: 'AIzaSyKeyKeyKeyKeyKeyKeyKey000000000', messages: [{ role: 'user', content: 'Hola' }] }, fetcher)).rejects.toMatchObject({ status: 429, message: expect.stringContaining('Quota exceeded') });
   });
   it('avisa cuando ningún proveedor ambiguo acepta la clave', async () => {
     const fetcher = f(() => reply(401, { error: 'nope' }));

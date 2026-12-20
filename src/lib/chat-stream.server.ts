@@ -2,7 +2,8 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/integrations/supabase/types';
 import { chatStreamInputSchema } from './chat-stream';
 import { prepareModelChat, saveModelChat } from './model-chat.server';
-import { ProviderError, streamChatWithFallback } from './model-gateway';
+import { ProviderError } from './model-gateway';
+import { streamWithFailover } from './model-failover';
 
 async function authenticate(request: Request): Promise<{ db: SupabaseClient; userId: string } | null> {
   const header = request.headers.get('authorization') ?? '';
@@ -21,7 +22,8 @@ async function authenticate(request: Request): Promise<{ db: SupabaseClient; use
 }
 
 function messageOf(error: unknown) {
-  return error instanceof ProviderError || error instanceof Error ? error.message : 'No se pudo obtener respuesta del modelo. Inténtalo nuevamente.';
+  const text = error instanceof ProviderError || error instanceof Error ? error.message : 'No se pudo obtener respuesta del modelo. Inténtalo nuevamente.';
+  return text.slice(0, 500);
 }
 
 export async function handleChatStream(request: Request): Promise<Response> {
@@ -38,22 +40,27 @@ export async function handleChatStream(request: Request): Promise<Response> {
   catch (error) { return Response.json({ error: messageOf(error) }, { status: 400 }); }
 
   const encoder = new TextEncoder();
+  let cancelled = false;
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
-      const send = (event: { type: 'delta'; text: string } | { type: 'done'; conversationId: string } | { type: 'error'; message: string }) => {
-        controller.enqueue(encoder.encode(`${JSON.stringify(event)}\n`));
+      const send = (event: { type: 'delta'; text: string } | { type: 'reset' } | { type: 'switch'; from: string; to: string; reason: string } | { type: 'done'; conversationId: string } | { type: 'error'; message: string }) => {
+        if (cancelled) return;
+        try { controller.enqueue(encoder.encode(`${JSON.stringify(event)}\n`)); } catch { cancelled = true; }
       };
       try {
-        const reply = await streamChatWithFallback({ ...prepared.model, messages: prepared.messages }, text => send({ type: 'delta', text }));
-        if (!reply.trim()) throw new Error('El modelo no devolvió texto. Prueba de nuevo o elige otro modelo.');
-        const conversationId = await saveModelChat(auth.db, auth.userId, parsed.data.conversationId, parsed.data.text, reply.trim());
+        const { reply } = await streamWithFailover({
+          primary: prepared.primary, fallbacks: prepared.fallbacks, messages: prepared.messages,
+          events: { onDelta: text => send({ type: 'delta', text }), onReset: () => send({ type: 'reset' }), onSwitch: info => send({ type: 'switch', ...info }), isCancelled: () => cancelled },
+        });
+        const conversationId = await saveModelChat(auth.db, auth.userId, parsed.data.conversationId, parsed.data.text, reply);
         send({ type: 'done', conversationId });
       } catch (error) {
         send({ type: 'error', message: messageOf(error) });
       } finally {
-        controller.close();
+        if (!cancelled) controller.close();
       }
     },
+    cancel() { cancelled = true; },
   });
   return new Response(stream, {
     headers: {

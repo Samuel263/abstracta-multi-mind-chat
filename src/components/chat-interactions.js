@@ -91,7 +91,7 @@ export function initializeInterface() {
   var EFFORTS=['Low','Medium','High','Max'];
   var ST={effort:'High'};
   function ic(d,w,cls){return '<svg class="'+cls+'" width="'+w+'" height="'+w+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>'}
-  var CK=ic('<path d="M20 6 9 17l-5-5"/>',15,'ck'),PLUS=ic('<path d="M12 5v14"/><path d="M5 12h14"/>',15,'pl'),XI=ic('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',13,'xi');
+  var CK=ic('<path d="M20 6 9 17l-5-5"/>',15,'ck'),PLUS=ic('<path d="M12 5v14"/><path d="M5 12h14"/>',15,'pl'),XI=ic('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',13,'xi'),PEN=ic('<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',13,'pen');
   function esc(v){return String(v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function dialogOpen(){return !!document.querySelector('.amd')}
   function renderMenu(){
@@ -105,6 +105,7 @@ export function initializeInterface() {
       snap.models.forEach(function(m){
         var sel=m.id===snap.selectedId,ask=confirmId===m.id;
         h+='<div class="mm-line"><button class="mm-r opt'+(sel?' sel':'')+'" type="button" role="menuitemradio" aria-checked="'+sel+'" data-pick="'+esc(m.id)+'" '+(snap.pending?'disabled':'')+'>'+providerLogoMarkup(m.provider)+'<span class="mm-nm"><span class="mm-n">'+esc(m.name)+'</span><small>'+esc(providerLabel(m.provider))+'</small></span>'+CK+'</button>'
+          +'<button class="mm-del mm-edit" type="button" aria-label="Editar '+esc(m.name)+'" title="Editar modelo" data-edit="'+esc(m.id)+'">'+PEN+'</button>'
           +'<button class="mm-del'+(ask?' ask':'')+'" type="button" aria-label="'+(ask?'Confirmar: eliminar ':'Eliminar ')+esc(m.name)+'" title="'+(ask?'Pulsa de nuevo para eliminar':'Eliminar modelo')+'" data-remove="'+esc(m.id)+'">'+(ask?'<span>Eliminar</span>':XI)+'</button></div>';
       });
       h+='<div class="mm-sep"></div>';
@@ -127,10 +128,11 @@ export function initializeInterface() {
   }
   on(mmw,'click',function(e){
     e.stopPropagation();
-    var t=e.target.closest('[data-pick],[data-remove],[data-add],[data-retry]');if(!t||!mm.contains(t))return;
+    var t=e.target.closest('[data-pick],[data-remove],[data-edit],[data-add],[data-retry]');if(!t||!mm.contains(t))return;
     if(t.dataset.retry){void modelStore.reload();return}
     if(modelStore.getSnapshot().pending||modelStore.getSnapshot().loading)return;
     if(t.dataset.add){setModelMenu(false);modelStore.openAdd();return}
+    if(t.dataset.edit){setModelMenu(false);modelStore.openEdit(t.dataset.edit);return}
     if(t.dataset.remove){
       if(confirmId===t.dataset.remove){confirmId=null;modelStore.remove(t.dataset.remove).catch(function(){})}else{confirmId=t.dataset.remove;renderMenu()}
       return;
