@@ -51,12 +51,12 @@ describe('Agregar un modelo propio', () => {
     expect(detect).toHaveBeenCalledWith('sk-proj-abcdefghijklmnop');
     expect(within(dialog).getByText('OpenAI', { selector: 'b' })).toBeInTheDocument();
     expect(within(dialog).getByRole('combobox')).toBeInTheDocument();
-    expect(within(dialog).queryByRole('listbox')).not.toBeInTheDocument();
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
     expect(within(dialog).getByRole('button', { name: 'Guardar y usar' })).toBeDisabled();
 
     fireEvent.click(within(dialog).getByRole('combobox'));
-    expect(within(dialog).getByRole('searchbox', { name: 'Buscar modelo' })).toBeInTheDocument();
-    fireEvent.click(within(dialog).getByRole('option', { name: /gpt-b/ }));
+    expect(screen.getByRole('searchbox', { name: 'Buscar modelo' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('option', { name: /gpt-b/ }));
     const name = within(dialog).getByLabelText('Nombre del modelo');
     expect(name).toHaveValue('gpt-b');
     fireEvent.change(name, { target: { value: 'Mi GPT' } });
@@ -81,7 +81,7 @@ describe('Agregar un modelo propio', () => {
     fireEvent.change(within(dialog).getByLabelText('API key'), { target: { value: 'clave-invalida-123456' } });
     await settle();
     expect(within(dialog).getByRole('alert')).toHaveTextContent('No reconocimos esta API key');
-    expect(within(dialog).queryByRole('listbox')).toBeNull();
+    expect(screen.queryByRole('listbox')).toBeNull();
     expect(within(dialog).getByRole('button', { name: 'Guardar y usar' })).toBeDisabled();
   });
 
@@ -108,7 +108,7 @@ describe('Agregar un modelo propio', () => {
     await settle();
     await settle(100);
     fireEvent.click(within(dialog).getByRole('combobox'));
-    fireEvent.click(within(dialog).getByRole('option', { name: /llama/ }));
+    fireEvent.click(screen.getByRole('option', { name: /llama/ }));
     fireEvent.change(within(dialog).getByLabelText('Nombre del modelo'), { target: { value: 'mi gpt' } });
     expect(within(dialog).getByText('Ya tienes un modelo con ese nombre.')).toBeInTheDocument();
     expect(within(dialog).getByRole('button', { name: 'Guardar y usar' })).toBeDisabled();
