@@ -764,16 +764,17 @@
 /* ───────── Menú de perfil ───────── */
 .acc-btn{display:flex;align-items:center;gap:9px;flex:1;min-width:0;height:34px;margin:0 -5px;padding:0 5px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;transition:background-color .16s ease}
 .acc-btn:hover,.acc-btn[data-state="open"]{background:var(--hov)}.acc-btn:focus-visible{outline:2px solid var(--ws-bg);outline-offset:1px}
-.acc-menu{z-index:75;min-width:210px;padding:6px;border:1px solid var(--panel-border);border-radius:12px;background:var(--panel);color:var(--text);box-shadow:0 12px 36px rgba(0,0,0,.35);font-family:inherit;font-size:13.5px}
-.acc-menu{transform-origin:var(--radix-dropdown-menu-content-transform-origin,bottom left)}
-.acc-menu[data-state="open"]{animation:menuIn 200ms cubic-bezier(.16,1,.3,1) both}
-.acc-menu[data-state="closed"]{animation:menuOut 140ms cubic-bezier(.4,0,1,1) both}
-@keyframes menuIn{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
-@keyframes menuOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(6px) scale(.97)}}
-.acc-item{display:flex;align-items:center;gap:9px;height:34px;padding:0 10px;border-radius:8px;cursor:pointer;outline:none;user-select:none}
-.acc-item svg{color:var(--msg-ic)}.acc-item span{flex:1}.acc-item kbd{font:inherit;font-size:11.5px;color:var(--muted)}
+.acc-menu{z-index:75;min-width:264px;padding:6px;border:1px solid transparent;border-radius:16px;background:linear-gradient(var(--bubble-bg),var(--bubble-bg)) padding-box,linear-gradient(180deg,var(--bubble-bd-1) 0%,var(--bubble-bd-2) 40%,var(--bubble-bd-3) 100%) border-box;box-shadow:var(--drawer-sh);color:var(--text);font-family:inherit;font-size:13.5px;font-weight:500;letter-spacing:-.25px;user-select:none;transform-origin:var(--radix-dropdown-menu-content-transform-origin,bottom left)}
+.acc-menu svg{flex:none}
+.acc-menu[data-state="open"]{animation:accIn 280ms cubic-bezier(.16,1,.3,1) both}
+.acc-menu[data-state="closed"]{animation:accOut 170ms cubic-bezier(.4,0,1,1) both}
+@keyframes accIn{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes accOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(10px) scale(.96)}}
+.acc-item{display:flex;align-items:center;gap:8px;width:100%;height:36px;padding:0 10px;border-radius:9px;background:none;color:var(--text);cursor:pointer;outline:none;transition:background-color .16s ease}
+.acc-item svg{color:var(--msg-ic)}.acc-item span{flex:1;font-weight:600}.acc-item kbd{font:inherit;font-weight:500;font-size:13.5px;color:var(--muted)}
 .acc-item[data-highlighted]{background:var(--hov)}
-.acc-sep{height:1px;margin:5px -6px;background:var(--hov)}
+.acc-item[data-highlighted]:active{background:var(--hov-press)}
+.acc-sep{height:1px;margin:6px -6px;background:var(--hov)}
 
 /* ───────── Panel de ajustes ───────── */
 .sp{position:fixed;z-index:81;left:50%;top:50%;translate:-50% -50%;display:flex;width:min(1000px,calc(100vw - 32px));height:min(620px,calc(100dvh - 32px));overflow:hidden;border:1px solid var(--panel-border);border-radius:22px;background:var(--panel);color:var(--text);box-shadow:0 24px 80px rgba(0,0,0,.4);font-family:var(--app-font,Inter,"Segoe UI",system-ui,sans-serif);font-size:13.5px;letter-spacing:-.2px}
