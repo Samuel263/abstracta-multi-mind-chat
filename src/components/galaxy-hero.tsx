@@ -24,6 +24,8 @@ interface Props {
   variant?: "full" | "compact";
   /** Al pasar a 'compact', continúa el zoom de la conexión y lo aleja hasta el reposo. */
   enter?: boolean;
+  /** La ventana se está cerrando: los logos vuelven al centro. */
+  closing?: boolean;
   /** Se llama cuando termina la conexión + zoom (modo 'connect'). */
   onConnected?: () => void;
 }
@@ -184,6 +186,7 @@ export function GalaxyHero({
   provider,
   variant = "full",
   enter = false,
+  closing = false,
   onConnected,
 }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
@@ -203,11 +206,26 @@ export function GalaxyHero({
     done: false,
     enterAt: 0,
     enterZoom: 1,
+    /** Salida de los logos desde el centro al abrir; regreso al centro al cerrar. */
+    emergeAt: performance.now(),
+    closeAt: 0,
+    closeFrom: 1,
+    spread: 0,
+    closing,
     /** Opacidad actual de la galaxia (fondo, órbitas, logo, bolas). */
     galaxy: variant === "compact" || mode === "linked" ? 0 : 1,
     /** Radio aparente (px, ya con zoom) de la esfera del proveedor en el último cuadro. */
     apparentR: 0,
   });
+
+  useEffect(() => {
+    const s = live.current;
+    if (closing && !s.closing) {
+      s.closeAt = performance.now();
+      s.closeFrom = s.spread;
+    }
+    s.closing = closing;
+  }, [closing]);
 
   useEffect(() => {
     const s = live.current;
@@ -359,9 +377,14 @@ export function GalaxyHero({
       // Aplana un poco las órbitas si hace falta para que ni líneas ni bolas se corten arriba o abajo.
       const rxMax = ORBIT_FR[ORBIT_FR.length - 1]! * w;
       const yf = Math.min(1, (h / 2 - 24 * S) / Math.hypot(rxMax * 0.34 * S, rxMax * sinT));
+      // Salida desde el centro al abrir (0 → 1) y regreso al centro al cerrar (→ 0).
+      let ex = reduce ? 1 : easeOut((now - st.emergeAt) / 1100);
+      if (st.closeAt && !reduce) ex = st.closeFrom * (1 - easeIn((now - st.closeAt) / 380));
+      st.spread = ex;
+      const ea = clamp01(ex * 2.2); // opacidad de las bolas mientras salen / vuelven
       const point = (o: number, a: number, jr = 0, jz = 0) => {
-        const rx = ORBIT_FR[o]! * w + jr * S;
-        const ry = ORBIT_FR[o]! * w * 0.34 * S * yf + jr * 0.34 * S;
+        const rx = (ORBIT_FR[o]! * w + jr * S) * ex;
+        const ry = (ORBIT_FR[o]! * w * 0.34 * S * yf + jr * 0.34 * S) * ex;
         const x0 = rx * Math.cos(a),
           y0 = ry * Math.sin(a) + jz * S;
         return { x: cx + x0 * cosT - y0 * sinT, y: cy + x0 * sinT + y0 * cosT, d: Math.sin(a) };
@@ -441,7 +464,7 @@ export function GalaxyHero({
         c.strokeStyle = tone(150, 0.62 - o * 0.07);
         c.lineWidth = Math.max(0.7, 1.05 * S);
         c.beginPath();
-        c.ellipse(cx, cy, ORBIT_FR[o]! * w, ORBIT_FR[o]! * w * 0.34 * S * yf, TILT, 0, TAU);
+        c.ellipse(cx, cy, ORBIT_FR[o]! * w * ex, ORBIT_FR[o]! * w * 0.34 * S * yf * ex, TILT, 0, TAU);
         c.stroke();
         c.restore();
       };
@@ -575,8 +598,8 @@ export function GalaxyHero({
               x: pt.x,
               y: pt.y,
               z: pt.d * 70,
-              r: ch.r * S * 1.12,
-              alpha: gal,
+              r: ch.r * S * 1.12 * (0.4 + 0.6 * ex),
+              alpha: gal * ea,
               yaw: 0,
               pitch: 0,
             });

@@ -107,6 +107,7 @@ export function AddModelDialog({ detect }: Props) {
               mode={heroMode}
               provider={detected?.provider}
               enter={showModels}
+              closing={!addOpen}
               onConnected={() => setStep('models')}
             />
 
@@ -123,7 +124,7 @@ export function AddModelDialog({ detect }: Props) {
                   {status === 'detecting' && <span className="amd-info"><i className="amd-spin" aria-hidden="true" />Detectando proveedor…</span>}
                   {status === 'ready' && detected && <span className="amd-ok"><ProviderLogo provider={detected.provider} />{step === 'connecting' ? <>Conectando con <b>{detected.providerLabel}</b>…</> : <>Proveedor detectado: <b>{detected.providerLabel}</b> · {detected.models.length} {detected.models.length === 1 ? 'modelo disponible' : 'modelos disponibles'}</>}</span>}
                   {status === 'error' && <span className="amd-bad" role="alert">{problem}</span>}
-                  {status === 'idle' && <span className="amd-hint">Se guarda cifrada en tu cuenta privada de Cloud. Estará disponible cuando inicies sesión en otros dispositivos.</span>}
+                  {status === 'idle' && <span className="amd-hint">Tu clave se guarda cifrada.</span>}
                 </div>
               </>
             )}
