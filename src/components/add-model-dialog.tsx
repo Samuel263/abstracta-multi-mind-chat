@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { EyeIcon } from './eye-icon';
 import { apiKeySchema, type ModelOption, type ProviderId } from '@/lib/model-providers';
 import { ProviderLogo } from './provider-logo';
 import { GalaxyHero } from './galaxy-hero';
+import { ModelPicker } from './model-picker';
 import { modelNameSchema, modelStore } from '@/lib/model-store';
 
 export interface DetectResult { provider: ProviderId; providerLabel: string; models: ModelOption[] }
@@ -11,7 +12,6 @@ interface Props { detect?: ((apiKey: string) => Promise<DetectResult>) | undefin
 type Status = 'idle' | 'detecting' | 'ready' | 'error';
 type Step = 'key' | 'connecting' | 'models';
 
-const MAX_VISIBLE = 200;
 const DETECT_DELAY_MS = 450;
 
 export function AddModelDialog({ detect }: Props) {
@@ -21,7 +21,6 @@ export function AddModelDialog({ detect }: Props) {
   const [status, setStatus] = useState<Status>('idle');
   const [detected, setDetected] = useState<DetectResult | null>(null);
   const [problem, setProblem] = useState('');
-  const [query, setQuery] = useState('');
   const [chosen, setChosen] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [nameTouched, setNameTouched] = useState(false);
@@ -33,14 +32,14 @@ export function AddModelDialog({ detect }: Props) {
   useEffect(() => {
     if (addOpen) return;
     attempt.current += 1;
-    setApiKey(''); setReveal(false); setStatus('idle'); setDetected(null); setProblem(''); setQuery(''); setChosen(null); setName(''); setNameTouched(false); setFormError(''); setStep('key');
+    setApiKey(''); setReveal(false); setStatus('idle'); setDetected(null); setProblem(''); setChosen(null); setName(''); setNameTouched(false); setFormError(''); setStep('key');
   }, [addOpen]);
 
   // Detección automática al pegar o escribir la clave (con una pequeña espera para no consultar tecla a tecla).
   useEffect(() => {
     attempt.current += 1;
     const current = attempt.current;
-    setDetected(null); setChosen(null); setQuery(''); setProblem(''); setFormError(''); setStep('key');
+    setDetected(null); setChosen(null); setProblem(''); setFormError(''); setStep('key');
     if (!nameTouched) setName('');
     const key = apiKey.trim();
     if (!key) { setStatus('idle'); return; }
@@ -61,12 +60,6 @@ export function AddModelDialog({ detect }: Props) {
     // `detect` y `nameTouched` no deben relanzar la detección.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [apiKey]);
-
-  const filtered = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    const list = detected?.models ?? [];
-    return needle ? list.filter(model => model.id.toLowerCase().includes(needle) || model.label.toLowerCase().includes(needle)) : list;
-  }, [detected, query]);
 
   function choose(model: ModelOption) {
     setChosen(model.id);
@@ -124,7 +117,7 @@ export function AddModelDialog({ detect }: Props) {
                   {status === 'detecting' && <span className="amd-info"><i className="amd-spin" aria-hidden="true" />Detectando proveedor…</span>}
                   {status === 'ready' && detected && <span className="amd-ok"><ProviderLogo provider={detected.provider} />{step === 'connecting' ? <>Conectando con <b>{detected.providerLabel}</b>…</> : <>Proveedor detectado: <b>{detected.providerLabel}</b> · {detected.models.length} {detected.models.length === 1 ? 'modelo disponible' : 'modelos disponibles'}</>}</span>}
                   {status === 'error' && <span className="amd-bad" role="alert">{problem}</span>}
-                  {status === 'idle' && <span className="amd-hint">Tu clave se guarda cifrada.</span>}
+                  {status === 'idle' && <span className="amd-hint">Tu API key se almacena cifrada y solo tú puedes usarla.</span>}
                 </div>
               </>
             )}
@@ -135,17 +128,7 @@ export function AddModelDialog({ detect }: Props) {
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>Cambiar API key
                 </button>
                 <span className="amd-label" id="amd-models-label">Modelo</span>
-                {detected.models.length > 8 && <input className="amd-input amd-search" type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Buscar modelo…" aria-label="Buscar modelo" autoComplete="off" />}
-                <div className="amd-list" role="listbox" aria-labelledby="amd-models-label">
-                  {filtered.slice(0, MAX_VISIBLE).map(model => (
-                    <button key={model.id} type="button" role="option" aria-selected={chosen === model.id} className={`amd-opt${chosen === model.id ? ' sel' : ''}`} onClick={() => choose(model)}>
-                      <ProviderLogo provider={detected.provider} size={18} /><span className="amd-opt-t"><span>{model.label}</span>{model.label !== model.id && <small>{model.id}</small>}</span>
-                      <svg className="amd-ck" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
-                    </button>
-                  ))}
-                  {!filtered.length && <p className="amd-empty">Ningún modelo coincide con tu búsqueda.</p>}
-                  {filtered.length > MAX_VISIBLE && <p className="amd-empty">Mostrando {MAX_VISIBLE} de {filtered.length}. Sigue escribiendo para afinar.</p>}
-                </div>
+                <ModelPicker provider={detected.provider} models={detected.models} value={chosen} onChange={choose} labelledBy="amd-models-label" disabled={pending} />
               </div>
             )}
 

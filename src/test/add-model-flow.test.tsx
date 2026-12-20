@@ -50,9 +50,12 @@ describe('Agregar un modelo propio', () => {
 
     expect(detect).toHaveBeenCalledWith('sk-proj-abcdefghijklmnop');
     expect(within(dialog).getByText('OpenAI', { selector: 'b' })).toBeInTheDocument();
-    expect(within(dialog).getByRole('listbox')).toBeInTheDocument();
+    expect(within(dialog).getByRole('combobox')).toBeInTheDocument();
+    expect(within(dialog).queryByRole('listbox')).not.toBeInTheDocument();
     expect(within(dialog).getByRole('button', { name: 'Guardar y usar' })).toBeDisabled();
 
+    fireEvent.click(within(dialog).getByRole('combobox'));
+    expect(within(dialog).getByRole('searchbox', { name: 'Buscar modelo' })).toBeInTheDocument();
     fireEvent.click(within(dialog).getByRole('option', { name: /gpt-b/ }));
     const name = within(dialog).getByLabelText('Nombre del modelo');
     expect(name).toHaveValue('gpt-b');
@@ -104,6 +107,7 @@ describe('Agregar un modelo propio', () => {
     fireEvent.change(within(dialog).getByLabelText('API key'), { target: { value: 'gsk_abcdefghijklmnop' } });
     await settle();
     await settle(100);
+    fireEvent.click(within(dialog).getByRole('combobox'));
     fireEvent.click(within(dialog).getByRole('option', { name: /llama/ }));
     fireEvent.change(within(dialog).getByLabelText('Nombre del modelo'), { target: { value: 'mi gpt' } });
     expect(within(dialog).getByText('Ya tienes un modelo con ese nombre.')).toBeInTheDocument();

@@ -663,6 +663,14 @@
 .amd-spin{width:12px;height:12px;border-radius:50%;border:2px solid var(--sk-base);border-top-color:var(--text);animation:amdSpin .7s linear infinite}@keyframes amdSpin{to{transform:rotate(360deg)}}
 .amd-step{display:flex;flex-direction:column;gap:8px;animation:amdStep 320ms cubic-bezier(.16,1,.3,1) both}
 .amd-search{padding:10px 14px}
+.amd-picker{display:flex;flex-direction:column;gap:6px}
+.amd-select{display:flex;align-items:center;gap:10px;height:44px;padding:0 12px 0 14px;text-align:left;cursor:pointer}.amd-select:disabled{opacity:.6;cursor:default}
+.amd-select-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.amd-select-ph{color:var(--muted)}
+.amd-chev{flex:none;color:var(--muted);transition:transform .2s cubic-bezier(.16,1,.3,1)}.amd-select[aria-expanded="true"] .amd-chev{transform:rotate(180deg)}
+.amd-drop{display:flex;flex-direction:column;gap:6px;padding:6px;border:1px solid var(--comp-bd-1);border-radius:12px;background:var(--bg);animation:amdStep 200ms cubic-bezier(.16,1,.3,1) both}
+.amd-drop-search{display:flex;align-items:center;gap:8px;padding:0 10px;height:36px;border-radius:8px;background:var(--hov);color:var(--muted)}
+.amd-drop-search input{flex:1;min-width:0;border:0;background:none;color:var(--text);font:inherit;font-size:13px;outline:none}.amd-drop-search input::placeholder{color:var(--muted)}
+.amd-drop .amd-list{border:0;padding:0;background:none;max-height:200px}
 .amd-list{display:flex;flex-direction:column;gap:2px;max-height:216px;overflow-y:auto;overscroll-behavior:contain;padding:4px;border:1px solid var(--comp-bd-1);border-radius:12px;background:var(--bg);scrollbar-width:thin;scrollbar-color:var(--sk-base) transparent}
 .amd-opt{display:flex;align-items:center;gap:10px;width:100%;min-height:38px;padding:6px 10px;border:0;border-radius:8px;background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer;transition:background-color .16s ease}
 .amd-opt:hover{background:var(--hov)}.amd-opt.sel{background:var(--sel-bg)}.amd-opt:focus-visible{outline:2px solid var(--ws-bg);outline-offset:-2px}

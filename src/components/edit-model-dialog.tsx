@@ -130,7 +130,7 @@ export function EditModelDialog({ detect, listOptions }: Props) {
               {active.status === 'loading' && <span className="amd-info"><i className="amd-spin" aria-hidden="true" />{replacingKey ? 'Detectando proveedor…' : 'Consultando modelos disponibles…'}</span>}
               {active.status === 'ready' && active.result && <span className="amd-ok"><ProviderLogo provider={active.result.provider} />Proveedor: <b>{active.result.providerLabel}</b> · {active.result.models.length} {active.result.models.length === 1 ? 'modelo disponible' : 'modelos disponibles'}</span>}
               {active.status === 'error' && <span className="amd-bad" role="alert">{active.problem}</span>}
-              {active.status === 'idle' && provider && <span className="amd-hint">Proveedor actual: {providerLabel(provider)}. Tu clave se guarda cifrada.</span>}
+              {active.status === 'idle' && provider && <span className="amd-hint">Proveedor actual: {providerLabel(provider)}. La API key se almacena cifrada.</span>}
             </div>
 
             {active.status === 'ready' && active.result && (
