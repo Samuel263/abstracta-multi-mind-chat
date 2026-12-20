@@ -111,3 +111,97 @@ export async function completeChat(input: { provider: ProviderId; modelId: strin
   const choices = (body as { choices?: { message?: { content?: unknown } }[] } | undefined)?.choices;
   return textOf(choices?.[0]?.message?.content).trim();
 }
+
+export interface ChatCompletionInput { provider: ProviderId; modelId: string; apiKey: string; messages: ChatTurn[] }
+
+function completionText(provider: ProviderId, body: unknown): string {
+  if (provider === 'anthropic') return textOf((body as { content?: unknown } | undefined)?.content).trim();
+  const choices = (body as { choices?: { message?: { content?: unknown } }[] } | undefined)?.choices;
+  return textOf(choices?.[0]?.message?.content).trim();
+}
+
+function streamDelta(provider: ProviderId, body: unknown, apiKey: string): string {
+  const record = body && typeof body === 'object' ? body as Record<string, unknown> : {};
+  if (record['error']) throw new ProviderError(describeFailure(502, body, apiKey), 'other');
+  if (provider === 'anthropic') {
+    if (record['type'] !== 'content_block_delta') return '';
+    const delta = record['delta'];
+    return delta && typeof delta === 'object' ? textOf((delta as Record<string, unknown>)['text']) : '';
+  }
+  const choices = (body as { choices?: { delta?: { content?: unknown } }[] } | undefined)?.choices;
+  return textOf(choices?.[0]?.delta?.content);
+}
+
+/** Transmite SSE de OpenAI/Anthropic y conserva cada espacio entre fragmentos. */
+export async function streamChat(input: ChatCompletionInput, onDelta: (text: string) => void, f: Fetch = fetch): Promise<string> {
+  const { provider, modelId, apiKey } = input;
+  const info = PROVIDERS[provider];
+  const headers = { 'Content-Type': 'application/json', ...authHeaders(provider, apiKey, false) };
+  const anthropic = info.chat === 'anthropic';
+  const url = anthropic ? `${info.base}/messages` : `${info.base}/chat/completions`;
+  const payload = anthropic
+    ? { model: modelId, max_tokens: 4096, messages: alternateTurns(input.messages), stream: true }
+    : { model: modelId, messages: input.messages, stream: true };
+  let response: Response;
+  try { response = await f(url, { method: 'POST', headers, body: JSON.stringify(payload), signal: AbortSignal.timeout(CHAT_TIMEOUT_MS) }); }
+  catch { throw new ProviderError('No pudimos conectar con el proveedor. Revisa tu conexión e inténtalo de nuevo.', 'network'); }
+
+  if (!response.ok) {
+    const text = await response.text();
+    let body: unknown;
+    try { body = JSON.parse(text); } catch { body = undefined; }
+    const googleBadKey = provider === 'google' && response.status === 400 && /api key/i.test(text);
+    const auth = response.status === 401 || response.status === 403 || googleBadKey;
+    throw new ProviderError(describeFailure(response.status, body, apiKey), auth ? 'auth' : 'other', response.status);
+  }
+
+  // Algunos compatibles ignoran `stream` y contestan con un JSON normal.
+  if (!response.headers.get('content-type')?.includes('text/event-stream')) {
+    const body = await response.json();
+    const reply = completionText(provider, body);
+    if (reply) onDelta(reply);
+    return reply;
+  }
+  if (!response.body) throw new ProviderError('El proveedor no abrió un canal de streaming.', 'other');
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  let reply = '';
+  function consume(line: string): boolean {
+    if (!line.startsWith('data:')) return true;
+    const data = line.slice(5).trim();
+    if (!data) return true;
+    if (data === '[DONE]') return false;
+    let body: unknown;
+    try { body = JSON.parse(data); } catch { return true; }
+    const delta = streamDelta(provider, body, apiKey);
+    if (delta) { reply += delta; onDelta(delta); }
+    return true;
+  }
+  while (true) {
+    const { done, value } = await reader.read();
+    buffer += decoder.decode(value, { stream: !done });
+    const lines = buffer.split('\n');
+    buffer = lines.pop() ?? '';
+    for (const line of lines) if (!consume(line.replace(/\r$/, ''))) return reply.trim();
+    if (done) break;
+  }
+  if (buffer) consume(buffer.replace(/\r$/, ''));
+  return reply.trim();
+}
+
+/** Si el proveedor rechaza el streaming antes de emitir texto, repite una sola vez en modo clásico. */
+export async function streamChatWithFallback(input: ChatCompletionInput, onDelta: (text: string) => void, f: Fetch = fetch): Promise<string> {
+  let received = false;
+  try {
+    const reply = await streamChat(input, text => { received = true; onDelta(text); }, f);
+    if (received) return reply;
+  } catch (error) {
+    const unsupported = error instanceof ProviderError && error.kind === 'other' && [400, 404, 405, 501].includes(error.status ?? 0);
+    if (received || !unsupported) throw error;
+  }
+  const reply = await completeChat(input, f);
+  if (reply) onDelta(reply);
+  return reply;
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ProviderError, alternateTurns, completeChat, detectProvider, listModels } from '@/lib/model-gateway';
+import { ProviderError, alternateTurns, completeChat, detectProvider, listModels, streamChat, streamChatWithFallback } from '@/lib/model-gateway';
 
 function reply(status: number, body: unknown) { return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } }); }
 const f = (impl: (url: string, init: RequestInit) => Response | Promise<Response>) => vi.fn((url: string | URL | Request, init?: RequestInit) => Promise.resolve(impl(String(url), init ?? {}))) as unknown as typeof fetch & ReturnType<typeof vi.fn>;
@@ -80,5 +80,44 @@ describe('Chat con modelos propios', () => {
   });
   it('alternateTurns descarta respuestas iniciales y fusiona repetidos', () => {
     expect(alternateTurns([{ role: 'assistant', content: 'x' }, { role: 'user', content: 'a' }, { role: 'assistant', content: 'b' }])).toEqual([{ role: 'user', content: 'a' }, { role: 'assistant', content: 'b' }]);
+  });
+
+  it('emite fragmentos SSE de OpenAI sin perder espacios y solicita streaming', async () => {
+    const encoder = new TextEncoder();
+    const fetcher = f(() => new Response(new ReadableStream<Uint8Array>({
+      start(controller) {
+        for (const chunk of [
+          'data: {"choices":[{"delta":{"content":"Hola"}}]}\n\n',
+          'data: {"choices":[{"delta":{"content":" mundo"}}]}\n\ndata: [DONE]\n\n',
+        ]) controller.enqueue(encoder.encode(chunk));
+        controller.close();
+      },
+    }), { headers: { 'Content-Type': 'text/event-stream' } }));
+    const deltas: string[] = [];
+    await expect(streamChat({ provider: 'openai', modelId: 'gpt-x', apiKey: 'sk-proj-abcdefgh', messages: [{ role: 'user', content: 'Hola' }] }, text => deltas.push(text), fetcher)).resolves.toBe('Hola mundo');
+    expect(deltas).toEqual(['Hola', ' mundo']);
+    expect(JSON.parse(String((fetcher.mock.calls[0] as [string, RequestInit])[1].body))).toMatchObject({ stream: true });
+  });
+
+  it('interpreta los content_block_delta de Anthropic', async () => {
+    const encoder = new TextEncoder();
+    const fetcher = f(() => new Response(new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(encoder.encode('event: content_block_delta\ndata: {"type":"content_block_delta","delta":{"type":"text_delta","text":"Claude"}}\n\nevent: message_stop\ndata: {"type":"message_stop"}\n\n'));
+        controller.close();
+      },
+    }), { headers: { 'Content-Type': 'text/event-stream' } }));
+    const deltas: string[] = [];
+    await streamChat({ provider: 'anthropic', modelId: 'claude-x', apiKey: 'sk-ant-abcdefgh', messages: [{ role: 'user', content: 'Hola' }] }, text => deltas.push(text), fetcher);
+    expect(deltas).toEqual(['Claude']);
+  });
+
+  it('reintenta sin streaming solo cuando el proveedor lo rechaza antes de emitir texto', async () => {
+    let calls = 0;
+    const fetcher = f(() => { calls += 1; return calls === 1 ? reply(400, { error: { message: 'Streaming unsupported' } }) : reply(200, { choices: [{ message: { content: 'Respuesta completa' } }] }); });
+    const deltas: string[] = [];
+    await expect(streamChatWithFallback({ provider: 'openai', modelId: 'gpt-x', apiKey: 'sk-proj-abcdefgh', messages: [{ role: 'user', content: 'Hola' }] }, text => deltas.push(text), fetcher)).resolves.toBe('Respuesta completa');
+    expect(deltas).toEqual(['Respuesta completa']);
+    expect(fetcher).toHaveBeenCalledTimes(2);
   });
 });

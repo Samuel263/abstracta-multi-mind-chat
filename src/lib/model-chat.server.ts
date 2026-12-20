@@ -1,0 +1,31 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { chatMessageRows } from './chat-rules';
+import type { ChatTurn } from './model-gateway';
+
+const HISTORY_LIMIT = 40;
+
+export async function prepareModelChat(db: SupabaseClient, ownerId: string, input: { conversationId: string | null; text: string; modelId: string }) {
+  const { resolveSavedModel } = await import('./saved-models.server');
+  const model = await resolveSavedModel(ownerId, input.modelId);
+  let history: ChatTurn[] = [];
+  if (input.conversationId) {
+    const chat = await db.from('conversations').select('id').eq('id', input.conversationId).eq('owner_id', ownerId).single();
+    if (chat.error) throw new Error('No tienes acceso a este chat.');
+    const past = await db.from('messages').select('role,content').eq('owner_id', ownerId).eq('conversation_id', input.conversationId).order('created_at', { ascending: false }).limit(HISTORY_LIMIT);
+    if (past.error) throw new Error('No se pudo cargar el historial del chat.');
+    history = (past.data as { role: string; content: string }[]).reverse().flatMap(row => row.role === 'user' || row.role === 'assistant' ? [{ role: row.role, content: row.content } as ChatTurn] : []);
+  }
+  return { model, messages: [...history, { role: 'user', content: input.text } as ChatTurn] };
+}
+
+export async function saveModelChat(db: SupabaseClient, ownerId: string, conversationId: string | null, text: string, reply: string) {
+  let id = conversationId;
+  if (!id) {
+    const chat = await db.from('conversations').insert({ owner_id: ownerId, title: text.slice(0, 60) }).select('id').single();
+    if (chat.error) throw new Error('No se pudo crear el chat.');
+    id = String(chat.data['id']);
+  }
+  const saved = await db.from('messages').insert(chatMessageRows(id, ownerId, text, reply));
+  if (saved.error) throw new Error('No se pudo guardar la conversación. Puedes volver a intentarlo.');
+  return id;
+}

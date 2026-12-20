@@ -36,3 +36,4 @@ use the editor.
 
 - Saved BYOK credentials are encrypted in server-only Cloud storage and resolved by authenticated owner/model ID; browser state contains metadata only to prevent credential exposure.
 - Provider branding comes from per-brand Lobe Icons imports; original colors and gradients stay intact without runtime logo lookups.
+- AI chat streaming uses an authenticated raw route and the fixed BYOK adapters; only completed exchanges are persisted, so partial or failed responses never become chat history.

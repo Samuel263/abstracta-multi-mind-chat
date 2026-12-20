@@ -1,0 +1,60 @@
+import { z } from 'zod';
+
+export const chatStreamInputSchema = z.object({
+  conversationId: z.string().uuid().nullable(),
+  text: z.string().trim().min(1).max(4000),
+  modelId: z.string().uuid(),
+});
+
+const streamEventSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('delta'), text: z.string() }),
+  z.object({ type: z.literal('done'), conversationId: z.string().uuid() }),
+  z.object({ type: z.literal('error'), message: z.string().min(1).max(500) }),
+]);
+
+/** Lee NDJSON para no depender de la reconexión automática de EventSource en un POST autenticado. */
+export async function readChatStream(response: Response, onDelta: (text: string) => void): Promise<string> {
+  if (!response.body) throw new Error('No se pudo abrir la respuesta en streaming.');
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  let conversationId: string | null = null;
+
+  function consume(line: string) {
+    if (!line.trim()) return;
+    let event: z.infer<typeof streamEventSchema>;
+    try { event = streamEventSchema.parse(JSON.parse(line)); }
+    catch { throw new Error('No se pudo interpretar la respuesta en streaming.'); }
+    if (event.type === 'delta') onDelta(event.text);
+    else if (event.type === 'done') conversationId = event.conversationId;
+    else throw new Error(event.message);
+  }
+
+  while (true) {
+    const { done, value } = await reader.read();
+    buffer += decoder.decode(value, { stream: !done });
+    const lines = buffer.split('\n');
+    buffer = lines.pop() ?? '';
+    for (const line of lines) consume(line.replace(/\r$/, ''));
+    if (done) break;
+  }
+  if (buffer.trim()) consume(buffer.replace(/\r$/, ''));
+  if (!conversationId) throw new Error('La respuesta terminó antes de confirmar el mensaje.');
+  return conversationId;
+}
+
+export async function streamModelMessage(input: z.infer<typeof chatStreamInputSchema> & {
+  accessToken: string;
+  onDelta: (text: string) => void;
+}): Promise<{ conversationId: string }> {
+  const response = await fetch('/api/chat/stream', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${input.accessToken}` },
+    body: JSON.stringify({ conversationId: input.conversationId, text: input.text, modelId: input.modelId }),
+  });
+  if (!response.ok) {
+    const body = await response.json().catch(() => undefined) as { error?: unknown } | undefined;
+    throw new Error(typeof body?.error === 'string' ? body.error : 'No se pudo iniciar la respuesta. Inténtalo nuevamente.');
+  }
+  return { conversationId: await readChatStream(response, input.onDelta) };
+}

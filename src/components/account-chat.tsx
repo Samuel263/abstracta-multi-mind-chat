@@ -4,7 +4,8 @@ import { useNavigate } from '@tanstack/react-router';
 import { useServerFn } from '@tanstack/react-start';
 import { supabase } from '@/integrations/supabase/client';
 import { loadAccount, loadChats, loadMessages, saveBirthday } from '@/lib/account.functions';
-import { detectModelProvider, sendModelMessage } from '@/lib/models.functions';
+import { detectModelProvider } from '@/lib/models.functions';
+import { streamModelMessage } from '@/lib/chat-stream';
 import { loadSavedModels, saveCloudModel, selectCloudModel, deleteCloudModel, importBrowserModels } from '@/lib/saved-models.functions';
 import { modelStore } from '@/lib/model-store';
 import { birthdaySchema, needsBirthday, type ChatMessage } from '@/lib/chat-rules';
@@ -16,10 +17,11 @@ export function AccountChat() {
   const navigate = useNavigate();
   const cache = useQueryClient();
   const accountFn = useServerFn(loadAccount), chatsFn = useServerFn(loadChats), messagesFn = useServerFn(loadMessages);
-  const birthdayFn = useServerFn(saveBirthday), sendFn = useServerFn(sendModelMessage), detectFn = useServerFn(detectModelProvider);
+  const birthdayFn = useServerFn(saveBirthday), detectFn = useServerFn(detectModelProvider);
   const loadModelsFn = useServerFn(loadSavedModels), saveModelFn = useServerFn(saveCloudModel), selectModelFn = useServerFn(selectCloudModel), deleteModelFn = useServerFn(deleteCloudModel), importModelsFn = useServerFn(importBrowserModels);
   const [active, setActive] = useState<string | null>(null);
   const [validation, setValidation] = useState('');
+  const [streamingText, setStreamingText] = useState('');
   const account = useQuery({ queryKey: ['account'], queryFn: () => accountFn(), retry: false });
   const ready = !!account.data && !needsBirthday(account.data.profile.birthday);
   const chats = useInfiniteQuery({ queryKey: ['chats'], queryFn: ({ pageParam }) => chatsFn({ data: { offset: pageParam } }), initialPageParam: 0, getNextPageParam: (last, all) => last.length === 30 ? all.flat().length : undefined, enabled: ready });
@@ -38,29 +40,43 @@ export function AccountChat() {
     });
     return () => modelStore.setOwner(null);
   }, [userId, loadModelsFn, saveModelFn, selectModelFn, deleteModelFn, importModelsFn]);
-  const send = useMutation({ mutationFn: (text: string) => {
-    const snapshot = modelStore.getSnapshot();
-    if (snapshot.loading) return Promise.reject(new Error('Tus modelos aún se están cargando. Inténtalo de nuevo en un momento.'));
-    const model = modelStore.selected();
-    if (!model) { modelStore.openAdd(); return Promise.reject(new Error('Agrega un modelo con tu API key para empezar a conversar.')); }
-    return sendFn({ data: { conversationId: active, text, modelId: model.id } });
-  }, onSuccess: async result => {
-    const id = result.conversationId;
-    cache.invalidateQueries({ queryKey: ['chats'] }).catch(() => undefined);
-    if (id === active) {
-      // Chat abierto: refresca y, si hay más de una página, avanza hasta el final para que el mensaje nuevo siempre aparezca.
-      let lastPage = (await messages.refetch()).data?.pages.at(-1);
-      for (let guard = 0; lastPage?.length === MESSAGE_PAGE && guard < 200; guard += 1) {
-        const next = await messages.fetchNextPage();
-        if (next.isError) break;
-        lastPage = next.data?.pages.at(-1);
+  const send = useMutation({
+    onMutate: () => { setStreamingText(''); },
+    mutationFn: async (text: string) => {
+      const snapshot = modelStore.getSnapshot();
+      if (snapshot.loading) throw new Error('Tus modelos aún se están cargando. Inténtalo de nuevo en un momento.');
+      const model = modelStore.selected();
+      if (!model) { modelStore.openAdd(); throw new Error('Agrega un modelo con tu API key para empezar a conversar.'); }
+      const { data, error } = await supabase.auth.getSession();
+      if (error || !data.session) throw new Error('Tu sesión expiró. Vuelve a iniciar sesión.');
+      return streamModelMessage({
+        conversationId: active, text, modelId: model.id, accessToken: data.session.access_token,
+        onDelta: delta => setStreamingText(current => current + delta),
+      });
+    },
+    onError: () => { setStreamingText(''); },
+    onSuccess: async result => {
+      const id = result.conversationId;
+      cache.invalidateQueries({ queryKey: ['chats'] }).catch(() => undefined);
+      try {
+        if (id === active) {
+          // Chat abierto: refresca y, si hay más de una página, avanza hasta el final para que el mensaje nuevo siempre aparezca.
+          let lastPage = (await messages.refetch()).data?.pages.at(-1);
+          for (let guard = 0; lastPage?.length === MESSAGE_PAGE && guard < 200; guard += 1) {
+            const next = await messages.fetchNextPage();
+            if (next.isError) break;
+            lastPage = next.data?.pages.at(-1);
+          }
+        } else {
+          // Chat nuevo: deja sus mensajes listos antes de abrirlo para que no parpadee vacío.
+          await cache.fetchInfiniteQuery(messagesQuery(id));
+          setActive(id);
+        }
+      } finally {
+        setStreamingText('');
       }
-    } else {
-      // Chat nuevo: deja sus mensajes listos antes de abrirlo para que no parpadee vacío.
-      await cache.fetchInfiniteQuery(messagesQuery(id));
-      setActive(id);
-    }
-  } });
+    },
+  });
   async function signOut() {
     await cache.cancelQueries(); cache.clear();
     const { error } = await supabase.auth.signOut();
@@ -78,8 +94,8 @@ export function AccountChat() {
   if (account.error || !account.data) return <main className="auth-page"><section className="auth-card"><h1>Tu espacio está casi listo</h1><p role="alert">{account.error?.message ?? 'No se pudo cargar tu cuenta.'}</p><button className="auth-primary" onClick={() => void account.refetch()}>Volver a intentar</button><button className="auth-text-button" onClick={() => void signOut()}>Cerrar sesión</button></section></main>;
   if (!ready) return <main className="auth-page"><section className="auth-card"><div className="auth-eyebrow">UN ÚLTIMO PASO</div><h1>Hola, {account.data.profile.display_name}</h1><p>¿Cuándo es tu cumpleaños? Lo guardaremos en tu perfil privado y no volveremos a preguntártelo.</p><form onSubmit={submitBirthday}><label>Tu cumpleaños<input name="birthday" type="date" required /></label>{(validation || birthday.error) && <p className="auth-error" role="alert">{validation || birthday.error?.message}</p>}<button className="auth-primary" disabled={birthday.isPending}>{birthday.isPending ? 'Guardando…' : 'Continuar a mi workspace'}<span aria-hidden="true">↗</span></button></form><button className="auth-text-button" onClick={() => void signOut()}>Cerrar sesión</button></section></main>;
   return <ChatInterface displayName={account.data.profile.display_name} workspaceName={account.data.workspace.name}
-    chats={chats.data?.pages.flat() ?? []} messages={messages.data?.pages.flat() ?? []} activeId={active} {...(send.isPending && send.variables ? { pendingText: send.variables } : {})}
-    onSelect={setActive} onNew={() => { setActive(null); send.reset(); }} onSend={text => send.mutateAsync(text).then(() => undefined)} onSignOut={() => void signOut()} onDetectModels={apiKey => detectFn({ data: { apiKey } })}
+    chats={chats.data?.pages.flat() ?? []} messages={messages.data?.pages.flat() ?? []} activeId={active} streamingText={streamingText} {...(send.isPending && send.variables ? { pendingText: send.variables } : {})}
+    onSelect={setActive} onNew={() => { setActive(null); setStreamingText(''); send.reset(); }} onSend={text => send.mutateAsync(text).then(() => undefined)} onSignOut={() => void signOut()} onDetectModels={apiKey => detectFn({ data: { apiKey } })}
     pending={send.isPending || (active !== null && messages.isPending)}
     error={validation || send.error?.message || chats.error?.message || messages.error?.message || ''}
     hasMoreChats={!!chats.hasNextPage} hasMoreMessages={!!messages.hasNextPage}

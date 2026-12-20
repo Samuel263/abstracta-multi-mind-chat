@@ -118,6 +118,20 @@ describe('Imported React interface', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Pensando…');
   });
 
+  it('keeps existing words stable and fades only newly streamed words', () => {
+    const view = render(<ChatInterface pendingText="Hola" pending streamingText="Hola" />);
+    act(() => { vi.advanceTimersByTime(3500); });
+    const first = document.querySelector('.stream-token');
+    expect(first).toHaveTextContent('Hola');
+    expect(screen.queryByRole('status')).toBeNull();
+    view.rerender(<ChatInterface pendingText="Hola" pending streamingText="Hola mundo" />);
+    const words = document.querySelectorAll('.stream-token');
+    expect(words).toHaveLength(2);
+    expect(words[0]).toBe(first);
+    expect(words[1]).toHaveTextContent('mundo');
+    expect(words[1]).toHaveClass('stream-token');
+  });
+
   it('offers a shapes icon and "Add provider" without a provider, with no sparkles icon', () => {
     mount();
     const model = screen.getByRole('button', { name: 'Seleccionar modelo' });
@@ -127,14 +141,15 @@ describe('Imported React interface', () => {
     expect(model.querySelector('path[d^="M12 3l1.9"]')).toBeNull();
   });
 
-  it('shows the real workspace icon (letter square) in the workspace menu instead of a dot', async () => {
-    vi.useRealTimers();
+  it('shows an informational workspace notice with its real letter icon and no menu', () => {
     render(<ChatInterface workspaceName="Lucía" />);
-    const trigger = screen.getByRole('button', { name: 'Seleccionar workspace' });
-    await act(async () => { fireEvent.keyDown(trigger, { key: 'ArrowDown' }); });
-    const item = await screen.findByRole('menuitemradio', { name: /Lucía/ });
-    expect(item.querySelector('.wi')).toHaveTextContent('L');
-    expect(item.querySelector('svg')).toBeNull();
+    act(() => { vi.advanceTimersByTime(3500); });
+    const notice = document.querySelector('.wspick') as HTMLElement;
+    expect(notice.tagName).toBe('DIV');
+    expect(notice.querySelector('.wi')).toHaveTextContent('L');
+    expect(notice.querySelector('svg')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Seleccionar workspace' })).toBeNull();
+    expect(screen.queryByRole('menu')).not.toHaveClass('workspace-menu');
   });
 
   it('opens and closes the model menu without removing its exit content', () => {

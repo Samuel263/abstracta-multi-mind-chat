@@ -12,3 +12,9 @@
 - [x] Replace browser persistence with Cloud save, load, select, and delete; import existing browser models.
 - [x] Add original-color logos from the shared AI-logo library.
 - [ ] Verify Cloud persistence, isolation, provider-key resolution, error states, and logos.
+
+# Composer and streaming refinements
+- [ ] Remove the composer color flash when focus leaves.
+- [ ] Make the new-chat workspace notice informational with the real workspace icon.
+- [ ] Stream supported provider responses, with a non-streaming fallback and saved final messages.
+- [ ] Fade in newly received words and verify focused, streaming, and reduced-motion states.
