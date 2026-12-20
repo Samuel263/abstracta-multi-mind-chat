@@ -11,6 +11,7 @@ import Zhipu from "@lobehub/icons/es/Zhipu/components/Color";
 import type { ProviderId } from "@/lib/model-providers";
 import type { Galaxy3D, SphereItem } from "./galaxy-3d";
 import { ProviderLogo } from "./provider-logo";
+import { createLogoShader, type LogoShader } from "./logo-shader";
 
 /** Qué está pasando en la ventana de agregar proveedor. */
 export type GalaxyMode = "idle" | "detecting" | "connect" | "linked";
@@ -34,6 +35,11 @@ const LOGO_W = 1728;
 const LOGO_H = 1498;
 const LOGO_CX = 804;
 const LOGO_CY = 689;
+
+/** Silueta del logo para el shader: misma caja (LOGO_W x LOGO_H) centrada en el logo. */
+const LOGO_SVG = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="${LOGO_W}" height="${LOGO_H}" viewBox="${LOGO_CX - LOGO_W / 2} ${LOGO_CY - LOGO_H / 2} ${LOGO_W} ${LOGO_H}"><path fill="#000" fill-rule="evenodd" d="${LOGO_PATH}"/></svg>`,
+)}`;
 
 const TAU = Math.PI * 2;
 const PROVIDERS: ProviderId[] = [
@@ -167,6 +173,7 @@ export function GalaxyHero({
   const wrap = useRef<HTMLDivElement>(null);
   const bgRef = useRef<HTMLDivElement>(null);
   const backRef = useRef<HTMLCanvasElement>(null);
+  const logoRef = useRef<HTMLCanvasElement>(null);
   const glRef = useRef<HTMLCanvasElement>(null);
   const frontRef = useRef<HTMLCanvasElement>(null);
   const live = useRef({
@@ -211,8 +218,9 @@ export function GalaxyHero({
     const bg = bgRef.current;
     const cvB = backRef.current;
     const cvG = glRef.current;
+    const cvL = logoRef.current;
     const cvF = frontRef.current;
-    if (!el || !bg || !cvB || !cvG || !cvF) return;
+    if (!el || !bg || !cvB || !cvG || !cvF || !cvL) return;
     const cb = cvB.getContext("2d");
     const cf = cvF.getContext("2d");
     if (!cb || !cf) {
@@ -239,7 +247,19 @@ export function GalaxyHero({
       lastGalaxy = -1;
     const tStart = performance.now();
 
-    // --- capa WebGL (logo de cristal + esferas), cargada bajo demanda ---------------
+    // --- logo central: shader de degradado fluido -----------------------------------
+    let logoState: "loading" | "ready" | "failed" = "loading";
+    const ls: LogoShader | null = createLogoShader(
+      cvL,
+      LOGO_SVG,
+      {},
+      () => (logoState = "ready"),
+      () => (logoState = "failed"),
+    );
+    if (!ls) logoState = "failed"; // sin WebGL2: se usa el dibujo plano
+    let logoPx = "";
+
+    // --- capa WebGL de las esferas, cargada bajo demanda ---------------------------
     let g3: Galaxy3D | null = null;
     let g3State: "loading" | "ready" | "failed" = "loading";
     let disposed = false;
@@ -247,13 +267,13 @@ export function GalaxyHero({
       .then(({ createGalaxy3D }) => {
         if (disposed) return;
         try {
-          g3 = createGalaxy3D(cvG, { path: LOGO_PATH, cx: LOGO_CX, cy: LOGO_CY });
+          g3 = createGalaxy3D(cvG);
           if (w) g3.setSize(w, h, dpr);
           g3State = "ready";
           cvG.style.opacity = "1";
         } catch {
           g3 = null;
-          g3State = "failed"; // sin WebGL: se usa el dibujo plano de siempre
+          g3State = "failed"; // sin WebGL: se usan las bolas planas
         }
       })
       .catch(() => {
@@ -308,9 +328,12 @@ export function GalaxyHero({
       speed += (target - speed) * Math.min(1, dt * 3);
       if (!reduce) spin += dt * speed;
       const orbitAngle = (_o: number, base: number, wv: number) => base + spin * wv * 2.4;
+      // Aplana un poco las órbitas si hace falta para que ni líneas ni bolas se corten arriba o abajo.
+      const rxMax = ORBIT_FR[ORBIT_FR.length - 1]! * w;
+      const yf = Math.min(1, (h / 2 - 24 * S) / Math.hypot(rxMax * 0.34 * S, rxMax * sinT));
       const point = (o: number, a: number, jr = 0, jz = 0) => {
         const rx = ORBIT_FR[o]! * w + jr * S;
-        const ry = ORBIT_FR[o]! * w * 0.34 * S + jr * 0.34 * S;
+        const ry = ORBIT_FR[o]! * w * 0.34 * S * yf + jr * 0.34 * S;
         const x0 = rx * Math.cos(a),
           y0 = ry * Math.sin(a) + jz * S;
         return { x: cx + x0 * cosT - y0 * sinT, y: cy + x0 * sinT + y0 * cosT, d: Math.sin(a) };
@@ -354,8 +377,6 @@ export function GalaxyHero({
         const v = gal.toFixed(3);
         bg.style.opacity = v;
         cvB.style.opacity = v;
-        // El borde difuminado se relaja a medida que se apaga la galaxia (la esfera no se recorta).
-        el.style.setProperty("--gx-f", v);
       }
       const showGalaxy = gal > 0.004;
 
@@ -392,7 +413,7 @@ export function GalaxyHero({
         c.strokeStyle = tone(150, 0.62 - o * 0.07);
         c.lineWidth = Math.max(0.7, 1.05 * S);
         c.beginPath();
-        c.ellipse(cx, cy, ORBIT_FR[o]! * w, ORBIT_FR[o]! * w * 0.34 * S, TILT, 0, TAU);
+        c.ellipse(cx, cy, ORBIT_FR[o]! * w, ORBIT_FR[o]! * w * 0.34 * S * yf, TILT, 0, TAU);
         c.stroke();
         c.restore();
       };
@@ -457,10 +478,10 @@ export function GalaxyHero({
         c.scale(k, k);
         c.translate(-LOGO_CX, -LOGO_CY);
         const g = c.createLinearGradient(0, 0, LOGO_W, LOGO_H);
-        g.addColorStop(0, "#f1f2f5");
-        g.addColorStop(0.5, "#c3c6cd");
-        g.addColorStop(1, "#8d9199");
-        c.shadowColor = "rgba(50,55,65,.35)";
+        g.addColorStop(0, "#e7e6df");
+        g.addColorStop(0.55, "#8e8d88");
+        g.addColorStop(1, "#333333");
+        c.shadowColor = "transparent";
         c.shadowBlur = (26 * S) / k;
         c.fillStyle = g;
         c.fill(logo, "evenodd");
@@ -491,8 +512,29 @@ export function GalaxyHero({
         for (let o = ORBIT_FR.length - 1; o >= 0; o--) ring(b, o);
       }
 
-      // --- logo + esferas (WebGL) o dibujo plano si no hay WebGL ---------------------
+      // --- logo central (shader de degradado fluido) --------------------------------
       const pulse = m === "detecting" ? 1 + Math.sin(tNow * 7) * 0.025 : 1;
+      if (logoState === "failed" && showGalaxy) drawLogo2D(b);
+      if (ls && logoState === "ready") {
+        if (gal > 0.01) {
+          const cssH = 98 * S;
+          const cssW = cssH * (LOGO_W / LOGO_H);
+          const sizeKey = `${cssW.toFixed(1)}x${cssH.toFixed(1)}@${dpr}`;
+          if (sizeKey !== logoPx) {
+            logoPx = sizeKey;
+            cvL.style.width = `${cssW}px`;
+            cvL.style.height = `${cssH}px`;
+            cvL.width = Math.round(cssW * dpr);
+            cvL.height = Math.round(cssH * dpr);
+          }
+          // Se encoge hasta desaparecer mientras llega la esfera del proveedor.
+          cvL.style.transform = `translate(-50%, -50%) scale(${(pulse * gal * zoom).toFixed(4)})`;
+          cvL.style.visibility = "visible";
+          ls.render(tNow);
+        } else cvL.style.visibility = "hidden";
+      }
+
+      // --- esferas (WebGL) o bolas planas si no hay WebGL -----------------------------
       if (g3 && g3State === "ready") {
         const items: SphereItem[] = [];
         if (showGalaxy) {
@@ -501,14 +543,13 @@ export function GalaxyHero({
             items.push({
               key: `c${i}`,
               img: ch.img,
-              dot: ch.dot,
               x: pt.x,
               y: pt.y,
               z: pt.d * 70,
-              r: ch.r * S * (0.98 + 0.08 * pt.d) * (ch.dot ? 1 : 1.12),
-              alpha: 0.9 + 0.1 * pt.d,
-              yaw: reduce ? 0.25 : Math.sin(tNow * 0.9 + ch.a * 3) * 0.5,
-              pitch: 0.12,
+              r: ch.r * S * 1.12,
+              alpha: gal,
+              yaw: 0,
+              pitch: 0,
             });
           });
         }
@@ -516,7 +557,6 @@ export function GalaxyHero({
           items.push({
             key: `link:${pv}`,
             img: providerImage(pv),
-            dot: false,
             x: sphere.x,
             y: sphere.y,
             z: 300,
@@ -526,26 +566,9 @@ export function GalaxyHero({
             pitch: 0,
           });
         }
-        g3.render({
-          w,
-          h,
-          zoom,
-          focusX: focus.x,
-          focusY: focus.y,
-          // El logo se encoge hasta desaparecer mientras llega la esfera.
-          logo:
-            gal > 0.01
-              ? {
-                  k: ((98 * S) / LOGO_H) * pulse * gal,
-                  yaw: 0,
-                  pitch: 0,
-                }
-              : null,
-          items,
-        });
+        g3.render({ w, h, zoom, focusX: focus.x, focusY: focus.y, items });
       } else if (g3State === "failed" && showGalaxy) {
         drawChips2D(b, false);
-        drawLogo2D(b);
         drawChips2D(f, true);
       }
 
@@ -561,13 +584,17 @@ export function GalaxyHero({
       ro.disconnect();
       g3?.dispose();
       g3 = null;
+      ls?.dispose();
     };
   }, []);
 
   return (
     <div ref={wrap} className={`gx gx-${variant}`} aria-hidden="true">
-      <div ref={bgRef} className="gx-bg" />
+      <div ref={bgRef} className="gx-bgwrap">
+        <div className="gx-bg" />
+      </div>
       <canvas ref={backRef} className="gx-canvas" />
+      <canvas ref={logoRef} className="gx-logo" />
       <canvas ref={glRef} className="gx-canvas gx-gl" />
       <canvas ref={frontRef} className="gx-canvas" />
     </div>
