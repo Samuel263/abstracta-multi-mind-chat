@@ -11,6 +11,7 @@ import Zhipu from "@lobehub/icons/es/Zhipu/components/Color";
 import type { ProviderId } from "@/lib/model-providers";
 import type { Galaxy3D, SphereItem } from "./galaxy-3d";
 import { ProviderLogo } from "./provider-logo";
+import { monoLogo } from "./mono-logo";
 
 /** Qué está pasando en la ventana de agregar proveedor. */
 export type GalaxyMode = "idle" | "detecting" | "connect" | "linked";
@@ -109,8 +110,17 @@ interface Particle {
   jr: number;
   jz: number;
   s: number;
-  c: string;
+  /** Nivel de gris 0..255 (0 = negro). */
+  c: number;
   al: number;
+}
+interface Spoke {
+  a: number;
+  d: number;
+  s: number;
+  v: number;
+  al: number;
+  ph: number;
 }
 interface Chip {
   o: number;
@@ -119,30 +129,41 @@ interface Chip {
   r: number;
   img: HTMLImageElement | null;
   dot: boolean;
+  /** Rayos con puntos que salen de la bola (como un estallido). */
+  spokes: Spoke[];
+  /** Fase del anillo morado que pulsa alrededor; null = sin anillo. */
+  pulse: number | null;
+}
+
+/** Estallido de puntos grises con rayos finos alrededor de una bola. */
+function makeSpokes(rand: () => number): Spoke[] {
+  const n = 22 + Math.floor(rand() * 22);
+  const reach = 0.7 + rand() * 0.55;
+  return Array.from({ length: n }, () => {
+    const big = rand() < 0.16;
+    return {
+      a: rand() * TAU,
+      d: (5 + Math.pow(rand(), 1.1) * 34) * reach,
+      s: big ? 1.6 + rand() * 1.6 : 0.45 + rand() * 0.95,
+      v: big ? 70 + rand() * 40 : 120 + rand() * 80,
+      al: 0.55 + rand() * 0.4,
+      ph: rand() * TAU,
+    };
+  });
 }
 
 function buildScene(): { particles: Particle[]; chips: Chip[] } {
   const rand = rng(7);
   const g = () => (rand() + rand() + rand() - 1.5) / 1.5;
-  const palette = [
-    "#3d8bff",
-    "#5aa9ff",
-    "#7b6dff",
-    "#a66bff",
-    "#21c4e8",
-    "#4fd0c4",
-    "#6f8cff",
-    "#c27bff",
-  ];
+  const palette = [40, 62, 88, 118, 150, 182, 206];
   const clusters = Array.from({ length: 9 }, () => ({
     o: Math.floor(rand() * 5),
     a: rand() * TAU,
     spread: 0.1 + rand() * 0.16,
     depth: 6 + rand() * 14,
-    color: palette[Math.floor(rand() * palette.length)]!,
   }));
   const particles: Particle[] = [];
-  for (let i = 0; i < 700; i++) {
+  for (let i = 0; i < 420; i++) {
     const clustered = rand() < 0.5;
     const cl = clusters[Math.floor(rand() * clusters.length)]!;
     const o = clustered ? cl.o : Math.floor(rand() * 5);
@@ -154,8 +175,8 @@ function buildScene(): { particles: Particle[]; chips: Chip[] } {
       w,
       jr: g() * (clustered ? cl.depth : 9),
       jz: g() * (clustered ? cl.depth * 0.7 : 7),
-      s: 0.7 + Math.pow(rand(), 2.2) * 2.6,
-      c: clustered && rand() < 0.7 ? cl.color : palette[Math.floor(rand() * palette.length)]!,
+      s: 0.6 + Math.pow(rand(), 2.4) * 2.2,
+      c: palette[Math.floor(rand() * palette.length)]!,
       al: 0.35 + rand() * 0.6,
     });
   }
@@ -190,6 +211,8 @@ function buildScene(): { particles: Particle[]; chips: Chip[] } {
     r: 12.5 + (i % 3) * 2.2,
     img: ids[i % ids.length]!.img,
     dot: false,
+    spokes: makeSpokes(rand),
+    pulse: i % 3 === 1 ? rand() : null,
   }));
   for (let i = 0; i < 9; i++)
     chips.push({
@@ -199,6 +222,8 @@ function buildScene(): { particles: Particle[]; chips: Chip[] } {
       r: 2.4 + rand() * 2.2,
       img: null,
       dot: true,
+      spokes: [],
+      pulse: null,
     });
   return { particles, chips };
 }
@@ -352,6 +377,11 @@ export function GalaxyHero({
       const cosT = Math.cos(TILT),
         sinT = Math.sin(TILT);
       const tNow = (now - tStart) / 1000;
+      const dark = document.documentElement.dataset["theme"] === "dark";
+      const tone = (v: number, a: number) => {
+        const g = Math.round(dark ? 255 - v : v);
+        return `rgba(${g},${g},${g},${a})`;
+      };
 
       // --- estado de la animación -------------------------------------------------
       const target = m === "detecting" ? 3.2 : m === "connect" ? 3 : 1;
@@ -439,19 +469,10 @@ export function GalaxyHero({
       const ring = (c: CanvasRenderingContext2D, o: number, backHalf: boolean) => {
         const rx = ORBIT_FR[o]! * w;
         const ry = rx * 0.34 * S;
-        const g = c.createLinearGradient(cx - rx, cy, cx + rx, cy);
-        const k = 1 - o * 0.17;
-        g.addColorStop(0, `rgba(110,215,255,${0.9 * k})`);
-        g.addColorStop(0.5, `rgba(255,255,255,${0.95 * k})`);
-        g.addColorStop(1, `rgba(176,150,255,${0.9 * k})`);
         c.save();
-        c.globalAlpha = (backHalf ? 0.55 : 1) * (c === f ? gal : 1);
-        c.strokeStyle = g;
-        c.lineWidth = Math.max(0.8, (o < 2 ? 3.2 : 1.3) * S);
-        if (o < 2) {
-          c.shadowColor = "rgba(90,200,255,.9)";
-          c.shadowBlur = 18 * S;
-        }
+        c.globalAlpha = (backHalf ? 0.6 : 1) * (c === f ? gal : 1);
+        c.strokeStyle = tone(150, 0.62 - o * 0.07);
+        c.lineWidth = Math.max(0.7, 1.05 * S);
         c.beginPath();
         c.ellipse(cx, cy, rx, ry, TILT, backHalf ? Math.PI : 0, backHalf ? TAU : Math.PI);
         c.stroke();
@@ -463,7 +484,7 @@ export function GalaxyHero({
           const pt = point(p.o, a, p.jr, p.jz);
           if (pt.d >= 0 !== frontHalf) continue;
           c.globalAlpha = p.al * (frontHalf ? 1 : 0.6) * (c === f ? gal : 1);
-          c.fillStyle = p.c;
+          c.fillStyle = tone(p.c, 1);
           if (p.s < 1.2) c.fillRect(pt.x, pt.y, p.s * S + 0.4, p.s * S + 0.4);
           else {
             c.beginPath();
@@ -507,7 +528,7 @@ export function GalaxyHero({
           c.stroke();
           if (img && img.complete && img.naturalWidth) {
             const sz = r * 1.18;
-            c.drawImage(img, x - sz / 2, y - sz / 2, sz, sz);
+            c.drawImage(monoLogo(img, 128), x - sz / 2, y - sz / 2, sz, sz);
           }
         }
         c.restore();
@@ -534,10 +555,10 @@ export function GalaxyHero({
         c.scale(k, k);
         c.translate(-LOGO_CX, -LOGO_CY);
         const g = c.createLinearGradient(0, 0, LOGO_W, LOGO_H);
-        g.addColorStop(0, "#6fe0ff");
-        g.addColorStop(0.45, "#5a86ff");
-        g.addColorStop(1, "#b07dff");
-        c.shadowColor = "rgba(105,150,255,.75)";
+        g.addColorStop(0, "#f1f2f5");
+        g.addColorStop(0.5, "#c3c6cd");
+        g.addColorStop(1, "#8d9199");
+        c.shadowColor = "rgba(50,55,65,.35)";
         c.shadowBlur = (26 * S) / k;
         c.fillStyle = g;
         c.fill(logo, "evenodd");
@@ -547,7 +568,7 @@ export function GalaxyHero({
         const hi = c.createLinearGradient(0, 0, 0, LOGO_H);
         hi.addColorStop(0, "rgba(255,255,255,.65)");
         hi.addColorStop(0.5, "rgba(255,255,255,.05)");
-        hi.addColorStop(1, "rgba(60,20,160,.25)");
+        hi.addColorStop(1, "rgba(30,32,40,.25)");
         c.fillStyle = hi;
         c.fillRect(-100, -100, LOGO_W + 200, LOGO_H + 200);
         c.restore();
@@ -560,13 +581,55 @@ export function GalaxyHero({
       // --- galaxia 2D: capa trasera -------------------------------------------------
       if (showGalaxy) {
         const glow = b.createRadialGradient(cx, cy, 0, cx, cy, 120 * S);
-        glow.addColorStop(0, "rgba(255,255,255,.95)");
-        glow.addColorStop(0.35, "rgba(150,225,255,.45)");
-        glow.addColorStop(1, "rgba(150,200,255,0)");
+        glow.addColorStop(0, `rgba(255,255,255,${dark ? 0.12 : 0.9})`);
+        glow.addColorStop(0.4, `rgba(255,255,255,${dark ? 0.06 : 0.5})`);
+        glow.addColorStop(1, "rgba(255,255,255,0)");
         b.fillStyle = glow;
         b.fillRect(cx - 130 * S, cy - 130 * S, 260 * S, 260 * S);
         for (let o = ORBIT_FR.length - 1; o >= 0; o--) ring(b, o, true);
         drawParticles(b, false);
+      }
+
+      // --- estallidos de puntos y pulsos morados alrededor de cada bola -----------------
+      if (showGalaxy) {
+        SCENE.chips.forEach((ch) => {
+          if (ch.dot) return;
+          const pt = point(ch.o, orbitAngle(ch.o, ch.a, ch.w));
+          const rr = ch.r * S * (0.98 + 0.08 * pt.d) * 1.12;
+          const depthA = 0.7 + 0.3 * pt.d;
+          b.lineWidth = Math.max(0.5, 0.6 * S);
+          b.strokeStyle = tone(150, 0.32 * depthA);
+          b.beginPath();
+          for (const sp of ch.spokes) {
+            const dist = rr * 1.25 + sp.d * S * (1 + 0.12 * Math.sin(tNow * 0.9 + sp.ph));
+            b.moveTo(pt.x + Math.cos(sp.a) * rr * 1.1, pt.y + Math.sin(sp.a) * rr * 1.1);
+            b.lineTo(pt.x + Math.cos(sp.a) * dist, pt.y + Math.sin(sp.a) * dist);
+          }
+          b.stroke();
+          for (const sp of ch.spokes) {
+            const dist = rr * 1.25 + sp.d * S * (1 + 0.12 * Math.sin(tNow * 0.9 + sp.ph));
+            b.fillStyle = tone(sp.v, sp.al * depthA);
+            b.beginPath();
+            b.arc(pt.x + Math.cos(sp.a) * dist, pt.y + Math.sin(sp.a) * dist, sp.s * S, 0, TAU);
+            b.fill();
+          }
+          if (ch.pulse !== null) {
+            const t = reduce ? 0.35 : (tNow / 2.8 + ch.pulse) % 1;
+            b.strokeStyle = `rgba(139,92,246,${(1 - t) * 0.8 * depthA})`;
+            b.lineWidth = Math.max(0.8, 1 * S);
+            b.beginPath();
+            b.arc(pt.x, pt.y, rr * (1.3 + t * 1.5), 0, TAU);
+            b.stroke();
+            b.strokeStyle = `rgba(139,92,246,${0.55 * depthA})`;
+            b.beginPath();
+            b.arc(pt.x - rr * 1.9, pt.y + rr * 0.5, rr * 0.55, 0, TAU);
+            b.stroke();
+            b.fillStyle = `rgba(139,92,246,${0.8 * depthA})`;
+            b.beginPath();
+            b.arc(pt.x - rr * 1.2, pt.y + rr * 0.1, 2.4 * S, 0, TAU);
+            b.fill();
+          }
+        });
       }
 
       // --- logo + esferas (WebGL) o dibujo plano si no hay WebGL ---------------------
@@ -615,8 +678,8 @@ export function GalaxyHero({
             gal > 0.01
               ? {
                   k: ((98 * S) / LOGO_H) * pulse * gal,
-                  yaw: reduce ? 0.4 : spin * 0.6,
-                  pitch: reduce ? 0.1 : Math.sin(tNow * 0.7) * 0.16,
+                  yaw: 0,
+                  pitch: 0,
                 }
               : null,
           items,
@@ -636,10 +699,8 @@ export function GalaxyHero({
             const ph = (tNow * 1.1 + i / 3) % 1;
             f.save();
             f.globalAlpha = (1 - ph) * 0.8 * gal;
-            f.strokeStyle = i % 2 ? "#a58bff" : "#5cd3ff";
+            f.strokeStyle = tone(i % 2 ? 110 : 150, 1);
             f.lineWidth = 1.6 * S;
-            f.shadowColor = f.strokeStyle;
-            f.shadowBlur = 8 * S;
             f.beginPath();
             f.ellipse(cx, cy, (50 + ph * 150) * S, (50 + ph * 150) * S * 0.42, TILT, 0, TAU);
             f.stroke();

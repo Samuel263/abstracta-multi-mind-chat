@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { monoLogo } from "./mono-logo";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
 /**
@@ -70,7 +71,13 @@ function paintSphere(ctx: CanvasRenderingContext2D, img: HTMLImageElement | null
   ctx.fillRect(0, 0, TEX_W, TEX_H);
   if (img) {
     // u = 0.25 es la cara que mira a la cámara (+z) en SphereGeometry.
-    ctx.drawImage(img, TEX_W * 0.25 - PRINT / 2, TEX_H / 2 - PRINT / 2, PRINT, PRINT);
+    ctx.drawImage(
+      monoLogo(img, PRINT),
+      TEX_W * 0.25 - PRINT / 2,
+      TEX_H / 2 - PRINT / 2,
+      PRINT,
+      PRINT,
+    );
   }
 }
 
@@ -120,7 +127,7 @@ export function createGalaxy3D(canvas: HTMLCanvasElement, logo: LogoSpec): Galax
   scene.environment = envRT.texture;
   scene.environmentIntensity = 1;
 
-  const key = new THREE.DirectionalLight(0xffffff, 1.1);
+  const key = new THREE.DirectionalLight(0xffffff, 1.4);
   key.position.set(-320, 420, 800);
   scene.add(key);
 
@@ -140,7 +147,7 @@ export function createGalaxy3D(canvas: HTMLCanvasElement, logo: LogoSpec): Galax
       return clean;
     });
   const DEPTH = 150;
-  const BEVEL = 58;
+  const BEVEL = 66;
   let geo: THREE.BufferGeometry = new THREE.ExtrudeGeometry(shapes, {
     depth: DEPTH,
     bevelEnabled: true,
@@ -157,18 +164,18 @@ export function createGalaxy3D(canvas: HTMLCanvasElement, logo: LogoSpec): Galax
   geo.deleteAttribute("uv");
   geo = mergeVertices(geo, 0.5);
   geo.computeVertexNormals();
-  // Un solo material de vidrio, igual en toda la pieza (sin degradados ni destellos sueltos).
+  // Un solo material de vidrio gris, igual en toda la pieza (sin degradados ni destellos sueltos).
   const glass = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color("#c4d6ff"),
+    color: new THREE.Color("#d2d5db"),
     metalness: 0,
     roughness: 0.08,
     transmission: 1,
     thickness: 240,
     ior: 1.42,
-    attenuationColor: new THREE.Color("#6a8fff"),
-    attenuationDistance: 26,
-    specularIntensity: 0.6,
-    envMapIntensity: 0.75,
+    attenuationColor: new THREE.Color("#8a8f99"),
+    attenuationDistance: 22,
+    specularIntensity: 0.9,
+    envMapIntensity: 1.25,
     side: THREE.FrontSide,
   });
   const logoMesh = new THREE.Mesh(geo, glass);
