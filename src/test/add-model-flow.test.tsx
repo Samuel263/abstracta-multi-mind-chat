@@ -46,6 +46,7 @@ describe('Agregar un modelo propio', () => {
     fireEvent.change(within(dialog).getByLabelText('API key'), { target: { value: 'sk-proj-abcdefghijklmnop' } });
     expect(within(dialog).getByText('Detectando proveedor…')).toBeInTheDocument();
     await settle();
+    await settle(100); // la conexión animada termina y pasa a la elección de modelo
 
     expect(detect).toHaveBeenCalledWith('sk-proj-abcdefghijklmnop');
     expect(within(dialog).getByText('OpenAI', { selector: 'b' })).toBeInTheDocument();
@@ -102,6 +103,7 @@ describe('Agregar un modelo propio', () => {
     const dialog = screen.getByRole('dialog');
     fireEvent.change(within(dialog).getByLabelText('API key'), { target: { value: 'gsk_abcdefghijklmnop' } });
     await settle();
+    await settle(100);
     fireEvent.click(within(dialog).getByRole('option', { name: /llama/ }));
     fireEvent.change(within(dialog).getByLabelText('Nombre del modelo'), { target: { value: 'mi gpt' } });
     expect(within(dialog).getByText('Ya tienes un modelo con ese nombre.')).toBeInTheDocument();
