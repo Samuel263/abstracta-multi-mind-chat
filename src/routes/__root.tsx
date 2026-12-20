@@ -136,6 +136,14 @@ function RootComponent() {
     return () => data.subscription.unsubscribe();
   }, [router, queryClient]);
 
+  // Precarga la animación de la galaxia en segundo plano para que al abrir el diálogo salga al instante.
+  useEffect(() => {
+    const run = () => void import("../components/galaxy-hero").then(m => m.preloadGalaxy()).catch(() => undefined);
+    const w = window as Window & { requestIdleCallback?: (cb: () => void) => number };
+    if (w.requestIdleCallback) w.requestIdleCallback(run);
+    else window.setTimeout(run, 300);
+  }, []);
+
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}

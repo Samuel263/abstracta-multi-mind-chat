@@ -654,8 +654,8 @@
 .amd-field{display:flex;flex-direction:column;gap:8px}.amd-label{font-size:12px;color:var(--crumb);font-weight:500}
 .amd-input{width:100%;box-sizing:border-box;min-width:0;background:var(--bg);border:1px solid var(--comp-bd-1);border-radius:10px;padding:12px 14px;color:var(--text);font:inherit;font-size:13px}
 .amd-input::placeholder{color:var(--muted)}.amd-input:focus{outline:2px solid var(--ws-bg);outline-offset:1px}.amd-input[aria-invalid="true"]{border-color:var(--stop-red)}
-.amd-keybox{position:relative;display:flex}.amd-keybox .amd-input{padding-right:78px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}
-.amd-eye{position:absolute;right:6px;top:50%;translate:0 -50%;height:28px;padding:0 10px;border:0;border-radius:8px;background:none;color:var(--muted);font:inherit;font-size:12px;cursor:pointer;transition:background-color .16s ease,color .16s ease}.amd-eye:hover{background:var(--hov);color:var(--text)}
+.amd-keybox{position:relative;display:flex}.amd-keybox .amd-input{padding-right:46px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}
+.amd-eye{position:absolute;right:6px;top:50%;translate:0 -50%;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:8px;background:none;color:var(--muted);font:inherit;font-size:12px;cursor:pointer;transition:background-color .16s ease,color .16s ease}.amd-eye:hover{background:var(--hov);color:var(--text)}
 .amd-status{min-height:18px;margin-top:-6px;font-size:12px;line-height:1.5}.amd-hint,.amd-info{color:var(--muted)}.amd-ok{color:var(--text)}.amd-bad{color:var(--stop-red)}
 .amd-info,.amd-ok{display:inline-flex;align-items:center;gap:7px}.amd-ok svg{color:#2fb67c}.amd-ok b{font-weight:600}.amd p.amd-bad{margin:0}
 .amd-spin{width:12px;height:12px;border-radius:50%;border:2px solid var(--sk-base);border-top-color:var(--text);animation:amdSpin .7s linear infinite}@keyframes amdSpin{to{transform:rotate(360deg)}}
@@ -828,7 +828,7 @@
 .amd-wide{width:min(494px,calc(100vw - 24px));border-radius:24px;overflow-x:hidden}
 .amd-wide .amd-title{font-size:22px;font-weight:600;letter-spacing:-.7px}
 .amd-wide .amd-desc{margin:-8px 0 0;font-size:14px}.amd-wide .amd-desc b{font-weight:600;color:var(--text)}
-.amd-wide .amd-input{border-radius:12px;padding:14px 16px}.amd-wide .amd-keybox .amd-input{height:44px;padding-top:0;padding-bottom:0}
+.amd-wide .amd-input{border-radius:12px;padding:14px 16px}.amd-wide .amd-keybox .amd-input{height:44px;padding-top:0;padding-bottom:0;padding-right:50px}
 .amd-wide .amd-ghost,.amd-wide .amd-primary{height:42px;border-radius:12px}
 .amd-wide .amd-status{margin-top:-8px}
 .amd-back{align-self:flex-start;display:inline-flex;align-items:center;gap:4px;margin:0 0 2px -6px;padding:5px 9px 5px 6px;border:0;border-radius:8px;background:none;color:var(--muted);font:inherit;font-size:12.5px;cursor:pointer;transition:background-color .16s ease,color .16s ease}

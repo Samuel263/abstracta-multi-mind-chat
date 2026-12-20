@@ -11,7 +11,7 @@ import Zhipu from "@lobehub/icons/es/Zhipu/components/Color";
 import type { ProviderId } from "@/lib/model-providers";
 import type { Galaxy3D, SphereItem } from "./galaxy-3d";
 import { ProviderLogo } from "./provider-logo";
-import { createLogoShader, type LogoShader } from "./logo-shader";
+import { createLogoShader, preloadLogoField, type LogoShader } from "./logo-shader";
 
 /** Qué está pasando en la ventana de agregar proveedor. */
 export type GalaxyMode = "idle" | "detecting" | "connect" | "linked";
@@ -156,6 +156,22 @@ function buildScene(): { chips: Chip[] } {
 let sceneCache: ReturnType<typeof buildScene> | null = null;
 const getScene = () => (sceneCache ??= buildScene());
 
+let preloaded: Promise<void> | null = null;
+/** Precarga todo lo pesado de la animación (three.js, imágenes de logos, campo del logo central). */
+export function preloadGalaxy(): Promise<void> {
+  if (typeof window === "undefined") return Promise.resolve();
+  return (preloaded ??= (async () => {
+    const imgs = [...getScene().chips.map((c) => c.img), ...PROVIDERS.map(providerImage)];
+    await Promise.all([
+      import("./galaxy-3d"),
+      preloadLogoField(LOGO_SVG).catch(() => undefined),
+      ...imgs.map((img) => img?.decode().catch(() => undefined)),
+    ]);
+  })().catch(() => {
+    preloaded = null;
+  }));
+}
+
 /** Radio (px) de la esfera del proveedor al terminar de llegar, con la galaxia a escala 1. */
 const R_FULL_BASE = 40;
 /** Zoom final sobre la esfera durante la conexión. */
@@ -175,6 +191,7 @@ export function GalaxyHero({
   const backRef = useRef<HTMLCanvasElement>(null);
   const logoRef = useRef<HTMLCanvasElement>(null);
   const glRef = useRef<HTMLCanvasElement>(null);
+  const glBackRef = useRef<HTMLCanvasElement>(null);
   const frontRef = useRef<HTMLCanvasElement>(null);
   const live = useRef({
     mode,
@@ -218,9 +235,10 @@ export function GalaxyHero({
     const bg = bgRef.current;
     const cvB = backRef.current;
     const cvG = glRef.current;
+    const cvGb = glBackRef.current;
     const cvL = logoRef.current;
     const cvF = frontRef.current;
-    if (!el || !bg || !cvB || !cvG || !cvF || !cvL) return;
+    if (!el || !bg || !cvB || !cvG || !cvGb || !cvF || !cvL) return;
     const cb = cvB.getContext("2d");
     const cf = cvF.getContext("2d");
     if (!cb || !cf) {
@@ -261,6 +279,7 @@ export function GalaxyHero({
 
     // --- capa WebGL de las esferas, cargada bajo demanda ---------------------------
     let g3: Galaxy3D | null = null;
+    let g3b: Galaxy3D | null = null; // esferas de la mitad trasera: debajo del logo central
     let g3State: "loading" | "ready" | "failed" = "loading";
     let disposed = false;
     import("./galaxy-3d")
@@ -268,11 +287,19 @@ export function GalaxyHero({
         if (disposed) return;
         try {
           g3 = createGalaxy3D(cvG);
-          if (w) g3.setSize(w, h, dpr);
+          g3b = createGalaxy3D(cvGb);
+          if (w) {
+            g3.setSize(w, h, dpr);
+            g3b.setSize(w, h, dpr);
+          }
           g3State = "ready";
           cvG.style.opacity = "1";
+          cvGb.style.opacity = "1";
         } catch {
+          g3?.dispose();
+          g3b?.dispose();
           g3 = null;
+          g3b = null;
           g3State = "failed"; // sin WebGL: se usan las bolas planas
         }
       })
@@ -291,6 +318,7 @@ export function GalaxyHero({
         cv.height = Math.round(h * dpr);
       }
       g3?.setSize(w, h, dpr);
+      g3b?.setSize(w, h, dpr);
     };
     const ro = new ResizeObserver(resize);
     ro.observe(el);
@@ -537,10 +565,11 @@ export function GalaxyHero({
       // --- esferas (WebGL) o bolas planas si no hay WebGL -----------------------------
       if (g3 && g3State === "ready") {
         const items: SphereItem[] = [];
+        const itemsBack: SphereItem[] = [];
         if (showGalaxy) {
           SCENE.chips.forEach((ch, i) => {
             const pt = point(ch.o, orbitAngle(ch.o, ch.a, ch.w));
-            items.push({
+            (pt.d < 0 ? itemsBack : items).push({
               key: `c${i}`,
               img: ch.img,
               x: pt.x,
@@ -567,6 +596,7 @@ export function GalaxyHero({
           });
         }
         g3.render({ w, h, zoom, focusX: focus.x, focusY: focus.y, items });
+        g3b?.render({ w, h, zoom, focusX: focus.x, focusY: focus.y, items: itemsBack });
       } else if (g3State === "failed" && showGalaxy) {
         drawChips2D(b, false);
         drawChips2D(f, true);
@@ -583,7 +613,9 @@ export function GalaxyHero({
       cancelAnimationFrame(raf);
       ro.disconnect();
       g3?.dispose();
+      g3b?.dispose();
       g3 = null;
+      g3b = null;
       ls?.dispose();
     };
   }, []);
@@ -594,6 +626,7 @@ export function GalaxyHero({
         <div className="gx-bg" />
       </div>
       <canvas ref={backRef} className="gx-canvas" />
+      <canvas ref={glBackRef} className="gx-canvas gx-gl" />
       <canvas ref={logoRef} className="gx-logo" />
       <canvas ref={glRef} className="gx-canvas gx-gl" />
       <canvas ref={frontRef} className="gx-canvas" />

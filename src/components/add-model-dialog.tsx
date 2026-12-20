@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
+import { EyeIcon } from './eye-icon';
 import { apiKeySchema, type ModelOption, type ProviderId } from '@/lib/model-providers';
 import { ProviderLogo } from './provider-logo';
 import { GalaxyHero } from './galaxy-hero';
@@ -115,7 +116,7 @@ export function AddModelDialog({ detect }: Props) {
                   <label className="amd-label" htmlFor="amd-api-key">API key</label>
                   <span className="amd-keybox">
                     <input className="amd-input" id="amd-api-key" name="apiKey" type={reveal ? 'text' : 'password'} value={apiKey} disabled={pending} readOnly={step === 'connecting'} onChange={event => setApiKey(event.target.value)} placeholder="Pega aquí tu API key" autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} aria-describedby="amd-key-status" autoFocus />
-                    <button type="button" className="amd-eye" onClick={() => setReveal(value => !value)} aria-label={reveal ? 'Ocultar API key' : 'Mostrar API key'} aria-pressed={reveal}>{reveal ? 'Ocultar' : 'Mostrar'}</button>
+                    <button type="button" className="amd-eye" onClick={() => setReveal(value => !value)} aria-label={reveal ? 'Ocultar API key' : 'Mostrar API key'} aria-pressed={reveal}><EyeIcon off={reveal} /></button>
                   </span>
                 </div>
                 <div className="amd-status" id="amd-key-status" role="status" aria-live="polite">

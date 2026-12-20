@@ -329,6 +329,18 @@ const loadField = (src: string): Promise<Field> =>
     image.src = src;
   });
 
+const fieldCache = new Map<string, Promise<Field>>();
+/** Calcula (una sola vez) el campo de distancias del logo; se puede llamar antes para precargarlo. */
+export const preloadLogoField = (src: string): Promise<Field> => {
+  let promise = fieldCache.get(src);
+  if (!promise) {
+    promise = loadField(src);
+    promise.catch(() => fieldCache.delete(src));
+    fieldCache.set(src, promise);
+  }
+  return promise;
+};
+
 const compile = (gl: WebGL2RenderingContext, type: number, source: string) => {
   const shader = gl.createShader(type);
   if (!shader) return null;
@@ -410,7 +422,7 @@ export function createLogoShader(
   let field: Field | null = null;
   let alive = true;
 
-  loadField(src)
+  preloadLogoField(src)
     .then((result) => {
       if (!alive) return;
       gl.bindTexture(gl.TEXTURE_2D, texture);

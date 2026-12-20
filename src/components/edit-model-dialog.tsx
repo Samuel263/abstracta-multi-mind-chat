@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
+import { EyeIcon } from './eye-icon';
 import { apiKeySchema, providerLabel, type ModelOption } from '@/lib/model-providers';
 import { ProviderLogo } from './provider-logo';
 import { modelNameSchema, modelStore, type CustomModel } from '@/lib/model-store';
@@ -122,7 +123,7 @@ export function EditModelDialog({ detect, listOptions }: Props) {
               <label className="amd-label" htmlFor="emd-api-key">Nueva API key (opcional)</label>
               <span className="amd-keybox">
                 <input className="amd-input" id="emd-api-key" name="apiKey" type={reveal ? 'text' : 'password'} value={apiKey} disabled={pending} onChange={event => setApiKey(event.target.value)} placeholder="Déjala vacía para conservar la actual" autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} aria-describedby="emd-key-status" />
-                <button type="button" className="amd-eye" onClick={() => setReveal(value => !value)} aria-label={reveal ? 'Ocultar API key' : 'Mostrar API key'} aria-pressed={reveal}>{reveal ? 'Ocultar' : 'Mostrar'}</button>
+                <button type="button" className="amd-eye" onClick={() => setReveal(value => !value)} aria-label={reveal ? 'Ocultar API key' : 'Mostrar API key'} aria-pressed={reveal}><EyeIcon off={reveal} /></button>
               </span>
             </div>
             <div className="amd-status" id="emd-key-status" role="status" aria-live="polite">
