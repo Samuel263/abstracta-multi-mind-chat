@@ -25,6 +25,12 @@ export const loadChats = createServerFn({ method: 'GET' }).middleware([requireSu
   if (result.error) throw new Error('No se pudieron cargar tus chats.');
   return result.data as ChatSummary[];
 });
+export const loadChat = createServerFn({ method: 'GET' }).middleware([requireSupabaseAuth]).inputValidator(z.object({ id: z.string().uuid() })).handler(async ({ context, data }) => {
+  // Solo devuelve el chat si es del usuario; si no existe o es de otra persona, null (sin distinguir cuál).
+  const result = await database(context.supabase).from('conversations').select('id,title').eq('id', data.id).eq('owner_id', context.userId).maybeSingle();
+  if (result.error) throw new Error('No se pudo abrir el chat.');
+  return (result.data ?? null) as ChatSummary | null;
+});
 export const loadMessages = createServerFn({ method: 'GET' }).middleware([requireSupabaseAuth]).inputValidator(z.object({ id: z.string().uuid(), offset: z.number().int().nonnegative() })).handler(async ({ context, data }) => {
   const result = await database(context.supabase).from('messages').select('id,role,content').eq('owner_id', context.userId).eq('conversation_id', data.id).order('created_at').order('id').range(data.offset, data.offset + 99);
   if (result.error) throw new Error('No se pudieron cargar los mensajes.');

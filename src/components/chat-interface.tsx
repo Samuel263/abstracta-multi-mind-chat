@@ -12,7 +12,7 @@ import { initDomTooltips } from "@/lib/dom-tooltip";
 import type { ChatSummary, ChatMessage } from '@/lib/chat-rules';
 interface ChatProps {
   displayName?: string; workspaceName?: string; chats?: ChatSummary[]; messages?: ChatMessage[];
-  activeId?: string | null; pendingText?: string; streamingText?: string; onSelect?: (id: string) => void; onNew?: () => void;
+  activeId?: string | null; activeTitle?: string; pendingText?: string; streamingText?: string; onSelect?: (id: string) => void; onNew?: () => void;
   onSend?: (text: string) => Promise<void>; onSignOut?: () => void; pending?: boolean; error?: string;
   hasMoreChats?: boolean; hasMoreMessages?: boolean; onMoreChats?: () => void; onMoreMessages?: () => void;
   onDetectModels?: (apiKey: string) => Promise<DetectResult>;
@@ -26,8 +26,8 @@ export function ChatInterface(props: ChatProps = {}) {
     const home = !props.activeId && !props.pendingText && !props.streamingText;
     document.querySelector('.app')?.classList.toggle('view-home', home);
     const crumb = document.querySelector('.crumb span:last-child');
-    if (crumb) crumb.textContent = home ? 'New Conversation' : props.chats?.find(chat => chat.id === props.activeId)?.title ?? 'Conversación';
-  }, [props.activeId, props.chats, props.pendingText, props.streamingText]);
+    if (crumb) crumb.textContent = home ? 'New Conversation' : props.chats?.find(chat => chat.id === props.activeId)?.title ?? props.activeTitle ?? 'Conversación';
+  }, [props.activeId, props.activeTitle, props.chats, props.pendingText, props.streamingText]);
   return (<div className="app view-home is-loading is-loading-main" aria-busy="true">
 
   

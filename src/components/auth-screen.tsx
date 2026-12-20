@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from '@tanstack/react-router';
+import { isChatId } from '@/lib/chat-rules';
 import { supabase } from '@/integrations/supabase/client';
 
 export function AuthScreen() {
@@ -24,7 +25,8 @@ export function AuthScreen() {
         else setError('No pudimos iniciar sesión. Inténtalo nuevamente.');
         return;
       }
-      await navigate({ to: '/chat', replace: true });
+      const chatId = /^\/c\/([0-9a-f-]{36})$/i.exec(new URLSearchParams(window.location.search).get('redirect') ?? '')?.[1];
+      await (chatId && isChatId(chatId) ? navigate({ to: '/c/$chatId', params: { chatId }, replace: true }) : navigate({ to: '/chat', replace: true }));
     } catch { setError('No se pudo conectar. Inténtalo nuevamente.'); }
     finally { setPending(false); }
   }

@@ -14,4 +14,20 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
+
+  it("matches /c/<uuid> as a chat route inside the authenticated workspace", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const id = "6f1c2a9e-3b4d-4e5f-8a7b-1c2d3e4f5a6b";
+
+    const matches = router.matchRoutes(`/c/${id}`);
+
+    expect(matches.at(-1)?.routeId).toBe("/_authenticated/_workspace/c/$chatId");
+    expect(matches.at(-1)?.params).toEqual({ chatId: id });
+  });
+
+  it("keeps /chat as the new-conversation home", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    expect(router.matchRoutes("/chat").at(-1)?.routeId).toBe("/_authenticated/_workspace/chat");
+  });
 });

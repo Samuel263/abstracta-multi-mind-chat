@@ -12,8 +12,10 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
-import { Route as AuthenticatedChatRouteImport } from './routes/_authenticated/chat'
+import { Route as AuthenticatedWorkspaceRouteImport } from './routes/_authenticated/_workspace'
+import { Route as AuthenticatedWorkspaceChatRouteImport } from './routes/_authenticated/_workspace/chat'
 import { Route as ApiChatStreamRouteImport } from './routes/api/chat/stream'
+import { Route as AuthenticatedWorkspaceCChatIdRouteImport } from './routes/_authenticated/_workspace/c.$chatId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -29,49 +31,66 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedChatRoute = AuthenticatedChatRouteImport.update({
-  id: '/chat',
-  path: '/chat',
+const AuthenticatedWorkspaceRoute = AuthenticatedWorkspaceRouteImport.update({
+  id: '/_workspace',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedWorkspaceChatRoute =
+  AuthenticatedWorkspaceChatRouteImport.update({
+    id: '/chat',
+    path: '/chat',
+    getParentRoute: () => AuthenticatedWorkspaceRoute,
+  } as any)
 const ApiChatStreamRoute = ApiChatStreamRouteImport.update({
   id: '/api/chat/stream',
   path: '/api/chat/stream',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedWorkspaceCChatIdRoute =
+  AuthenticatedWorkspaceCChatIdRouteImport.update({
+    id: '/c/$chatId',
+    path: '/c/$chatId',
+    getParentRoute: () => AuthenticatedWorkspaceRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
-  '/chat': typeof AuthenticatedChatRoute
+  '/chat': typeof AuthenticatedWorkspaceChatRoute
   '/api/chat/stream': typeof ApiChatStreamRoute
+  '/c/$chatId': typeof AuthenticatedWorkspaceCChatIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
-  '/chat': typeof AuthenticatedChatRoute
+  '/chat': typeof AuthenticatedWorkspaceChatRoute
   '/api/chat/stream': typeof ApiChatStreamRoute
+  '/c/$chatId': typeof AuthenticatedWorkspaceCChatIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
-  '/_authenticated/chat': typeof AuthenticatedChatRoute
+  '/_authenticated/_workspace': typeof AuthenticatedWorkspaceRouteWithChildren
+  '/_authenticated/_workspace/chat': typeof AuthenticatedWorkspaceChatRoute
   '/api/chat/stream': typeof ApiChatStreamRoute
+  '/_authenticated/_workspace/c/$chatId': typeof AuthenticatedWorkspaceCChatIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/chat' | '/api/chat/stream'
+  fullPaths: '/' | '/auth' | '/chat' | '/api/chat/stream' | '/c/$chatId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/chat' | '/api/chat/stream'
+  to: '/' | '/auth' | '/chat' | '/api/chat/stream' | '/c/$chatId'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/auth'
-    | '/_authenticated/chat'
+    | '/_authenticated/_workspace'
+    | '/_authenticated/_workspace/chat'
     | '/api/chat/stream'
+    | '/_authenticated/_workspace/c/$chatId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -104,12 +123,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/chat': {
-      id: '/_authenticated/chat'
+    '/_authenticated/_workspace': {
+      id: '/_authenticated/_workspace'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedWorkspaceRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/_workspace/chat': {
+      id: '/_authenticated/_workspace/chat'
       path: '/chat'
       fullPath: '/chat'
-      preLoaderRoute: typeof AuthenticatedChatRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+      preLoaderRoute: typeof AuthenticatedWorkspaceChatRouteImport
+      parentRoute: typeof AuthenticatedWorkspaceRoute
     }
     '/api/chat/stream': {
       id: '/api/chat/stream'
@@ -118,15 +144,38 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiChatStreamRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/_workspace/c/$chatId': {
+      id: '/_authenticated/_workspace/c/$chatId'
+      path: '/c/$chatId'
+      fullPath: '/c/$chatId'
+      preLoaderRoute: typeof AuthenticatedWorkspaceCChatIdRouteImport
+      parentRoute: typeof AuthenticatedWorkspaceRoute
+    }
   }
 }
 
+interface AuthenticatedWorkspaceRouteChildren {
+  AuthenticatedWorkspaceChatRoute: typeof AuthenticatedWorkspaceChatRoute
+  AuthenticatedWorkspaceCChatIdRoute: typeof AuthenticatedWorkspaceCChatIdRoute
+}
+
+const AuthenticatedWorkspaceRouteChildren: AuthenticatedWorkspaceRouteChildren =
+  {
+    AuthenticatedWorkspaceChatRoute: AuthenticatedWorkspaceChatRoute,
+    AuthenticatedWorkspaceCChatIdRoute: AuthenticatedWorkspaceCChatIdRoute,
+  }
+
+const AuthenticatedWorkspaceRouteWithChildren =
+  AuthenticatedWorkspaceRoute._addFileChildren(
+    AuthenticatedWorkspaceRouteChildren,
+  )
+
 interface AuthenticatedRouteRouteChildren {
-  AuthenticatedChatRoute: typeof AuthenticatedChatRoute
+  AuthenticatedWorkspaceRoute: typeof AuthenticatedWorkspaceRouteWithChildren
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
-  AuthenticatedChatRoute: AuthenticatedChatRoute,
+  AuthenticatedWorkspaceRoute: AuthenticatedWorkspaceRouteWithChildren,
 }
 
 const AuthenticatedRouteRouteWithChildren =

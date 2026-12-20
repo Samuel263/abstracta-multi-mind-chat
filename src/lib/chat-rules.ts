@@ -25,3 +25,7 @@ export function demoReply(input: string) {
 }
 export interface ChatSummary { id: string; title: string }
 export interface ChatMessage { id: string; role: string; content: string }
+
+/** Los chats se identifican por el uuid de su conversación (la URL es /c/<uuid>). */
+const CHAT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const isChatId = (value: unknown): value is string => typeof value === 'string' && CHAT_ID.test(value);
