@@ -168,7 +168,7 @@ function MainPanel(props: ChatProps) {
     </div></div>
 
     <div className="cw">
-      <div className="chips" id="chips">{suggestions.map(item => <button key={item.title} className="chip" type="button" title={item.prompt} disabled={props.pending} onClick={() => void send(item.prompt)}>{item.title}</button>)}</div>
+      <div className="chips" id="chips">{suggestions.map(item => <AppTooltip key={item.title} content={item.prompt}><button className="chip" type="button" disabled={props.pending} onClick={() => void send(item.prompt)}>{item.title}</button></AppTooltip>)}</div>
       <div className="sugs" id="sugs">
         <button className="sug" type="button" onClick={e => setDraft(e.currentTarget.textContent ?? "")}><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3" fill="#4285F4"></rect><rect x="3" y="3" width="18" height="5" rx="2.5" fill="#1A73E8"></rect><text x="12" y="17.2" textAnchor="middle" fontFamily="Inter,Segoe UI,sans-serif" fontSize="8.5" fontWeight="700" fill="#fff">{"31"}</text></svg><span>{"Saluda a Abstract"}</span></button>
         <button className="sug" type="button" onClick={e => setDraft(e.currentTarget.textContent ?? "")}><svg viewBox="0 0 24 24"><path d="M8.2 3h7.6l6.2 10.7h-7.6z" fill="#FFC107"></path><path d="M8.2 3 2 13.7l3.8 6.6 6.2-10.7z" fill="#0F9D58"></path><path d="M5.8 20.3h12.4L22 13.7H9.6z" fill="#4285F4"></path></svg><span>{"Prueba una conversación"}</span></button>
