@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
 /**
  * Capa WebGL de la galaxia: el logo de cristal (extruido, con bordes redondeados y
@@ -115,16 +116,13 @@ export function createGalaxy3D(canvas: HTMLCanvasElement, logo: LogoSpec): Galax
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
   const room = new RoomEnvironment();
-  const envRT = pmrem.fromScene(room, 0.04);
+  const envRT = pmrem.fromScene(room, 0.3);
   scene.environment = envRT.texture;
-  scene.environmentIntensity = 1.15;
+  scene.environmentIntensity = 1;
 
-  const key = new THREE.DirectionalLight(0xffffff, 2.1);
+  const key = new THREE.DirectionalLight(0xffffff, 1.1);
   key.position.set(-320, 420, 800);
   scene.add(key);
-  const rim = new THREE.DirectionalLight(0xb9c8ff, 0.8);
-  rim.position.set(420, -200, 500);
-  scene.add(rim);
 
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 4000);
   camera.position.set(0, 0, 1500);
@@ -143,52 +141,35 @@ export function createGalaxy3D(canvas: HTMLCanvasElement, logo: LogoSpec): Galax
     });
   const DEPTH = 150;
   const BEVEL = 58;
-  const geo = new THREE.ExtrudeGeometry(shapes, {
+  let geo: THREE.BufferGeometry = new THREE.ExtrudeGeometry(shapes, {
     depth: DEPTH,
     bevelEnabled: true,
     bevelThickness: BEVEL,
     bevelSize: BEVEL,
     // El contorno exterior se mantiene igual que el logo plano; el bisel entra hacia dentro.
     bevelOffset: -BEVEL,
-    bevelSegments: 12,
+    bevelSegments: 14,
     curveSegments: 24,
   });
-  // Degradado turquesa → azul → violeta (como el logo original) en colores de vértice.
-  {
-    const pos = geo.getAttribute("position");
-    const col = new Float32Array(pos.count * 3);
-    const stops = [
-      new THREE.Color("#7fe6ff"),
-      new THREE.Color("#7aa2ff"),
-      new THREE.Color("#c39bff"),
-    ];
-    const tmp = new THREE.Color();
-    for (let i = 0; i < pos.count; i++) {
-      const t = Math.min(1, Math.max(0, (pos.getX(i) / 1728 + pos.getY(i) / 1498) / 2));
-      if (t < 0.5) tmp.copy(stops[0]!).lerp(stops[1]!, t / 0.5);
-      else tmp.copy(stops[1]!).lerp(stops[2]!, (t - 0.5) / 0.5);
-      col[i * 3] = tmp.r;
-      col[i * 3 + 1] = tmp.g;
-      col[i * 3 + 2] = tmp.b;
-    }
-    geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
-  }
+  // ExtrudeGeometry trae normales planas por cara (facetas que brillan a destellos):
+  // se sueldan los vértices y se recalculan normales suaves en toda la pieza.
+  geo.deleteAttribute("normal");
+  geo.deleteAttribute("uv");
+  geo = mergeVertices(geo, 0.5);
+  geo.computeVertexNormals();
+  // Un solo material de vidrio, igual en toda la pieza (sin degradados ni destellos sueltos).
   const glass = new THREE.MeshPhysicalMaterial({
-    color: 0xffffff,
-    vertexColors: true,
+    color: new THREE.Color("#c4d6ff"),
     metalness: 0,
-    roughness: 0.05,
+    roughness: 0.08,
     transmission: 1,
-    thickness: 200,
-    ior: 1.5,
-    dispersion: 0.35,
-    attenuationColor: new THREE.Color("#a9c0ff"),
-    attenuationDistance: 38,
-    clearcoat: 1,
-    clearcoatRoughness: 0.03,
-    specularIntensity: 1,
-    envMapIntensity: 2,
-    side: THREE.DoubleSide,
+    thickness: 240,
+    ior: 1.42,
+    attenuationColor: new THREE.Color("#6a8fff"),
+    attenuationDistance: 26,
+    specularIntensity: 0.6,
+    envMapIntensity: 0.75,
+    side: THREE.FrontSide,
   });
   const logoMesh = new THREE.Mesh(geo, glass);
   // El path está en coordenadas SVG (y hacia abajo): se voltea y se centra.

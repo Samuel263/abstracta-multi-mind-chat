@@ -19,9 +19,9 @@ interface Props {
   mode: GalaxyMode;
   /** Proveedor detectado: aparece conectado con el logo del centro. */
   provider?: ProviderId | undefined;
-  /** 'full' = ilustración grande; 'compact' = franja con la conexión ya hecha. */
+  /** 'full' = galaxia; 'compact' = solo la esfera del proveedor, de frente, ya conectada. */
   variant?: "full" | "compact";
-  /** Empieza con zoom y lo aleja (continuación del zoom de la conexión). */
+  /** Al pasar a 'compact', continúa el zoom de la conexión y lo aleja hasta el reposo. */
   enter?: boolean;
   /** Se llama cuando termina la conexión + zoom (modo 'connect'). */
   onConnected?: () => void;
@@ -50,14 +50,14 @@ const PROVIDERS: ProviderId[] = [
   "cerebras",
 ];
 const EXTRAS: Array<[string, () => ReactElement]> = [
-  ["meta", () => <Meta size={128} />],
-  ["nvidia", () => <Nvidia size={128} />],
-  ["perplexity", () => <Perplexity size={128} />],
-  ["qwen", () => <Qwen size={128} />],
-  ["cohere", () => <Cohere size={128} />],
-  ["hf", () => <HuggingFace size={128} />],
-  ["microsoft", () => <Microsoft size={128} />],
-  ["zhipu", () => <Zhipu size={128} />],
+  ["meta", () => <Meta size={256} />],
+  ["nvidia", () => <Nvidia size={256} />],
+  ["perplexity", () => <Perplexity size={256} />],
+  ["qwen", () => <Qwen size={256} />],
+  ["cohere", () => <Cohere size={256} />],
+  ["hf", () => <HuggingFace size={256} />],
+  ["microsoft", () => <Microsoft size={256} />],
+  ["zhipu", () => <Zhipu size={256} />],
 ];
 
 const images = new Map<string, HTMLImageElement>();
@@ -74,7 +74,7 @@ function iconImage(key: string, make: () => ReactElement): HTMLImageElement {
   return img;
 }
 const providerImage = (id: ProviderId) =>
-  iconImage(`p:${id}`, () => <ProviderLogo provider={id} size={128} />);
+  iconImage(`p:${id}`, () => <ProviderLogo provider={id} size={256} />);
 
 function rng(seed: number) {
   return () => {
@@ -205,6 +205,13 @@ function buildScene(): { particles: Particle[]; chips: Chip[] } {
 let sceneCache: ReturnType<typeof buildScene> | null = null;
 const getScene = () => (sceneCache ??= buildScene());
 
+/** Radio (px) de la esfera del proveedor al terminar de llegar, con la galaxia a escala 1. */
+const R_FULL_BASE = 40;
+/** Zoom final sobre la esfera durante la conexión. */
+const ZOOM_END = 2.3;
+/** Radio (px) de la esfera en reposo en la vista compacta. */
+const R_COMPACT = 44;
+
 export function GalaxyHero({
   mode,
   provider,
@@ -213,24 +220,37 @@ export function GalaxyHero({
   onConnected,
 }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
+  const bgRef = useRef<HTMLDivElement>(null);
   const backRef = useRef<HTMLCanvasElement>(null);
   const glRef = useRef<HTMLCanvasElement>(null);
   const frontRef = useRef<HTMLCanvasElement>(null);
-  const veil = useRef<HTMLDivElement>(null);
   const live = useRef({
     mode,
     provider,
+    variant,
     onConnected,
     connectAt: 0,
     zoomAt: 0,
     done: false,
     enterAt: 0,
+    enterZoom: 1,
+    /** Opacidad actual de la galaxia (fondo, órbitas, logo, bolas). */
+    galaxy: variant === "compact" || mode === "linked" ? 0 : 1,
+    /** Radio aparente (px, ya con zoom) de la esfera del proveedor en el último cuadro. */
+    apparentR: 0,
   });
 
   useEffect(() => {
     const s = live.current;
     s.provider = provider;
     s.onConnected = onConnected;
+    const wasCompact = s.variant === "compact";
+    s.variant = variant;
+    if (variant === "compact" && enter && !wasCompact) {
+      // Continúa el zoom donde lo dejó la conexión y lo suelta hasta el tamaño de reposo.
+      s.enterAt = performance.now();
+      s.enterZoom = Math.min(4.5, Math.max(1.4, (s.apparentR || R_COMPACT * 2) / R_COMPACT));
+    } else if (variant !== "compact") s.enterAt = 0;
     if (mode !== s.mode) {
       s.mode = mode;
       if (mode === "connect") {
@@ -239,15 +259,15 @@ export function GalaxyHero({
         s.done = false;
       }
     }
-  }, [mode, provider, onConnected]);
+  }, [mode, provider, onConnected, variant, enter]);
 
   useEffect(() => {
     const el = wrap.current;
+    const bg = bgRef.current;
     const cvB = backRef.current;
     const cvG = glRef.current;
     const cvF = frontRef.current;
-    const vl = veil.current;
-    if (!el || !cvB || !cvG || !cvF || !vl) return;
+    if (!el || !bg || !cvB || !cvG || !cvF) return;
     const cb = cvB.getContext("2d");
     const cf = cvF.getContext("2d");
     if (!cb || !cf) {
@@ -261,18 +281,17 @@ export function GalaxyHero({
       return () => window.clearInterval(id);
     }
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const compact = variant === "compact";
     const logo = new Path2D(LOGO_PATH);
     const SCENE = getScene();
     const st = live.current;
-    st.enterAt = enter ? performance.now() : 0;
     let w = 0,
       h = 0,
       dpr = 1,
       raf = 0,
       last = performance.now(),
       speed = 1,
-      spin = 0;
+      spin = 0,
+      lastGalaxy = -1;
     const tStart = performance.now();
 
     // --- capa WebGL (logo de cristal + esferas), cargada bajo demanda ---------------
@@ -312,7 +331,7 @@ export function GalaxyHero({
     ro.observe(el);
     resize();
 
-    function frame(now: number) {
+    const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
       if (!w) return;
       const dt = Math.min(0.05, (now - last) / 1000);
@@ -324,6 +343,9 @@ export function GalaxyHero({
         c.clearRect(0, 0, w, h);
       }
 
+      const m = st.mode;
+      const compact = st.variant === "compact";
+      const solo = compact || m === "linked"; // solo la esfera del proveedor
       const S = Math.max(h / 250, compact ? 0.62 : 0.2);
       const cx = w / 2,
         cy = h / 2;
@@ -332,8 +354,7 @@ export function GalaxyHero({
       const tNow = (now - tStart) / 1000;
 
       // --- estado de la animación -------------------------------------------------
-      const m = st.mode;
-      const target = m === "detecting" ? 3.2 : m === "connect" ? 4.2 : m === "linked" ? 0.7 : 1;
+      const target = m === "detecting" ? 3.2 : m === "connect" ? 3 : 1;
       speed += (target - speed) * Math.min(1, dt * 3);
       if (!reduce) spin += dt * speed;
       const orbitAngle = (_o: number, base: number, wv: number) => base + spin * wv * 2.4;
@@ -345,39 +366,48 @@ export function GalaxyHero({
         return { x: cx + x0 * cosT - y0 * sinT, y: cy + x0 * sinT + y0 * cosT, d: Math.sin(a) };
       };
 
-      const linkDX = (compact ? 118 : 150) * S;
-      const linkT = { x: cx + linkDX, y: cy };
-      const chipR = (compact ? 25 : 27) * S;
-      const logoHalfW = ((LOGO_W / LOGO_H) * 98 * S) / 2;
-      let cu = 0; // progreso de la conexión 0..1
-      let zoomV = 0; // progreso del zoom 0..1
+      const rFull = R_FULL_BASE * S;
+      const rSolo = compact ? Math.min(R_COMPACT, h * 0.36) : rFull;
+      let cu = 0; // llegada de la esfera 0..1
       let zoom = 1;
-      let veilOpacity = 0;
-      const focus = { x: cx + linkDX * 0.5, y: cy };
+      const focus = { x: cx, y: cy };
 
       if (m === "connect") {
-        cu = reduce ? 1 : clamp01((now - st.connectAt) / 1700);
+        cu = reduce ? 1 : clamp01((now - st.connectAt) / 1500);
         if (cu >= 1) {
           if (!st.zoomAt) st.zoomAt = now;
-          zoomV = reduce ? 1 : clamp01((now - st.zoomAt) / 950);
-          zoom = 1 + 6.5 * easeIn(zoomV);
-          veilOpacity = smooth(0.42, 0.96, zoomV);
+          const zoomV = reduce ? 1 : clamp01((now - st.zoomAt) / 900);
+          zoom = 1 + (ZOOM_END - 1) * easeInOut(zoomV);
           if (zoomV >= 1 && !st.done) {
             st.done = true;
             window.setTimeout(() => st.onConnected?.(), 0);
           }
         }
-      } else if (m === "linked") {
-        cu = 1;
       }
       if (st.enterAt) {
         const ev = clamp01((now - st.enterAt) / 850);
-        if (ev < 1) {
-          zoom = 1 + 3.4 * (1 - easeOut(ev));
-          veilOpacity = 1 - smooth(0, 0.55, ev);
-        }
+        if (ev < 1) zoom = 1 + (st.enterZoom - 1) * (1 - easeOut(ev));
       }
-      vl!.style.opacity = String(veilOpacity);
+
+      // Opacidad de la galaxia: se apaga mientras llega la esfera y no vuelve en la vista solo-esfera.
+      let gal: number;
+      if (m === "connect") {
+        gal = 1 - smooth(0.05, 0.7, cu);
+        st.galaxy = gal;
+      } else {
+        st.galaxy += ((solo ? 0 : 1) - st.galaxy) * Math.min(1, dt * 7);
+        if (Math.abs(st.galaxy - (solo ? 0 : 1)) < 0.003) st.galaxy = solo ? 0 : 1;
+        gal = st.galaxy;
+      }
+      if (gal !== lastGalaxy) {
+        lastGalaxy = gal;
+        const v = gal.toFixed(3);
+        bg.style.opacity = v;
+        cvB.style.opacity = v;
+        // El borde difuminado se relaja a medida que se apaga la galaxia (la esfera no se recorta).
+        el.style.setProperty("--gx-f", v);
+      }
+      const showGalaxy = gal > 0.004;
 
       for (const c of [b, f]) {
         c.save();
@@ -388,7 +418,22 @@ export function GalaxyHero({
         }
       }
 
-      const dim = m === "connect" || m === "linked" ? 1 - 0.35 * easeOut(cu) : 1;
+      // --- esfera del proveedor -----------------------------------------------------
+      const pv = st.provider;
+      let sphere: { x: number; y: number; r: number; yaw: number; alpha: number } | null = null;
+      if (pv && m === "connect") {
+        const e = easeOut(clamp01(cu / 0.7));
+        sphere = {
+          x: lerp(cx + w * 0.4, cx, e),
+          y: lerp(cy + 46 * S, cy, e) - Math.sin(Math.PI * e) * 28 * S,
+          r: lerp(12 * S, rFull, e),
+          yaw: reduce ? 0 : lerp(-1.1, 0, e), // termina de frente
+          alpha: clamp01(cu / 0.12),
+        };
+      } else if (pv && solo) {
+        sphere = { x: cx, y: cy, r: rSolo, yaw: 0, alpha: 1 };
+      }
+      st.apparentR = sphere ? sphere.r * zoom : 0;
 
       // --- helpers de dibujo 2D -----------------------------------------------------
       const ring = (c: CanvasRenderingContext2D, o: number, backHalf: boolean) => {
@@ -400,7 +445,7 @@ export function GalaxyHero({
         g.addColorStop(0.5, `rgba(255,255,255,${0.95 * k})`);
         g.addColorStop(1, `rgba(176,150,255,${0.9 * k})`);
         c.save();
-        c.globalAlpha = (backHalf ? 0.55 : 1) * (o > 1 ? dim : 1);
+        c.globalAlpha = (backHalf ? 0.55 : 1) * (c === f ? gal : 1);
         c.strokeStyle = g;
         c.lineWidth = Math.max(0.8, (o < 2 ? 3.2 : 1.3) * S);
         if (o < 2) {
@@ -417,7 +462,7 @@ export function GalaxyHero({
           const a = orbitAngle(p.o, p.a, p.w);
           const pt = point(p.o, a, p.jr, p.jz);
           if (pt.d >= 0 !== frontHalf) continue;
-          c.globalAlpha = p.al * (frontHalf ? 1 : 0.6) * dim;
+          c.globalAlpha = p.al * (frontHalf ? 1 : 0.6) * (c === f ? gal : 1);
           c.fillStyle = p.c;
           if (p.s < 1.2) c.fillRect(pt.x, pt.y, p.s * S + 0.4, p.s * S + 0.4);
           else {
@@ -477,22 +522,16 @@ export function GalaxyHero({
             pt.y,
             ch.r * S * (frontHalf ? 1.06 : 0.9),
             ch.img,
-            (frontHalf ? 1 : 0.8) * dim,
+            (frontHalf ? 1 : 0.8) * (c === f ? gal : 1),
             ch.dot,
           );
         }
       };
       const drawLogo2D = (c: CanvasRenderingContext2D) => {
-        const k = (98 * S) / LOGO_H;
+        const k = ((98 * S) / LOGO_H) * Math.max(0.01, gal);
         c.save();
         c.translate(cx, cy);
-        const pulse =
-          m === "detecting"
-            ? 1 + Math.sin(tNow * 7) * 0.025
-            : m === "connect"
-              ? 1 + Math.sin(tNow * 9) * 0.02
-              : 1;
-        c.scale(k * pulse, k * pulse);
+        c.scale(k, k);
         c.translate(-LOGO_CX, -LOGO_CY);
         const g = c.createLinearGradient(0, 0, LOGO_W, LOGO_H);
         g.addColorStop(0, "#6fe0ff");
@@ -518,69 +557,51 @@ export function GalaxyHero({
         c.restore();
       };
 
-      // --- capa trasera: resplandor, mitad trasera de anillos, partículas ------------
-      const glow = b.createRadialGradient(cx, cy, 0, cx, cy, 120 * S);
-      glow.addColorStop(0, "rgba(255,255,255,.95)");
-      glow.addColorStop(0.35, "rgba(150,225,255,.45)");
-      glow.addColorStop(1, "rgba(150,200,255,0)");
-      b.fillStyle = glow;
-      b.fillRect(cx - 130 * S, cy - 130 * S, 260 * S, 260 * S);
-      for (let o = ORBIT_FR.length - 1; o >= 0; o--) ring(b, o, true);
-      drawParticles(b, false);
-
-      // --- conexión con el proveedor (geometría) -----------------------------------
-      const pv = st.provider;
-      const linking = (m === "connect" || m === "linked") && !!pv;
-      const e1 = easeOut(cu / 0.4);
-      const p0 = { x: cx + w * 0.4, y: cy + 46 * S };
-      const lpx = lerp(p0.x, linkT.x, e1);
-      const lpy = lerp(p0.y, linkT.y, e1) - Math.sin(Math.PI * clamp01(cu / 0.4)) * 30 * S;
-      const lr = lerp(12 * S, chipR, easeOut(cu / 0.4));
-      if (linking) {
-        // aura detrás de la esfera del proveedor
-        const au = b.createRadialGradient(lpx, lpy, lr * 0.6, lpx, lpy, lr * 2.4);
-        au.addColorStop(0, "rgba(130,170,255,.55)");
-        au.addColorStop(1, "rgba(130,170,255,0)");
-        b.fillStyle = au;
-        b.fillRect(lpx - lr * 2.6, lpy - lr * 2.6, lr * 5.2, lr * 5.2);
+      // --- galaxia 2D: capa trasera -------------------------------------------------
+      if (showGalaxy) {
+        const glow = b.createRadialGradient(cx, cy, 0, cx, cy, 120 * S);
+        glow.addColorStop(0, "rgba(255,255,255,.95)");
+        glow.addColorStop(0.35, "rgba(150,225,255,.45)");
+        glow.addColorStop(1, "rgba(150,200,255,0)");
+        b.fillStyle = glow;
+        b.fillRect(cx - 130 * S, cy - 130 * S, 260 * S, 260 * S);
+        for (let o = ORBIT_FR.length - 1; o >= 0; o--) ring(b, o, true);
+        drawParticles(b, false);
       }
 
-      // --- logo + esferas ------------------------------------------------------------
-      const pulse =
-        m === "detecting"
-          ? 1 + Math.sin(tNow * 7) * 0.025
-          : m === "connect"
-            ? 1 + Math.sin(tNow * 9) * 0.02
-            : 1;
+      // --- logo + esferas (WebGL) o dibujo plano si no hay WebGL ---------------------
+      const pulse = m === "detecting" ? 1 + Math.sin(tNow * 7) * 0.025 : 1;
       if (g3 && g3State === "ready") {
         const items: SphereItem[] = [];
-        SCENE.chips.forEach((ch, i) => {
-          const pt = point(ch.o, orbitAngle(ch.o, ch.a, ch.w));
-          items.push({
-            key: `c${i}`,
-            img: ch.img,
-            dot: ch.dot,
-            x: pt.x,
-            y: pt.y,
-            z: pt.d * 70,
-            r: ch.r * S * (0.98 + 0.08 * pt.d) * (ch.dot ? 1 : 1.12),
-            alpha: (0.9 + 0.1 * pt.d) * dim,
-            yaw: reduce ? 0.25 : Math.sin(tNow * 0.9 + ch.a * 3) * 0.5,
-            pitch: 0.12,
+        if (showGalaxy) {
+          SCENE.chips.forEach((ch, i) => {
+            const pt = point(ch.o, orbitAngle(ch.o, ch.a, ch.w));
+            items.push({
+              key: `c${i}`,
+              img: ch.img,
+              dot: ch.dot,
+              x: pt.x,
+              y: pt.y,
+              z: pt.d * 70,
+              r: ch.r * S * (0.98 + 0.08 * pt.d) * (ch.dot ? 1 : 1.12),
+              alpha: 0.9 + 0.1 * pt.d,
+              yaw: reduce ? 0.25 : Math.sin(tNow * 0.9 + ch.a * 3) * 0.5,
+              pitch: 0.12,
+            });
           });
-        });
-        if (linking && pv) {
+        }
+        if (sphere && pv) {
           items.push({
             key: `link:${pv}`,
             img: providerImage(pv),
             dot: false,
-            x: lpx,
-            y: lpy,
-            z: 120,
-            r: lr,
-            alpha: 1,
-            yaw: reduce ? 0.2 : Math.sin(tNow * 1.3) * 0.4,
-            pitch: 0.08,
+            x: sphere.x,
+            y: sphere.y,
+            z: 300,
+            r: sphere.r,
+            alpha: sphere.alpha,
+            yaw: sphere.yaw,
+            pitch: 0,
           });
         }
         g3.render({
@@ -589,105 +610,48 @@ export function GalaxyHero({
           zoom,
           focusX: focus.x,
           focusY: focus.y,
-          logo: {
-            k: ((98 * S) / LOGO_H) * pulse,
-            yaw: reduce ? 0.4 : spin * 0.6,
-            pitch: reduce ? 0.1 : Math.sin(tNow * 0.7) * 0.16,
-          },
+          // El logo se encoge hasta desaparecer mientras llega la esfera.
+          logo:
+            gal > 0.01
+              ? {
+                  k: ((98 * S) / LOGO_H) * pulse * gal,
+                  yaw: reduce ? 0.4 : spin * 0.6,
+                  pitch: reduce ? 0.1 : Math.sin(tNow * 0.7) * 0.16,
+                }
+              : null,
           items,
         });
-      } else if (g3State === "failed") {
+      } else if (g3State === "failed" && showGalaxy) {
         drawChips2D(b, false);
         drawLogo2D(b);
         drawChips2D(f, true);
       }
 
-      // --- capa delantera: anillos, partículas, ondas y enlace ---------------------
-      for (let o = ORBIT_FR.length - 1; o >= 0; o--) ring(f, o, false);
-      drawParticles(f, true);
-
-      if (m === "detecting" || m === "connect") {
-        for (let i = 0; i < 3; i++) {
-          const ph = (tNow * (m === "connect" ? 1.4 : 1.1) + i / 3) % 1;
-          f.save();
-          f.globalAlpha = (1 - ph) * 0.8;
-          f.strokeStyle = i % 2 ? "#a58bff" : "#5cd3ff";
-          f.lineWidth = 1.6 * S;
-          f.shadowColor = f.strokeStyle;
-          f.shadowBlur = 8 * S;
-          f.beginPath();
-          f.ellipse(cx, cy, (50 + ph * 150) * S, (50 + ph * 150) * S * 0.42, TILT, 0, TAU);
-          f.stroke();
-          f.restore();
+      // --- galaxia 2D: capa delantera -----------------------------------------------
+      if (showGalaxy) {
+        for (let o = ORBIT_FR.length - 1; o >= 0; o--) ring(f, o, false);
+        drawParticles(f, true);
+        if (m === "detecting") {
+          for (let i = 0; i < 3; i++) {
+            const ph = (tNow * 1.1 + i / 3) % 1;
+            f.save();
+            f.globalAlpha = (1 - ph) * 0.8 * gal;
+            f.strokeStyle = i % 2 ? "#a58bff" : "#5cd3ff";
+            f.lineWidth = 1.6 * S;
+            f.shadowColor = f.strokeStyle;
+            f.shadowBlur = 8 * S;
+            f.beginPath();
+            f.ellipse(cx, cy, (50 + ph * 150) * S, (50 + ph * 150) * S * 0.42, TILT, 0, TAU);
+            f.stroke();
+            f.restore();
+          }
         }
       }
-
-      if (linking && pv) {
-        const grow = easeInOut((cu - 0.3) / 0.35);
-        const bx0 = cx + logoHalfW + 8 * S;
-        const bx1 = lpx - lr - 3 * S;
-        const ex = lerp(bx0, bx1, grow);
-        const wave = (x: number) =>
-          Math.sin(x * 0.07 - now * 0.018) * 2.6 * S * (1 - easeOut((cu - 0.5) / 0.4));
-        if (grow > 0.02) {
-          f.save();
-          const bg = f.createLinearGradient(bx0, 0, bx1, 0);
-          bg.addColorStop(0, "#5fd7ff");
-          bg.addColorStop(1, "#9a74ff");
-          f.lineCap = "round";
-          f.strokeStyle = bg;
-          f.lineWidth = 3.4 * S;
-          f.shadowColor = "rgba(110,160,255,.95)";
-          f.shadowBlur = 16 * S;
-          f.beginPath();
-          for (let x = bx0; x <= ex; x += 3) {
-            const y = cy + wave(x) * (1 - ((x - bx0) / Math.max(1, bx1 - bx0)) * 0.4);
-            if (x === bx0) f.moveTo(x, y);
-            else f.lineTo(x, y);
-          }
-          f.stroke();
-          f.shadowBlur = 0;
-          f.strokeStyle = "rgba(255,255,255,.9)";
-          f.lineWidth = 1.3 * S;
-          f.beginPath();
-          f.moveTo(bx0, cy + wave(bx0));
-          f.lineTo(ex, cy + wave(ex));
-          f.stroke();
-          for (let i = 0; i < 4; i++) {
-            const t = (now / 520 + i / 4) % 1;
-            const x = lerp(bx0, ex, t);
-            const gl = f.createRadialGradient(x, cy, 0, x, cy, 7 * S);
-            gl.addColorStop(0, "rgba(255,255,255,1)");
-            gl.addColorStop(1, "rgba(120,170,255,0)");
-            f.fillStyle = gl;
-            f.fillRect(x - 8 * S, cy - 8 * S, 16 * S, 16 * S);
-          }
-          f.restore();
-        }
-        if (g3State === "failed") drawChip2D(f, lpx, lpy, lr, providerImage(pv), 1);
-        if (m === "connect" && cu > 0.68) {
-          const ph = clamp01((cu - 0.68) / 0.32);
-          f.save();
-          f.globalAlpha = (1 - ph) * 0.9;
-          f.strokeStyle = "#8fb4ff";
-          f.lineWidth = 2 * S;
-          f.shadowColor = "#8fb4ff";
-          f.shadowBlur = 10 * S;
-          f.beginPath();
-          f.arc(lpx, lpy, lr + ph * 46 * S, 0, TAU);
-          f.stroke();
-          f.restore();
-          const mid = { x: (bx0 + bx1) / 2, y: cy };
-          const fl = f.createRadialGradient(mid.x, mid.y, 0, mid.x, mid.y, 70 * S);
-          fl.addColorStop(0, `rgba(255,255,255,${0.9 * (1 - ph)})`);
-          fl.addColorStop(1, "rgba(255,255,255,0)");
-          f.fillStyle = fl;
-          f.fillRect(mid.x - 70 * S, mid.y - 70 * S, 140 * S, 140 * S);
-        }
-      }
+      if (g3State === "failed" && sphere && pv)
+        drawChip2D(f, sphere.x, sphere.y, sphere.r, providerImage(pv), sphere.alpha);
       b.restore();
       f.restore();
-    }
+    };
     raf = requestAnimationFrame(frame);
     return () => {
       disposed = true;
@@ -696,16 +660,14 @@ export function GalaxyHero({
       g3?.dispose();
       g3 = null;
     };
-    // El modo y el proveedor viajan por `live`; solo se rehace si cambia la variante.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [variant, enter]);
+  }, []);
 
   return (
     <div ref={wrap} className={`gx gx-${variant}`} aria-hidden="true">
+      <div ref={bgRef} className="gx-bg" />
       <canvas ref={backRef} className="gx-canvas" />
       <canvas ref={glRef} className="gx-canvas gx-gl" />
       <canvas ref={frontRef} className="gx-canvas" />
-      <div ref={veil} className="gx-veil" />
     </div>
   );
 }

@@ -102,7 +102,6 @@ export function AddModelDialog({ detect }: Props) {
             </Dialog.Description>
 
             <GalaxyHero
-              key={showModels ? 'compact' : 'full'}
               variant={showModels ? 'compact' : 'full'}
               mode={heroMode}
               provider={detected?.provider}
