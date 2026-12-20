@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from "react";
+import { useRef, useState, type ReactElement, type ReactNode } from "react";
 import * as T from "@radix-ui/react-tooltip";
 
 interface AppTooltipProps {
@@ -11,6 +11,15 @@ interface AppTooltipProps {
   /** Milisegundos antes de mostrarse al pasar el mouse. */
   delay?: number;
   disabled?: boolean;
+  /** Solo se muestra si el texto del disparador quedó cortado con «…» (p. ej. títulos de chats). */
+  onlyWhenTruncated?: boolean;
+}
+
+/** ¿Alguna parte del elemento (él o sus hijos) tiene más texto del que cabe? */
+function isTruncated(root: HTMLElement | null): boolean {
+  if (!root) return false;
+  const nodes: HTMLElement[] = [root, ...Array.from(root.querySelectorAll<HTMLElement>("*"))];
+  return nodes.some((node) => node.scrollWidth > node.clientWidth + 1);
 }
 
 /** Tooltip con el mismo estilo y animación que los menús (ver .app-tip en styles.css). */
@@ -21,12 +30,20 @@ export function AppTooltip({
   align = "center",
   delay = 350,
   disabled,
+  onlyWhenTruncated = false,
 }: AppTooltipProps) {
+  const trigger = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useState(false);
   if (disabled || content === "" || content == null) return children;
   return (
     <T.Provider delayDuration={delay} skipDelayDuration={150}>
-      <T.Root>
-        <T.Trigger asChild>{children}</T.Trigger>
+      <T.Root
+        open={open}
+        onOpenChange={(next) => setOpen(next && (!onlyWhenTruncated || isTruncated(trigger.current)))}
+      >
+        <T.Trigger asChild ref={trigger}>
+          {children}
+        </T.Trigger>
         <T.Portal>
           <T.Content
             className="app-tip"

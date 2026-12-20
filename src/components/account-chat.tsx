@@ -6,13 +6,14 @@ import { supabase } from '@/integrations/supabase/client';
 import { loadAccount, loadChat, loadChats, loadMessages, saveBirthday } from '@/lib/account.functions';
 import { detectModelProvider } from '@/lib/models.functions';
 import { generateChatSuggestions, loadChatSuggestions } from '@/lib/chat-suggestions.functions';
+import { generateChatTitle } from '@/lib/chat-title.functions';
 import type { SuggestionsResult } from '@/lib/chat-suggestions';
 import { streamModelMessage } from '@/lib/chat-stream';
 import { loadSavedModels, saveCloudModel, updateCloudModel, loadSavedModelOptions, selectCloudModel, deleteCloudModel, importBrowserModels } from '@/lib/saved-models.functions';
 import { modelStore } from '@/lib/model-store';
 import { settingsStore } from '@/lib/settings-store';
 import { loadUserSettings, saveUserSettings } from '@/lib/user-settings.functions';
-import { birthdaySchema, isChatId, needsBirthday, type ChatMessage } from '@/lib/chat-rules';
+import { birthdaySchema, isChatId, needsBirthday, type ChatMessage, type ChatSummary } from '@/lib/chat-rules';
 import { ChatInterface } from './chat-interface';
 
 const MESSAGE_PAGE = 100;
@@ -22,7 +23,7 @@ export function AccountChat() {
   const cache = useQueryClient();
   const accountFn = useServerFn(loadAccount), chatsFn = useServerFn(loadChats), messagesFn = useServerFn(loadMessages), chatFn = useServerFn(loadChat);
   const birthdayFn = useServerFn(saveBirthday), detectFn = useServerFn(detectModelProvider);
-  const suggestionsFn = useServerFn(loadChatSuggestions), generateSuggestionsFn = useServerFn(generateChatSuggestions);
+  const suggestionsFn = useServerFn(loadChatSuggestions), generateSuggestionsFn = useServerFn(generateChatSuggestions), generateTitleFn = useServerFn(generateChatTitle);
   const loadModelsFn = useServerFn(loadSavedModels), saveModelFn = useServerFn(saveCloudModel), selectModelFn = useServerFn(selectCloudModel), deleteModelFn = useServerFn(deleteCloudModel), updateModelFn = useServerFn(updateCloudModel), modelOptionsFn = useServerFn(loadSavedModelOptions), importModelsFn = useServerFn(importBrowserModels);
   const loadSettingsFn = useServerFn(loadUserSettings), saveSettingsFn = useServerFn(saveUserSettings);
   // El chat abierto sale de la URL (/c/:chatId): enlazable, con historial del navegador y sin estado duplicado.
@@ -43,7 +44,7 @@ export function AccountChat() {
   const userId = account.data?.userId;
   // Chat inexistente o de otra cuenta: se avisa y se vuelve al inicio.
   useEffect(() => {
-    if (active && chatMeta.data === null) { setNotice('Ese chat no existe o no es tuyo.'); void navigate({ to: '/chat', replace: true }); }
+    if (active && chatMeta.data === null) { setNotice('Ese chat no existe o no es tuyo.'); void navigate({ to: '/', replace: true }); }
   }, [active, chatMeta.data, navigate]);
   useEffect(() => {
     if (chatMeta.data?.title) document.title = `${chatMeta.data.title} · Abstract`;
@@ -76,6 +77,7 @@ export function AccountChat() {
       const snapshot = modelStore.getSnapshot();
       if (snapshot.loading) throw new Error('Tus modelos aún se están cargando. Inténtalo de nuevo en un momento.');
       const model = modelStore.selected();
+      const isNewChat = active === null;
       if (!model) { modelStore.openAdd(); throw new Error('Agrega un modelo con tu API key para empezar a conversar.'); }
       let switched: { from: string; to: string; reason: string } | null = null;
       const { data, error } = await supabase.auth.getSession();
@@ -85,12 +87,18 @@ export function AccountChat() {
         onDelta: delta => setStreamingText(current => current + delta),
         onReset: () => setStreamingText(''),
         onSwitch: ({ from, to, reason }) => { switched = { from, to, reason }; setNotice(`${from} ${reason}. Probando con ${to}…`); },
-      }).then(result => { if (switched) setNotice(`Esta respuesta vino de ${switched.to}: ${switched.from} ${switched.reason}.`); else setNotice(''); return { ...result, modelId: model.id }; });
+      }).then(result => { if (switched) setNotice(`Esta respuesta vino de ${switched.to}: ${switched.from} ${switched.reason}.`); else setNotice(''); return { ...result, modelId: model.id, isNewChat }; });
     },
     onError: () => { setStreamingText(''); setNotice(''); },
     onSuccess: async result => {
       const id = result.conversationId;
       // En segundo plano: la IA propone los siguientes pasos, se guardan y aparecen como chips sin bloquear nada.
+      // Primer mensaje de un chat nuevo: la IA le pone nombre y queda guardado (sustituye al provisional).
+      if (result.isNewChat) void generateTitleFn({ data: { conversationId: id, modelId: result.modelId } }).then(({ title }) => {
+        if (!title) return;
+        cache.setQueryData<ChatSummary | null>(['chat', id], old => old ? { ...old, title } : old);
+        return cache.invalidateQueries({ queryKey: ['chats'] });
+      }).catch(() => undefined);
       void generateSuggestionsFn({ data: { conversationId: id, modelId: result.modelId } }).then(found => { cache.setQueryData(['suggestions', id], found); }).catch(() => undefined);
       cache.invalidateQueries({ queryKey: ['chats'] }).catch(() => undefined);
       try {
@@ -130,7 +138,7 @@ export function AccountChat() {
   if (!ready) return <main className="auth-page"><section className="auth-card"><div className="auth-eyebrow">UN ÚLTIMO PASO</div><h1>Hola, {account.data.profile.display_name}</h1><p>¿Cuándo es tu cumpleaños? Lo guardaremos en tu perfil privado y no volveremos a preguntártelo.</p><form onSubmit={submitBirthday}><label>Tu cumpleaños<input name="birthday" type="date" required /></label>{(validation || birthday.error) && <p className="auth-error" role="alert">{validation || birthday.error?.message}</p>}<button className="auth-primary" disabled={birthday.isPending}>{birthday.isPending ? 'Guardando…' : 'Continuar a mi workspace'}<span aria-hidden="true">↗</span></button></form><button className="auth-text-button" onClick={() => void signOut()}>Cerrar sesión</button></section></main>;
   return <ChatInterface displayName={account.data.profile.display_name} workspaceName={account.data.workspace.name}
     chats={chats.data?.pages.flat() ?? []} messages={messages.data?.pages.flat() ?? []} activeId={active} {...(chatMeta.data?.title ? { activeTitle: chatMeta.data.title } : {})} streamingText={streamingText} notice={notice} suggestions={suggestions.data?.suggestions ?? []} {...(send.isPending && send.variables ? { pendingText: send.variables } : {})}
-    onSelect={id => void navigate({ to: '/c/$chatId', params: { chatId: id } })} onNew={() => { void navigate({ to: '/chat' }); setStreamingText(''); setNotice(''); send.reset(); }} onSend={text => send.mutateAsync(text).then(() => undefined)} onSignOut={() => void signOut()} onDetectModels={apiKey => detectFn({ data: { apiKey } })} onListModelOptions={id => modelOptionsFn({ data: { id } })}
+    onSelect={id => void navigate({ to: '/c/$chatId', params: { chatId: id } })} onNew={() => { void navigate({ to: '/' }); setStreamingText(''); setNotice(''); send.reset(); }} onSend={text => send.mutateAsync(text).then(() => undefined)} onSignOut={() => void signOut()} onDetectModels={apiKey => detectFn({ data: { apiKey } })} onListModelOptions={id => modelOptionsFn({ data: { id } })}
     pending={send.isPending || (active !== null && messages.isPending)}
     error={validation || send.error?.message || chats.error?.message || messages.error?.message || ''}
     hasMoreChats={!!chats.hasNextPage} hasMoreMessages={!!messages.hasNextPage}

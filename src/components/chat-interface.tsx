@@ -92,7 +92,7 @@ function Sidebar(props: ChatProps) { return (<aside className="sidebar" id="side
     <div className="section sk-row" style={{"--skw": "40px"} as CSSProperties}>
       <span>{"Chats"}</span>
     </div>
-    {(props.chats ?? []).map(chat => <AppTooltip key={chat.id} content={chat.title} side="right" delay={500}><button type="button" className={`chat chats-item sk-row${props.activeId === chat.id ? ' active' : ''}`} onClick={() => props.onSelect?.(chat.id)}><span>{chat.title}</span></button></AppTooltip>)}
+    {(props.chats ?? []).map(chat => <AppTooltip key={chat.id} content={chat.title} side="right" delay={500} onlyWhenTruncated><button type="button" className={`chat chats-item sk-row${props.activeId === chat.id ? ' active' : ''}`} onClick={() => props.onSelect?.(chat.id)}><span>{chat.title}</span></button></AppTooltip>)}
     {!props.chats?.length && <p className="empty-list">Sin chats todavía</p>}
     {props.hasMoreChats && <button className="auth-text-button" onClick={props.onMoreChats}>Más chats</button>}
 

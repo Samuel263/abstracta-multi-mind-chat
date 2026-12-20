@@ -26,7 +26,7 @@ export function AuthScreen() {
         return;
       }
       const chatId = /^\/c\/([0-9a-f-]{36})$/i.exec(new URLSearchParams(window.location.search).get('redirect') ?? '')?.[1];
-      await (chatId && isChatId(chatId) ? navigate({ to: '/c/$chatId', params: { chatId }, replace: true }) : navigate({ to: '/chat', replace: true }));
+      await (chatId && isChatId(chatId) ? navigate({ to: '/c/$chatId', params: { chatId }, replace: true }) : navigate({ to: '/', replace: true }));
     } catch { setError('No se pudo conectar. Inténtalo nuevamente.'); }
     finally { setPending(false); }
   }

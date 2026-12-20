@@ -25,7 +25,7 @@ describe('Personal account registration', () => {
   it('opens the workspace when registration returns a session', async () => {
     signUp.mockResolvedValue({ data: { session: {} }, error: null });
     submitRegistration();
-    await waitFor(() => expect(navigate).toHaveBeenCalledWith({ to: '/chat', replace: true }));
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith({ to: '/', replace: true }));
     expect(signUp).toHaveBeenCalledWith(expect.objectContaining({ email: 'ana@example.com', options: expect.objectContaining({ data: { display_name: 'Ana' } }) }));
   });
   it('asks to confirm email without navigating when no session is returned', async () => {
