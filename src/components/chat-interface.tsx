@@ -86,12 +86,11 @@ function Sidebar(props: ChatProps) { return (<aside className="sidebar" id="side
     <div className="section sk-row" style={{"--skw": "40px"} as CSSProperties}>
       <span>{"Chats"}</span>
     </div>
-    {(props.chats ?? []).map(chat => <button type="button" key={chat.id} className={`chat chats-item sk-row${props.activeId === chat.id ? ' active' : ''}`} onClick={() => props.onSelect?.(chat.id)}>{chat.title}</button>)}
+    {(props.chats ?? []).map(chat => <button type="button" key={chat.id} className={`chat chats-item sk-row${props.activeId === chat.id ? ' active' : ''}`} title={chat.title} onClick={() => props.onSelect?.(chat.id)}><span>{chat.title}</span></button>)}
     {!props.chats?.length && <p className="empty-list">Sin chats todavía</p>}
     {props.hasMoreChats && <button className="auth-text-button" onClick={props.onMoreChats}>Más chats</button>}
 
     <div className="spacer"></div>
-    <button className="signout-button" type="button" onClick={props.onSignOut}>Cerrar sesión</button>
     <div className="account sk-row">
       <Menu.Root modal={false}>
         <Menu.Trigger asChild>
@@ -115,10 +114,6 @@ function Sidebar(props: ChatProps) { return (<aside className="sidebar" id="side
           </Menu.Content>
         </Menu.Portal>
       </Menu.Root>
-      <button className="theme-sw" id="themeSw" type="button" title="Cambiar tema" aria-label="Cambiar tema">
-        <svg className="sun" width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="1.7"></circle><path d="M12 2.5V4.5M12 19.5V21.5M2.5 12H4.5M19.5 12H21.5M5.3 5.3L6.7 6.7M17.3 17.3L18.7 18.7M5.3 18.7L6.7 17.3M17.3 6.7L18.7 5.3" stroke="currentColor" strokeLinecap="round" strokeWidth="1.7"></path></svg>
-        <svg className="moon" width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.7"></path></svg>
-      </button>
     </div>
   </div></aside>); }
 

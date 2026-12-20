@@ -379,9 +379,6 @@ export function initializeInterface() {
   });
   document.querySelectorAll('.new-conv,.chat').forEach(function(el){on(el,'click',function(){if(mq.matches)setSb(false,false)})});
 
-  on(document.getElementById('themeSw'),'click',function(){
-    settingsStore.update({theme:root.getAttribute('data-theme')==='light'?'dark':'light'});
-  });
 
   showView('home');
 
