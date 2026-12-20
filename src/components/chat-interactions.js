@@ -17,7 +17,10 @@ export function initializeInterface() {
 
   var root=document.documentElement,key='theme';
   var saved=null;try{saved=localStorage.getItem(key)}catch(e){}
-  root.setAttribute('data-theme',saved==='light'?'light':'dark');
+  var sysMq=window.matchMedia?matchMedia('(prefers-color-scheme: light)'):null;
+  function sysTheme(){return sysMq&&sysMq.matches?'light':'dark'}
+  root.setAttribute('data-theme',saved==='light'||saved==='dark'?saved:sysTheme());
+  if(sysMq&&sysMq.addEventListener)on(sysMq,'change',function(){var s=null;try{s=localStorage.getItem(key)}catch(e){}if(s!=='light'&&s!=='dark')root.setAttribute('data-theme',sysTheme())});
   var chips=document.getElementById('chips');
   function chipsEdge(){var max=chips.scrollWidth-chips.clientWidth,l=Math.min(56,chips.scrollLeft),r=Math.min(56,Math.max(0,max-chips.scrollLeft));chips.style.setProperty('--fl',l+'px');chips.style.setProperty('--fr',(max>0?r:0)+'px')}
   on(chips,'scroll',chipsEdge,{passive:true});

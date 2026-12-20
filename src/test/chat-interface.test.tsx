@@ -181,6 +181,18 @@ describe('Imported React interface', () => {
     expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
   });
 
+  it('follows the system theme when no theme has been saved', () => {
+    localStorage.removeItem('theme');
+    const original = window.matchMedia;
+    window.matchMedia = ((query: string) => ({ matches: query.includes('prefers-color-scheme: light'), media: query, onchange: null, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {}, dispatchEvent: () => false })) as typeof window.matchMedia;
+    try {
+      mount();
+      expect(document.documentElement).toHaveAttribute('data-theme', 'light');
+    } finally {
+      window.matchMedia = original;
+    }
+  });
+
   it('cleans up document shortcuts when React unmounts', () => {
     const first = mount();
     first.unmount();
