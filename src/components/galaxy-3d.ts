@@ -50,7 +50,6 @@ interface SphereEntry {
   mat: THREE.MeshBasicMaterial;
   rimMat: THREE.MeshBasicMaterial;
   tex: THREE.CanvasTexture | null;
-  ctx: CanvasRenderingContext2D | null;
   painted: boolean;
 }
 
@@ -61,6 +60,31 @@ function paintSphere(ctx: CanvasRenderingContext2D, img: HTMLImageElement | null
     // u = 0.25 es la cara que mira a la cámara (+z) en SphereGeometry.
     ctx.drawImage(img, TEX_W * 0.25 - PRINT / 2, TEX_H / 2 - PRINT / 2, PRINT, PRINT);
   }
+}
+
+/**
+ * Lienzo de textura de cada logo, pintado una sola vez y compartido entre las dos capas WebGL
+ * y entre aperturas de la ventana: así las esferas aparecen ya listas, sin rasterizar el SVG
+ * ni repintar 1024x512 px en el primer cuadro.
+ */
+const paintCache = new WeakMap<HTMLImageElement, HTMLCanvasElement>();
+function paintedFor(img: HTMLImageElement): HTMLCanvasElement | null {
+  let cv = paintCache.get(img);
+  if (!cv) {
+    cv = document.createElement("canvas");
+    cv.width = TEX_W;
+    cv.height = TEX_H;
+    const ctx = cv.getContext("2d");
+    if (!ctx) return null;
+    paintSphere(ctx, img);
+    paintCache.set(img, cv);
+  }
+  return cv;
+}
+
+/** Pinta de antemano las texturas de los logos que ya están decodificados. */
+export function warmSphereArt(imgs: Array<HTMLImageElement | null>): void {
+  for (const img of imgs) if (img && img.complete && img.naturalWidth) paintedFor(img);
 }
 
 export function createGalaxy3D(canvas: HTMLCanvasElement): Galaxy3D {
@@ -88,26 +112,13 @@ export function createGalaxy3D(canvas: HTMLCanvasElement): Galaxy3D {
       side: THREE.BackSide,
       transparent: true,
     });
-    let tex: THREE.CanvasTexture | null = null;
-    let ctx: CanvasRenderingContext2D | null = null;
-    const cv = document.createElement("canvas");
-    cv.width = TEX_W;
-    cv.height = TEX_H;
-    ctx = cv.getContext("2d");
-    if (ctx) {
-      paintSphere(ctx, null);
-      tex = new THREE.CanvasTexture(cv);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-      mat.map = tex;
-    }
     const mesh = new THREE.Mesh(sphereGeo, mat);
     mesh.rotation.order = "YXZ";
     const rim = new THREE.Mesh(sphereGeo, rimMat);
     rim.renderOrder = -1;
     scene.add(rim);
     scene.add(mesh);
-    e = { mesh, rim, mat, rimMat, tex, ctx, painted: false };
+    e = { mesh, rim, mat, rimMat, tex: null, painted: false };
     entries.set(it.key, e);
     return e;
   };
@@ -139,9 +150,16 @@ export function createGalaxy3D(canvas: HTMLCanvasElement): Galaxy3D {
       for (const it of f.items) {
         const e = getEntry(it);
         used.add(it.key);
-        if (!e.painted && e.ctx && e.tex && it.img && it.img.complete && it.img.naturalWidth) {
-          paintSphere(e.ctx, it.img);
-          e.tex.needsUpdate = true;
+        if (!e.painted && it.img && it.img.complete && it.img.naturalWidth) {
+          const src = paintedFor(it.img);
+          if (src) {
+            const tex = new THREE.CanvasTexture(src);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+            e.tex = tex;
+            e.mat.map = tex;
+            e.mat.needsUpdate = true;
+          }
           e.painted = true;
         }
         const px = it.x - cw / 2;

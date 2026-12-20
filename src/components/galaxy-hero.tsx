@@ -159,16 +159,22 @@ let sceneCache: ReturnType<typeof buildScene> | null = null;
 const getScene = () => (sceneCache ??= buildScene());
 
 let preloaded: Promise<void> | null = null;
+/** Módulo WebGL ya cargado: permite crear las esferas en el primer cuadro, igual que el logo central. */
+let galaxy3d: typeof import("./galaxy-3d") | null = null;
 /** Precarga todo lo pesado de la animación (three.js, imágenes de logos, campo del logo central). */
 export function preloadGalaxy(): Promise<void> {
   if (typeof window === "undefined") return Promise.resolve();
   return (preloaded ??= (async () => {
     const imgs = [...getScene().chips.map((c) => c.img), ...PROVIDERS.map(providerImage)];
     await Promise.all([
-      import("./galaxy-3d"),
+      import("./galaxy-3d").then((m) => {
+        galaxy3d = m;
+      }),
       preloadLogoField(LOGO_SVG).catch(() => undefined),
       ...imgs.map((img) => img?.decode().catch(() => undefined)),
     ]);
+    // Texturas de las bolas ya pintadas: el primer cuadro solo las sube a la GPU.
+    galaxy3d?.warmSphereArt(imgs);
   })().catch(() => {
     preloaded = null;
   }));
@@ -206,8 +212,8 @@ export function GalaxyHero({
     done: false,
     enterAt: 0,
     enterZoom: 1,
-    /** Salida de los logos desde el centro al abrir; regreso al centro al cerrar. */
-    emergeAt: performance.now(),
+    /** Salida de los logos desde el centro al abrir; regreso al centro al cerrar. Arranca en el primer cuadro. */
+    emergeAt: 0,
     closeAt: 0,
     closeFrom: 1,
     spread: 0,
@@ -300,30 +306,38 @@ export function GalaxyHero({
     let g3b: Galaxy3D | null = null; // esferas de la mitad trasera: debajo del logo central
     let g3State: "loading" | "ready" | "failed" = "loading";
     let disposed = false;
-    import("./galaxy-3d")
-      .then(({ createGalaxy3D }) => {
-        if (disposed) return;
-        try {
-          g3 = createGalaxy3D(cvG);
-          g3b = createGalaxy3D(cvGb);
-          if (w) {
-            g3.setSize(w, h, dpr);
-            g3b.setSize(w, h, dpr);
-          }
-          g3State = "ready";
-          cvG.style.opacity = "1";
-          cvGb.style.opacity = "1";
-        } catch {
-          g3?.dispose();
-          g3b?.dispose();
-          g3 = null;
-          g3b = null;
-          g3State = "failed"; // sin WebGL: se usan las bolas planas
+    const initGL = (mod: typeof import("./galaxy-3d"), instant: boolean) => {
+      if (disposed) return;
+      try {
+        g3 = mod.createGalaxy3D(cvG);
+        g3b = mod.createGalaxy3D(cvGb);
+        if (w) {
+          g3.setSize(w, h, dpr);
+          g3b.setSize(w, h, dpr);
         }
-      })
-      .catch(() => {
-        g3State = "failed";
-      });
+        g3State = "ready";
+        // Con el módulo precargado las esferas ya están en el primer cuadro: sin fundido.
+        if (instant) cvG.style.transition = cvGb.style.transition = "none";
+        cvG.style.opacity = "1";
+        cvGb.style.opacity = "1";
+      } catch {
+        g3?.dispose();
+        g3b?.dispose();
+        g3 = null;
+        g3b = null;
+        g3State = "failed"; // sin WebGL: se usan las bolas planas
+      }
+    };
+    if (galaxy3d) initGL(galaxy3d, true);
+    else
+      import("./galaxy-3d")
+        .then((mod) => {
+          galaxy3d = mod;
+          initGL(mod, false);
+        })
+        .catch(() => {
+          g3State = "failed";
+        });
 
     const resize = () => {
       const r = el.getBoundingClientRect();
@@ -378,6 +392,8 @@ export function GalaxyHero({
       const rxMax = ORBIT_FR[ORBIT_FR.length - 1]! * w;
       const yf = Math.min(1, (h / 2 - 24 * S) / Math.hypot(rxMax * 0.34 * S, rxMax * sinT));
       // Salida desde el centro al abrir (0 → 1) y regreso al centro al cerrar (→ 0).
+      // El reloj arranca en el primer cuadro dibujado, no al montar, para que órbitas y bolas salgan juntas.
+      if (!st.emergeAt) st.emergeAt = now;
       let ex = reduce ? 1 : easeOut((now - st.emergeAt) / 1100);
       if (st.closeAt && !reduce) ex = st.closeFrom * (1 - easeIn((now - st.closeAt) / 380));
       st.spread = ex;
