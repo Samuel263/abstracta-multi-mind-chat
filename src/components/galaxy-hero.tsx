@@ -11,7 +11,6 @@ import Zhipu from "@lobehub/icons/es/Zhipu/components/Color";
 import type { ProviderId } from "@/lib/model-providers";
 import type { Galaxy3D, SphereItem } from "./galaxy-3d";
 import { ProviderLogo } from "./provider-logo";
-import { monoLogo } from "./mono-logo";
 
 /** Qué está pasando en la ventana de agregar proveedor. */
 export type GalaxyMode = "idle" | "detecting" | "connect" | "linked";
@@ -103,25 +102,6 @@ const ORBIT_FR = [0.2, 0.3, 0.42, 0.56, 0.74];
 const ORBIT_W = [0.17, 0.14, 0.11, 0.085, 0.065];
 const TILT = -0.07;
 
-interface Particle {
-  o: number;
-  a: number;
-  w: number;
-  jr: number;
-  jz: number;
-  s: number;
-  /** Nivel de gris 0..255 (0 = negro). */
-  c: number;
-  al: number;
-}
-interface Spoke {
-  a: number;
-  d: number;
-  s: number;
-  v: number;
-  al: number;
-  ph: number;
-}
 interface Chip {
   o: number;
   a: number;
@@ -129,57 +109,10 @@ interface Chip {
   r: number;
   img: HTMLImageElement | null;
   dot: boolean;
-  /** Rayos con puntos que salen de la bola (como un estallido). */
-  spokes: Spoke[];
-  /** Fase del anillo morado que pulsa alrededor; null = sin anillo. */
-  pulse: number | null;
 }
 
-/** Estallido de puntos grises con rayos finos alrededor de una bola. */
-function makeSpokes(rand: () => number): Spoke[] {
-  const n = 22 + Math.floor(rand() * 22);
-  const reach = 0.7 + rand() * 0.55;
-  return Array.from({ length: n }, () => {
-    const big = rand() < 0.16;
-    return {
-      a: rand() * TAU,
-      d: (5 + Math.pow(rand(), 1.1) * 34) * reach,
-      s: big ? 1.6 + rand() * 1.6 : 0.45 + rand() * 0.95,
-      v: big ? 70 + rand() * 40 : 120 + rand() * 80,
-      al: 0.55 + rand() * 0.4,
-      ph: rand() * TAU,
-    };
-  });
-}
-
-function buildScene(): { particles: Particle[]; chips: Chip[] } {
+function buildScene(): { chips: Chip[] } {
   const rand = rng(7);
-  const g = () => (rand() + rand() + rand() - 1.5) / 1.5;
-  const palette = [40, 62, 88, 118, 150, 182, 206];
-  const clusters = Array.from({ length: 9 }, () => ({
-    o: Math.floor(rand() * 5),
-    a: rand() * TAU,
-    spread: 0.1 + rand() * 0.16,
-    depth: 6 + rand() * 14,
-  }));
-  const particles: Particle[] = [];
-  for (let i = 0; i < 420; i++) {
-    const clustered = rand() < 0.5;
-    const cl = clusters[Math.floor(rand() * clusters.length)]!;
-    const o = clustered ? cl.o : Math.floor(rand() * 5);
-    const a = clustered ? cl.a + g() * cl.spread : rand() * TAU;
-    const w = ORBIT_W[o]! * (0.75 + rand() * 0.5) * (rand() < 0.5 ? 1 : 0.9);
-    particles.push({
-      o,
-      a,
-      w,
-      jr: g() * (clustered ? cl.depth : 9),
-      jz: g() * (clustered ? cl.depth * 0.7 : 7),
-      s: 0.6 + Math.pow(rand(), 2.4) * 2.2,
-      c: palette[Math.floor(rand() * palette.length)]!,
-      al: 0.35 + rand() * 0.6,
-    });
-  }
   const ids: Array<{ key: string; img: HTMLImageElement }> = [
     ...PROVIDERS.map((p) => ({ key: p, img: providerImage(p) })),
     ...EXTRAS.map(([key, make]) => ({ key, img: iconImage(`x:${key}`, make) })),
@@ -211,21 +144,8 @@ function buildScene(): { particles: Particle[]; chips: Chip[] } {
     r: 12.5 + (i % 3) * 2.2,
     img: ids[i % ids.length]!.img,
     dot: false,
-    spokes: makeSpokes(rand),
-    pulse: i % 3 === 1 ? rand() : null,
   }));
-  for (let i = 0; i < 9; i++)
-    chips.push({
-      o: Math.floor(rand() * 5),
-      a: rand() * TAU,
-      w: ORBIT_W[0]! * (0.4 + rand() * 0.6),
-      r: 2.4 + rand() * 2.2,
-      img: null,
-      dot: true,
-      spokes: [],
-      pulse: null,
-    });
-  return { particles, chips };
+  return { chips };
 }
 let sceneCache: ReturnType<typeof buildScene> | null = null;
 const getScene = () => (sceneCache ??= buildScene());
@@ -466,33 +386,15 @@ export function GalaxyHero({
       st.apparentR = sphere ? sphere.r * zoom : 0;
 
       // --- helpers de dibujo 2D -----------------------------------------------------
-      const ring = (c: CanvasRenderingContext2D, o: number, backHalf: boolean) => {
-        const rx = ORBIT_FR[o]! * w;
-        const ry = rx * 0.34 * S;
+      // Órbitas: líneas finas grises, dibujadas siempre debajo de las esferas.
+      const ring = (c: CanvasRenderingContext2D, o: number) => {
         c.save();
-        c.globalAlpha = (backHalf ? 0.6 : 1) * (c === f ? gal : 1);
         c.strokeStyle = tone(150, 0.62 - o * 0.07);
         c.lineWidth = Math.max(0.7, 1.05 * S);
         c.beginPath();
-        c.ellipse(cx, cy, rx, ry, TILT, backHalf ? Math.PI : 0, backHalf ? TAU : Math.PI);
+        c.ellipse(cx, cy, ORBIT_FR[o]! * w, ORBIT_FR[o]! * w * 0.34 * S, TILT, 0, TAU);
         c.stroke();
         c.restore();
-      };
-      const drawParticles = (c: CanvasRenderingContext2D, frontHalf: boolean) => {
-        for (const p of SCENE.particles) {
-          const a = orbitAngle(p.o, p.a, p.w);
-          const pt = point(p.o, a, p.jr, p.jz);
-          if (pt.d >= 0 !== frontHalf) continue;
-          c.globalAlpha = p.al * (frontHalf ? 1 : 0.6) * (c === f ? gal : 1);
-          c.fillStyle = tone(p.c, 1);
-          if (p.s < 1.2) c.fillRect(pt.x, pt.y, p.s * S + 0.4, p.s * S + 0.4);
-          else {
-            c.beginPath();
-            c.arc(pt.x, pt.y, p.s * S * 0.7, 0, TAU);
-            c.fill();
-          }
-        }
-        c.globalAlpha = 1;
       };
       // Dibujo plano de las bolas: solo si no hay WebGL.
       const drawChip2D = (
@@ -528,7 +430,7 @@ export function GalaxyHero({
           c.stroke();
           if (img && img.complete && img.naturalWidth) {
             const sz = r * 1.18;
-            c.drawImage(monoLogo(img, 128), x - sz / 2, y - sz / 2, sz, sz);
+            c.drawImage(img, x - sz / 2, y - sz / 2, sz, sz);
           }
         }
         c.restore();
@@ -586,50 +488,7 @@ export function GalaxyHero({
         glow.addColorStop(1, "rgba(255,255,255,0)");
         b.fillStyle = glow;
         b.fillRect(cx - 130 * S, cy - 130 * S, 260 * S, 260 * S);
-        for (let o = ORBIT_FR.length - 1; o >= 0; o--) ring(b, o, true);
-        drawParticles(b, false);
-      }
-
-      // --- estallidos de puntos y pulsos morados alrededor de cada bola -----------------
-      if (showGalaxy) {
-        SCENE.chips.forEach((ch) => {
-          if (ch.dot) return;
-          const pt = point(ch.o, orbitAngle(ch.o, ch.a, ch.w));
-          const rr = ch.r * S * (0.98 + 0.08 * pt.d) * 1.12;
-          const depthA = 0.7 + 0.3 * pt.d;
-          b.lineWidth = Math.max(0.5, 0.6 * S);
-          b.strokeStyle = tone(150, 0.32 * depthA);
-          b.beginPath();
-          for (const sp of ch.spokes) {
-            const dist = rr * 1.25 + sp.d * S * (1 + 0.12 * Math.sin(tNow * 0.9 + sp.ph));
-            b.moveTo(pt.x + Math.cos(sp.a) * rr * 1.1, pt.y + Math.sin(sp.a) * rr * 1.1);
-            b.lineTo(pt.x + Math.cos(sp.a) * dist, pt.y + Math.sin(sp.a) * dist);
-          }
-          b.stroke();
-          for (const sp of ch.spokes) {
-            const dist = rr * 1.25 + sp.d * S * (1 + 0.12 * Math.sin(tNow * 0.9 + sp.ph));
-            b.fillStyle = tone(sp.v, sp.al * depthA);
-            b.beginPath();
-            b.arc(pt.x + Math.cos(sp.a) * dist, pt.y + Math.sin(sp.a) * dist, sp.s * S, 0, TAU);
-            b.fill();
-          }
-          if (ch.pulse !== null) {
-            const t = reduce ? 0.35 : (tNow / 2.8 + ch.pulse) % 1;
-            b.strokeStyle = `rgba(139,92,246,${(1 - t) * 0.8 * depthA})`;
-            b.lineWidth = Math.max(0.8, 1 * S);
-            b.beginPath();
-            b.arc(pt.x, pt.y, rr * (1.3 + t * 1.5), 0, TAU);
-            b.stroke();
-            b.strokeStyle = `rgba(139,92,246,${0.55 * depthA})`;
-            b.beginPath();
-            b.arc(pt.x - rr * 1.9, pt.y + rr * 0.5, rr * 0.55, 0, TAU);
-            b.stroke();
-            b.fillStyle = `rgba(139,92,246,${0.8 * depthA})`;
-            b.beginPath();
-            b.arc(pt.x - rr * 1.2, pt.y + rr * 0.1, 2.4 * S, 0, TAU);
-            b.fill();
-          }
-        });
+        for (let o = ORBIT_FR.length - 1; o >= 0; o--) ring(b, o);
       }
 
       // --- logo + esferas (WebGL) o dibujo plano si no hay WebGL ---------------------
@@ -690,24 +549,6 @@ export function GalaxyHero({
         drawChips2D(f, true);
       }
 
-      // --- galaxia 2D: capa delantera -----------------------------------------------
-      if (showGalaxy) {
-        for (let o = ORBIT_FR.length - 1; o >= 0; o--) ring(f, o, false);
-        drawParticles(f, true);
-        if (m === "detecting") {
-          for (let i = 0; i < 3; i++) {
-            const ph = (tNow * 1.1 + i / 3) % 1;
-            f.save();
-            f.globalAlpha = (1 - ph) * 0.8 * gal;
-            f.strokeStyle = tone(i % 2 ? 110 : 150, 1);
-            f.lineWidth = 1.6 * S;
-            f.beginPath();
-            f.ellipse(cx, cy, (50 + ph * 150) * S, (50 + ph * 150) * S * 0.42, TILT, 0, TAU);
-            f.stroke();
-            f.restore();
-          }
-        }
-      }
       if (g3State === "failed" && sphere && pv)
         drawChip2D(f, sphere.x, sphere.y, sphere.r, providerImage(pv), sphere.alpha);
       b.restore();

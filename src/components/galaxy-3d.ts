@@ -1,7 +1,6 @@
 import * as THREE from "three";
 import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { monoLogo } from "./mono-logo";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
 /**
@@ -71,13 +70,7 @@ function paintSphere(ctx: CanvasRenderingContext2D, img: HTMLImageElement | null
   ctx.fillRect(0, 0, TEX_W, TEX_H);
   if (img) {
     // u = 0.25 es la cara que mira a la cámara (+z) en SphereGeometry.
-    ctx.drawImage(
-      monoLogo(img, PRINT),
-      TEX_W * 0.25 - PRINT / 2,
-      TEX_H / 2 - PRINT / 2,
-      PRINT,
-      PRINT,
-    );
+    ctx.drawImage(img, TEX_W * 0.25 - PRINT / 2, TEX_H / 2 - PRINT / 2, PRINT, PRINT);
   }
 }
 
