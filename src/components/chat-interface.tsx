@@ -174,7 +174,7 @@ function MainPanel(props: ChatProps) {
         <svg className="nic nic-b" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"></path><path d="M15 8h6"></path><path d="M18 5v6"></path><path d="M20.002 14.464a9 9 0 0 0 .738.863A1 1 0 0 1 20 17H4a1 1 0 0 1-.74-1.673C4.59 13.956 6 12.499 6 8a6 6 0 0 1 8.75-5.332"></path></svg>
         <span className="nt"><span className="nt-l">{"Recibe una notificación cuando Abstract termine"}</span><span className="nt-s">{"Avisarme al terminar"}</span></span>
         <svg className="nic nic-i" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
-        <span className="sp"></span>
+        <span className="nspace"></span>
         <button className="act" type="button" disabled title="Las notificaciones aún no están disponibles en el modo de prueba">{"Próximamente"}</button>
         <AppTooltip content="Cerrar"><button className="x" id="noticeX" type="button" aria-label="Cerrar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></AppTooltip>
       </div>

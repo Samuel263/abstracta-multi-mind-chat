@@ -193,7 +193,7 @@
   .chip:hover{box-shadow:inset 0 0 0 40px var(--chip-hover)}
   .notice{position:absolute;left:0;right:0;top:-37px;height:40px;z-index:1;display:flex;align-items:center;gap:9px;padding:0 12px 0 19px;color:var(--text);font-size:13px;font-weight:500;letter-spacing:-.2px}
   .notice .nt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:16px}
-  .notice .sp{flex:1}
+  .notice .nspace{flex:1}
   .notice .nic{color:var(--msg-ic)}
   .notice .act{height:26px;padding:0 13px;border-radius:13px;color:var(--dk-fg);font:inherit;font-size:12.5px;font-weight:500;cursor:pointer}
   .notice .x{width:22px;height:22px;border:0;border-radius:6px;background:none;color:var(--msg-ic);display:grid;place-items:center;cursor:pointer}
@@ -820,3 +820,6 @@
 @keyframes tipIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
 @keyframes tipOut{from{opacity:1;transform:none}to{opacity:0;transform:scale(.97)}}
 @media (prefers-reduced-motion:reduce){.app-tip{animation-duration:.01ms!important}}
+
+/* Pequeño espacio entre los chats de la barra lateral. */
+.chats-item + .chats-item{margin-top:3px}
