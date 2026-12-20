@@ -27,6 +27,10 @@ export function initializeInterface() {
   function chipsEdge(){var max=chips.scrollWidth-chips.clientWidth,l=Math.min(56,chips.scrollLeft),r=Math.min(56,Math.max(0,max-chips.scrollLeft));chips.style.setProperty('--fl',l+'px');chips.style.setProperty('--fr',(max>0?r:0)+'px')}
   on(chips,'scroll',chipsEdge,{passive:true});
   on(window,'resize',chipsEdge);
+  // Las sugerencias están ocultas en el inicio (display:none) y miden 0 al montar: sin esto el difuminado
+  // del final no aparecía hasta hacer scroll. Se recalcula cuando se muestran, cambian de tamaño o carga la fuente.
+  if(window.ResizeObserver){var chipsRo=new ResizeObserver(chipsEdge);chipsRo.observe(chips);cleanups.push(function(){chipsRo.disconnect()})}
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(chipsEdge);
   on(chips,'wheel',function(e){
     if(chips.scrollWidth<=chips.clientWidth)return;
     if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){chips.scrollLeft+=e.deltaY;e.preventDefault()}
