@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { AppTooltip } from './app-tooltip';
 import * as Dialog from '@radix-ui/react-dialog';
 import { SECTIONS, SETTING_DEFS, matchesQuery, type SectionId, type SettingDef, type Settings } from '@/lib/settings';
 import { settingsStore, type SyncState } from '@/lib/settings-store';
@@ -37,7 +38,7 @@ function Control({ def, settings }: { def: SettingDef; settings: Settings }) {
     return (
       <div className="sp-seg" role="radiogroup" aria-labelledby={`${id}-l`}>
         {(['system', 'light', 'dark'] as const).map(option => (
-          <button key={option} type="button" role="radio" aria-checked={value === option} aria-label={THEME_LABELS[option]} title={THEME_LABELS[option]} className={value === option ? 'on' : ''} onClick={() => settingsStore.update({ theme: option })}>{THEME_ICONS[option]}</button>
+          <AppTooltip key={option} content={THEME_LABELS[option]}><button type="button" role="radio" aria-checked={value === option} aria-label={THEME_LABELS[option]} className={value === option ? 'on' : ''} onClick={() => settingsStore.update({ theme: option })}>{THEME_ICONS[option]}</button></AppTooltip>
         ))}
       </div>
     );
@@ -96,7 +97,7 @@ export function SettingsDialog() {
             ))}
           </nav>
           <div className="sp-body">
-            <Dialog.Close className="sp-x" aria-label="Close settings"><svg {...svg} width={16} height={16}><path d="M18 6 6 18M6 6l12 12" /></svg></Dialog.Close>
+            <AppTooltip content="Close settings"><Dialog.Close className="sp-x" aria-label="Close settings"><svg {...svg} width={16} height={16}><path d="M18 6 6 18M6 6l12 12" /></svg></Dialog.Close></AppTooltip>
             {searching ? (
               <>
                 <Dialog.Title className="sp-title">Search results</Dialog.Title>

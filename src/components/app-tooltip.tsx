@@ -14,14 +14,27 @@ interface AppTooltipProps {
 }
 
 /** Tooltip con el mismo estilo y animación que los menús (ver .app-tip en styles.css). */
-export function AppTooltip({ content, children, side = "top", align = "center", delay = 350, disabled }: AppTooltipProps) {
+export function AppTooltip({
+  content,
+  children,
+  side = "top",
+  align = "center",
+  delay = 350,
+  disabled,
+}: AppTooltipProps) {
   if (disabled || content === "" || content == null) return children;
   return (
     <T.Provider delayDuration={delay} skipDelayDuration={150}>
       <T.Root>
         <T.Trigger asChild>{children}</T.Trigger>
         <T.Portal>
-          <T.Content className="app-tip" side={side} align={align} sideOffset={8} collisionPadding={12}>
+          <T.Content
+            className="app-tip"
+            side={side}
+            align={align}
+            sideOffset={8}
+            collisionPadding={12}
+          >
             {content}
           </T.Content>
         </T.Portal>

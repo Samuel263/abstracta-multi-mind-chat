@@ -79,7 +79,7 @@ export function initializeInterface() {
     incog=on;
     app.classList.toggle('incognito',on);
     incogBtn.setAttribute('aria-pressed',on?'true':'false');
-    incogBtn.title=incogBtn.ariaLabel=on?'Salir del modo incógnito (Esc)':'Abrir modo incógnito';
+    incogBtn.dataset.tip=incogBtn.ariaLabel=on?'Salir del modo incógnito (Esc)':'Abrir modo incógnito';
     setHomeTitle();
     clearTimeout(revT);app.classList.remove('is-revealing','is-revealing-main');void app.offsetWidth;
     if(!reduce){app.classList.add('is-revealing-main');revT=setTimeout(function(){app.classList.remove('is-revealing-main')},1200)}
@@ -116,8 +116,8 @@ export function initializeInterface() {
       snap.models.forEach(function(m){
         var sel=m.id===snap.selectedId,ask=confirmId===m.id;
         h+='<div class="mm-line"><button class="mm-r opt'+(sel?' sel':'')+'" type="button" role="menuitemradio" aria-checked="'+sel+'" data-pick="'+esc(m.id)+'" '+(snap.pending?'disabled':'')+'>'+providerLogoMarkup(m.provider)+'<span class="mm-nm"><span class="mm-n">'+esc(m.name)+'</span><small>'+esc(providerLabel(m.provider))+'</small></span>'+CK+'</button>'
-          +'<button class="mm-del mm-edit" type="button" aria-label="Editar '+esc(m.name)+'" title="Editar modelo" data-edit="'+esc(m.id)+'">'+PEN+'</button>'
-          +'<button class="mm-del'+(ask?' ask':'')+'" type="button" aria-label="'+(ask?'Confirmar: eliminar ':'Eliminar ')+esc(m.name)+'" title="'+(ask?'Pulsa de nuevo para eliminar':'Eliminar modelo')+'" data-remove="'+esc(m.id)+'">'+(ask?'<span>Eliminar</span>':XI)+'</button></div>';
+          +'<button class="mm-del mm-edit" type="button" aria-label="Editar '+esc(m.name)+'" data-tip="Editar modelo" data-edit="'+esc(m.id)+'">'+PEN+'</button>'
+          +'<button class="mm-del'+(ask?' ask':'')+'" type="button" aria-label="'+(ask?'Confirmar: eliminar ':'Eliminar ')+esc(m.name)+'" data-tip="'+(ask?'Pulsa de nuevo para eliminar':'Eliminar modelo')+'" data-remove="'+esc(m.id)+'">'+(ask?'<span>Eliminar</span>':XI)+'</button></div>';
       });
       h+='<div class="mm-sep"></div>';
     }
@@ -361,7 +361,7 @@ export function initializeInterface() {
     app.classList.toggle('sb-closed',!open);
     sbBtn.setAttribute('aria-expanded',open?'true':'false');
     sbBtn.setAttribute('aria-label',open?'Contraer barra lateral':'Expandir barra lateral');
-    sbBtn.title=(open?'Contraer':'Expandir')+' barra lateral (Ctrl+B)';
+    sbBtn.dataset.tip=(open?'Contraer':'Expandir')+' barra lateral (Ctrl+B)';
     sbEl.setAttribute('aria-hidden',open?'false':'true');
     if(save&&!mq.matches){try{localStorage.setItem(SBK,open?'open':'closed')}catch(e){}}
   }

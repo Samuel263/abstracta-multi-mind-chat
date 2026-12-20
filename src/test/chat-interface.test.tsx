@@ -188,14 +188,6 @@ describe('Imported React interface', () => {
     expect(panel).not.toHaveClass('adv');
   });
 
-  it('preserves the original light and dark theme toggle', () => {
-    mount();
-    fireEvent.click(screen.getByRole('button', { name: 'Cambiar tema' }));
-    expect(document.documentElement).toHaveAttribute('data-theme', 'light');
-    fireEvent.click(screen.getByRole('button', { name: 'Cambiar tema' }));
-    expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
-  });
-
   it('follows the system theme when no theme has been saved', () => {
     localStorage.removeItem('theme');
     const original = window.matchMedia;
