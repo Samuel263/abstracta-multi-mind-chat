@@ -1,0 +1,119 @@
+import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
+import * as Dialog from '@radix-ui/react-dialog';
+import { SECTIONS, SETTING_DEFS, matchesQuery, type SectionId, type SettingDef, type Settings } from '@/lib/settings';
+import { settingsStore, type SyncState } from '@/lib/settings-store';
+
+const NOTE: Partial<Record<SyncState, string>> = {
+  synced: 'Saved to your account.',
+  syncing: 'Saving…',
+  unavailable: 'Cloud sync isn\u2019t set up yet. Your settings are saved on this device.',
+  error: 'Couldn\u2019t sync with the cloud. Your settings are saved on this device.',
+};
+
+export function useSettings() {
+  return useSyncExternalStore(settingsStore.subscribe, settingsStore.getSnapshot, settingsStore.getSnapshot);
+}
+
+const svg = { width: 15, height: 15, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const;
+const ICONS: Record<SectionId, ReactNode> = {
+  general: <svg {...svg}><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" /></svg>,
+  appearance: <svg {...svg}><path d="M12 22a10 10 0 1 1 10-10c0 2.8-2.2 4-4.5 4H15a2 2 0 0 0-1.4 3.4c.5.6.4 1.2.1 1.7-.4.6-1 .9-1.7.9Z" /><circle cx="7.5" cy="11.5" r="1" /><circle cx="12" cy="7.5" r="1" /><circle cx="16.5" cy="11.5" r="1" /></svg>,
+  models: <svg {...svg}><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8Z" /><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8Z" /></svg>,
+};
+const THEME_ICONS = {
+  system: <svg {...svg}><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></svg>,
+  light: <svg {...svg}><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" /></svg>,
+  dark: <svg {...svg}><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z" /></svg>,
+};
+const THEME_LABELS = { system: 'System', light: 'Light', dark: 'Dark' } as const;
+
+function Control({ def, settings }: { def: SettingDef; settings: Settings }) {
+  const id = `sp-${def.key}`;
+  const value = settings[def.key];
+  if (def.control === 'switch') {
+    return <button type="button" role="switch" id={id} aria-checked={value === true} aria-labelledby={`${id}-l`} className="sp-switch" onClick={() => settingsStore.update({ [def.key]: value !== true })}><i /></button>;
+  }
+  if (def.control === 'theme') {
+    return (
+      <div className="sp-seg" role="radiogroup" aria-labelledby={`${id}-l`}>
+        {(['system', 'light', 'dark'] as const).map(option => (
+          <button key={option} type="button" role="radio" aria-checked={value === option} aria-label={THEME_LABELS[option]} title={THEME_LABELS[option]} className={value === option ? 'on' : ''} onClick={() => settingsStore.update({ theme: option })}>{THEME_ICONS[option]}</button>
+        ))}
+      </div>
+    );
+  }
+  return (
+    <select id={id} className="sp-select" aria-labelledby={`${id}-l`} value={String(value)} onChange={event => settingsStore.update({ [def.key]: def.key === 'fontSize' ? Number(event.target.value) : event.target.value })}>
+      {def.options?.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+    </select>
+  );
+}
+
+function Row({ def, settings }: { def: SettingDef; settings: Settings }) {
+  const id = `sp-${def.key}`;
+  return (
+    <div className="sp-row">
+      <div className="sp-txt"><label id={`${id}-l`} htmlFor={id}>{def.label}</label>{def.description && <small>{def.description}</small>}</div>
+      <Control def={def} settings={settings} />
+    </div>
+  );
+}
+
+export function SettingsDialog() {
+  const { open, section, settings, sync } = useSettings();
+  const [query, setQuery] = useState('');
+  const searching = query.trim().length > 0;
+  const current = SECTIONS.find(item => item.id === section) ?? SECTIONS[0]!;
+
+  useEffect(() => { if (!open) setQuery(''); }, [open]);
+  // Ctrl/⌘ + , abre los ajustes desde cualquier parte, como en otras apps.
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if ((event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey && event.key === ',') { event.preventDefault(); settingsStore.openPanel(); }
+    }
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
+
+  const results = useMemo(() => SETTING_DEFS.filter(def => matchesQuery(def, query)), [query]);
+  const groups = [...new Set(SECTIONS.map(item => item.group))];
+  const note = NOTE[sync];
+
+  return (
+    <Dialog.Root open={open} onOpenChange={next => { if (!next) settingsStore.closePanel(); }}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="amd-overlay" />
+        <Dialog.Content className="sp" aria-describedby={undefined} onCloseAutoFocus={event => { event.preventDefault(); document.querySelector<HTMLElement>('.acc-btn')?.focus(); }}>
+          <nav className="sp-nav" aria-label="Settings sections">
+            <input className="sp-search" type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search settings" aria-label="Search settings" autoComplete="off" />
+            {groups.map(group => (
+              <div className="sp-group" key={group}>
+                <span className="sp-group-t">{group.toUpperCase()}</span>
+                {SECTIONS.filter(item => item.group === group).map(item => (
+                  <button key={item.id} type="button" className={`sp-item${!searching && section === item.id ? ' on' : ''}`} aria-current={!searching && section === item.id ? 'page' : undefined} onClick={() => { setQuery(''); settingsStore.setSection(item.id); }}>{ICONS[item.id]}<span>{item.label}</span></button>
+                ))}
+              </div>
+            ))}
+          </nav>
+          <div className="sp-body">
+            <Dialog.Close className="sp-x" aria-label="Close settings"><svg {...svg} width={16} height={16}><path d="M18 6 6 18M6 6l12 12" /></svg></Dialog.Close>
+            {searching ? (
+              <>
+                <Dialog.Title className="sp-title">Search results</Dialog.Title>
+                <p className="sp-sub">{results.length} {results.length === 1 ? 'setting' : 'settings'} for \u201c{query.trim()}\u201d</p>
+                {results.length ? <div className="sp-card">{results.map(def => <Row key={def.key} def={def} settings={settings} />)}</div> : <p className="sp-empty">No settings match your search.</p>}
+              </>
+            ) : (
+              <>
+                <Dialog.Title className="sp-title">{current.label}</Dialog.Title>
+                <p className="sp-sub">{current.description}</p>
+                <div className="sp-card">{SETTING_DEFS.filter(def => def.section === current.id).map(def => <Row key={def.key} def={def} settings={settings} />)}</div>
+              </>
+            )}
+            {note && <p className="sp-note" role="status">{note}</p>}
+          </div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}

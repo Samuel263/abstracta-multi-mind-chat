@@ -1,6 +1,8 @@
 import { modelStore } from '@/lib/model-store';
 import { providerLogoMarkup } from './provider-logo';
 import { providerLabel } from '@/lib/model-providers';
+import { settingsStore } from '@/lib/settings-store';
+import { pickGreeting } from '@/lib/greetings';
 
 export function initializeInterface() {
   const cleanups = [];
@@ -68,7 +70,10 @@ export function initializeInterface() {
 
   /* ── modo incógnito: panel oscuro + saludo propio ── */
   var incog=false,homeTitle=document.getElementById('homeTitle'),incogBtn=document.getElementById('incogBtn');
-  function setHomeTitle(){homeTitle.textContent=incog?'You\u2019re incognito':'Welcome back, '+accName+'. Where should we pick up?'}
+  var greeting='',greetName=null;
+  function rollGreeting(){var show=settingsStore.get().showNameInGreeting;greetName=show;greeting=pickGreeting({hour:new Date().getHours(),name:accName,showName:show,avoid:greeting})}
+  function setHomeTitle(){homeTitle.textContent=incog?'You\u2019re incognito':greeting}
+  rollGreeting();
   function setIncognito(on){
     if(on===incog)return;
     incog=on;
@@ -80,6 +85,12 @@ export function initializeInterface() {
     if(!reduce){app.classList.add('is-revealing-main');revT=setTimeout(function(){app.classList.remove('is-revealing-main')},1200)}
   }
   setHomeTitle();
+  /* Un saludo nuevo cada vez que se vuelve a la pantalla de inicio (la clase la cambia React). */
+  var wasHome=app.classList.contains('view-home');
+  var homeObserver=new MutationObserver(function(){var nowHome=app.classList.contains('view-home');if(nowHome&&!wasHome){rollGreeting();setHomeTitle()}wasHome=nowHome});
+  homeObserver.observe(app,{attributes:true,attributeFilter:['class']});
+  cleanups.push(function(){homeObserver.disconnect()});
+  cleanups.push(settingsStore.subscribe(function(){if(settingsStore.get().showNameInGreeting!==greetName){rollGreeting();setHomeTitle()}}));
   function toggleIncog(){setIncognito(!incog)}
   on(incogBtn,'click',toggleIncog);
   on(incogBtn,'keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleIncog()}});
@@ -93,7 +104,7 @@ export function initializeInterface() {
   function ic(d,w,cls){return '<svg class="'+cls+'" width="'+w+'" height="'+w+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>'}
   var CK=ic('<path d="M20 6 9 17l-5-5"/>',15,'ck'),PLUS=ic('<path d="M12 5v14"/><path d="M5 12h14"/>',15,'pl'),XI=ic('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',13,'xi'),PEN=ic('<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',13,'pen');
   function esc(v){return String(v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-  function dialogOpen(){return !!document.querySelector('.amd')}
+  function dialogOpen(){return !!document.querySelector('.amd,.sp')}
   function renderMenu(){
     var snap=modelStore.getSnapshot(),h='';
     if(snap.loading) h+='<div class="mm-empty" role="status">Cargando tus modelos de Cloud…</div>';
@@ -369,9 +380,7 @@ export function initializeInterface() {
   document.querySelectorAll('.new-conv,.chat').forEach(function(el){on(el,'click',function(){if(mq.matches)setSb(false,false)})});
 
   on(document.getElementById('themeSw'),'click',function(){
-    var next=root.getAttribute('data-theme')==='light'?'dark':'light';
-    root.setAttribute('data-theme',next);
-    try{localStorage.setItem(key,next)}catch(e){}
+    settingsStore.update({theme:root.getAttribute('data-theme')==='light'?'dark':'light'});
   });
 
   showView('home');

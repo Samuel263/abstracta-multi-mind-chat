@@ -107,7 +107,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 // Aplica el tema guardado (o el del sistema) antes del primer pintado, para que ninguna pantalla parpadee en oscuro.
-const THEME_SCRIPT = `(function(){try{var s=localStorage.getItem('theme');var t=s==='light'||s==='dark'?s:(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t)}catch(e){}})();`;
+const THEME_SCRIPT = `(function(){try{var s=localStorage.getItem('theme');var t=s==='light'||s==='dark'?s:(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t)}catch(e){}try{var c=JSON.parse(localStorage.getItem('abstract.settings.v1')||'{}');if(typeof c.font==='string')document.documentElement.setAttribute('data-font',c.font);if(typeof c.fontSize==='number'&&c.fontSize>=12&&c.fontSize<=18)document.documentElement.style.setProperty('--chat-fs',c.fontSize+'px')}catch(e){}})();`;
 
 function RootShell({ children }: { children: ReactNode }) {
   return (

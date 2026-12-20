@@ -8,6 +8,8 @@ import { detectModelProvider } from '@/lib/models.functions';
 import { streamModelMessage } from '@/lib/chat-stream';
 import { loadSavedModels, saveCloudModel, updateCloudModel, loadSavedModelOptions, selectCloudModel, deleteCloudModel, importBrowserModels } from '@/lib/saved-models.functions';
 import { modelStore } from '@/lib/model-store';
+import { settingsStore } from '@/lib/settings-store';
+import { loadUserSettings, saveUserSettings } from '@/lib/user-settings.functions';
 import { birthdaySchema, needsBirthday, type ChatMessage } from '@/lib/chat-rules';
 import { ChatInterface } from './chat-interface';
 
@@ -19,6 +21,7 @@ export function AccountChat() {
   const accountFn = useServerFn(loadAccount), chatsFn = useServerFn(loadChats), messagesFn = useServerFn(loadMessages);
   const birthdayFn = useServerFn(saveBirthday), detectFn = useServerFn(detectModelProvider);
   const loadModelsFn = useServerFn(loadSavedModels), saveModelFn = useServerFn(saveCloudModel), selectModelFn = useServerFn(selectCloudModel), deleteModelFn = useServerFn(deleteCloudModel), updateModelFn = useServerFn(updateCloudModel), modelOptionsFn = useServerFn(loadSavedModelOptions), importModelsFn = useServerFn(importBrowserModels);
+  const loadSettingsFn = useServerFn(loadUserSettings), saveSettingsFn = useServerFn(saveUserSettings);
   const [active, setActive] = useState<string | null>(null);
   const [validation, setValidation] = useState('');
   const [streamingText, setStreamingText] = useState('');
@@ -42,6 +45,11 @@ export function AccountChat() {
     });
     return () => modelStore.setOwner(null);
   }, [userId, loadModelsFn, saveModelFn, updateModelFn, selectModelFn, deleteModelFn, importModelsFn]);
+  useEffect(() => {
+    if (!userId) return;
+    void settingsStore.connect({ load: () => loadSettingsFn(), save: settings => saveSettingsFn({ data: settings }) });
+    return () => settingsStore.disconnect();
+  }, [userId, loadSettingsFn, saveSettingsFn]);
   const send = useMutation({
     onMutate: () => { setStreamingText(''); setNotice(''); },
     mutationFn: async (text: string) => {
@@ -53,7 +61,7 @@ export function AccountChat() {
       const { data, error } = await supabase.auth.getSession();
       if (error || !data.session) throw new Error('Tu sesión expiró. Vuelve a iniciar sesión.');
       return streamModelMessage({
-        conversationId: active, text, modelId: model.id, accessToken: data.session.access_token,
+        conversationId: active, text, modelId: model.id, failover: settingsStore.get().autoFailover, accessToken: data.session.access_token,
         onDelta: delta => setStreamingText(current => current + delta),
         onReset: () => setStreamingText(''),
         onSwitch: ({ from, to, reason }) => { switched = { from, to, reason }; setNotice(`${from} ${reason}. Probando con ${to}…`); },

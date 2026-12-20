@@ -3,6 +3,9 @@ import { initializeInterface } from "./chat-interactions";
 import { MessageMarkdown } from "./message-markdown";
 import { AddModelDialog, type DetectResult } from "./add-model-dialog";
 import { EditModelDialog } from "./edit-model-dialog";
+import { SettingsDialog, useSettings } from "./settings-dialog";
+import * as Menu from "@radix-ui/react-dropdown-menu";
+import { settingsStore } from "@/lib/settings-store";
 
 import type { ChatSummary, ChatMessage } from '@/lib/chat-rules';
 interface ChatProps {
@@ -35,6 +38,7 @@ export function ChatInterface(props: ChatProps = {}) {
   <MainPanel {...props} />
   <AddModelDialog detect={props.onDetectModels} />
   <EditModelDialog detect={props.onDetectModels} listOptions={props.onListModelOptions} />
+  <SettingsDialog />
 </div>);
 }
 
@@ -89,9 +93,28 @@ function Sidebar(props: ChatProps) { return (<aside className="sidebar" id="side
     <div className="spacer"></div>
     <button className="signout-button" type="button" onClick={props.onSignOut}>Cerrar sesión</button>
     <div className="account sk-row">
-      <div className="avatar">{(props.displayName ?? "Usuario").charAt(0).toUpperCase()}</div>
-      <div className="acc-txt"><span className="acc-name">{props.displayName ?? "Usuario"}</span><span className="acc-sub">{"· Personal"}</span></div>
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" style={{"flex": "none", "marginLeft": "-3px", "color": "var(--ic-chev)"} as CSSProperties}><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
+      <Menu.Root modal={false}>
+        <Menu.Trigger asChild>
+          <button type="button" className="acc-btn" aria-label="Account menu">
+            <div className="avatar">{(props.displayName ?? "Usuario").charAt(0).toUpperCase()}</div>
+            <div className="acc-txt"><span className="acc-name">{props.displayName ?? "Usuario"}</span><span className="acc-sub">{"· Personal"}</span></div>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" style={{"flex": "none", "color": "var(--ic-chev)"} as CSSProperties}><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
+          </button>
+        </Menu.Trigger>
+        <Menu.Portal>
+          <Menu.Content className="acc-menu" side="top" align="start" sideOffset={8} collisionPadding={12}>
+            <Menu.Item className="acc-item" onSelect={() => settingsStore.openPanel()}>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"></path></svg>
+              <span>Settings</span><kbd>Ctrl ,</kbd>
+            </Menu.Item>
+            <Menu.Separator className="acc-sep" />
+            <Menu.Item className="acc-item" onSelect={() => props.onSignOut?.()}>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="m16 17 5-5-5-5"></path><path d="M21 12H9"></path></svg>
+              <span>Sign out</span>
+            </Menu.Item>
+          </Menu.Content>
+        </Menu.Portal>
+      </Menu.Root>
       <button className="theme-sw" id="themeSw" type="button" title="Cambiar tema" aria-label="Cambiar tema">
         <svg className="sun" width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="1.7"></circle><path d="M12 2.5V4.5M12 19.5V21.5M2.5 12H4.5M19.5 12H21.5M5.3 5.3L6.7 6.7M17.3 17.3L18.7 18.7M5.3 18.7L6.7 17.3M17.3 6.7L18.7 5.3" stroke="currentColor" strokeLinecap="round" strokeWidth="1.7"></path></svg>
         <svg className="moon" width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.7"></path></svg>
@@ -105,6 +128,7 @@ function StreamingMessage({ text }: { text: string }) {
 }
 
 function MainPanel(props: ChatProps) {
+  const { settings } = useSettings();
   const [draft, setDraft] = useState('');
   const scrollRef = useRef<HTMLDivElement>(null);
   const sending = useRef(false);
@@ -168,7 +192,7 @@ function MainPanel(props: ChatProps) {
         <i className="sk" style={{"right": "12px", "top": "56px", "width": "28px", "height": "28px", "borderRadius": "50%"} as CSSProperties}></i>
       </div>
 
-      <textarea className="a ph message-input" aria-label="Mensaje" placeholder="Escribe un mensaje…" value={draft} maxLength={4000} onChange={e => setDraft(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send(); } }} />
+      <textarea className="a ph message-input" aria-label="Mensaje" placeholder="Escribe un mensaje…" value={draft} maxLength={4000} onChange={e => setDraft(e.target.value)} onKeyDown={e => { if (e.key !== 'Enter' || e.nativeEvent.isComposing) return; const submit = settings.enterToSend ? !e.shiftKey : (e.ctrlKey || e.metaKey); if (submit) { e.preventDefault(); void send(); } }} />
       {props.error && <div className="chat-error" role="alert">{props.error}</div>}
       <div className="a hit" style={{"left": "12px", "top": "56px", "color": "var(--comp-plus)"} as CSSProperties}><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12.001 4.00101V20.001" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.9"></path><path d="M20.001 12.001L4.00098 12.001" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.9"></path></svg></div>
 

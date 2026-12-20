@@ -4,6 +4,7 @@ export const chatStreamInputSchema = z.object({
   conversationId: z.string().uuid().nullable(),
   text: z.string().trim().min(1).max(4000),
   modelId: z.string().uuid(),
+  failover: z.boolean().optional(),
 });
 
 const streamEventSchema = z.discriminatedUnion('type', [
@@ -56,7 +57,7 @@ export async function streamModelMessage(input: z.infer<typeof chatStreamInputSc
   const response = await fetch('/api/chat/stream', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${input.accessToken}` },
-    body: JSON.stringify({ conversationId: input.conversationId, text: input.text, modelId: input.modelId }),
+    body: JSON.stringify({ conversationId: input.conversationId, text: input.text, modelId: input.modelId, ...(input.failover === undefined ? {} : { failover: input.failover }) }),
   });
   if (!response.ok) {
     const body = await response.json().catch(() => undefined) as { error?: unknown } | undefined;

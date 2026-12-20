@@ -49,7 +49,7 @@ export async function handleChatStream(request: Request): Promise<Response> {
       };
       try {
         const { reply } = await streamWithFailover({
-          primary: prepared.primary, fallbacks: prepared.fallbacks, messages: prepared.messages,
+          primary: prepared.primary, fallbacks: parsed.data.failover === false ? [] : prepared.fallbacks, messages: prepared.messages,
           events: { onDelta: text => send({ type: 'delta', text }), onReset: () => send({ type: 'reset' }), onSwitch: info => send({ type: 'switch', ...info }), isCancelled: () => cancelled },
         });
         const conversationId = await saveModelChat(auth.db, auth.userId, parsed.data.conversationId, parsed.data.text, reply);
