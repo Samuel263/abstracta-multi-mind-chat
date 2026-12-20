@@ -769,11 +769,21 @@
 
 /* ───────── Dropdown estándar (ver components/dropdown.tsx) ─────────
    Panel y filas comparten reglas con el menú de modelos (.mm / .mm-r, arriba). Aquí solo lo propio del portal. */
-.dd-panel{z-index:95;width:var(--radix-popover-trigger-width);padding:6px;display:flex;flex-direction:column;gap:4px;outline:0;transform-origin:var(--radix-popover-content-transform-origin,top left)}
-.dd-panel[data-state="open"]{animation:mmIn .16s var(--ease,cubic-bezier(.2,.7,.2,1))}
-.dd-search{display:flex;align-items:center;gap:8px;height:36px;padding:0 10px;border-radius:9px;color:var(--muted);background:var(--hov)}
+.dd-panel{--dd-r:16px;--dd-pad:6px;z-index:95;width:var(--radix-popover-trigger-width);padding:var(--dd-pad);display:flex;flex-direction:column;gap:6px;outline:0;transform-origin:var(--radix-popover-content-transform-origin,top left)}
+.dd-panel[data-state="open"]{animation:ddIn .16s cubic-bezier(.2,.7,.2,1) both}
+.dd-panel[data-state="closed"]{animation:ddOut .12s cubic-bezier(.4,0,1,1) both}
+.dd-panel[data-side="top"]{--dd-dy:6px}.dd-panel[data-side="bottom"]{--dd-dy:-6px}
+@keyframes ddIn{from{opacity:0;transform:translateY(var(--dd-dy,-6px)) scale(.98)}to{opacity:1;transform:none}}
+@keyframes ddOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(var(--dd-dy,-6px)) scale(.98)}}
+/* Radios concéntricos: lo de dentro = radio del panel - su padding. */
+.dd-search{display:flex;align-items:center;gap:8px;height:38px;flex:none;padding:0 12px;border-radius:calc(var(--dd-r) - var(--dd-pad));color:var(--muted);background:var(--hov)}
 .dd-search input{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;color:var(--text);font:inherit;font-size:13.5px;font-weight:500;letter-spacing:-.25px}.dd-search input::placeholder{color:var(--muted);font-weight:400}
-.dd-list{display:flex;flex-direction:column;max-height:min(240px,var(--radix-popover-content-available-height,240px));overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--sk-base) transparent;outline:0}
+.dd-list{display:flex;flex-direction:column;gap:2px;max-height:min(280px,var(--radix-popover-content-available-height,280px));overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--sk-base) transparent;outline:0}
+.dd-panel .dd-item{height:auto;min-height:40px;padding:6px 10px;gap:10px;border-radius:calc(var(--dd-r) - var(--dd-pad))}
+.dd-item>.provider-logo{flex:none}
+.dd-panel .dd-label{flex-direction:column;align-items:flex-start;justify-content:center;gap:1px}
+.dd-label .dd-name,.dd-label small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dd-label small{font-size:12px;line-height:15px}
 .dd-item:focus-visible{outline:0;background:var(--hov)}
 .dd-item:disabled{opacity:.55;cursor:default}
 .dd-empty{padding:10px;color:var(--muted);font-size:12.5px;font-weight:400;letter-spacing:-.15px}
