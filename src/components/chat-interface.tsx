@@ -13,6 +13,7 @@ import { settingsStore } from "@/lib/settings-store";
 import { notificationState, requestNotificationPermission } from "@/lib/notifications";
 import { AppTooltip } from "./app-tooltip";
 import { SidebarCards } from "./sidebar-cards";
+import { useChatFit } from "@/hooks/use-chat-fit";
 import { initDomTooltips } from "@/lib/dom-tooltip";
 
 import type { ChatSummary, ChatMessage } from '@/lib/chat-rules';
@@ -82,12 +83,15 @@ function closeSidebarOnMobile() {
   document.getElementById('sbToggle')?.setAttribute('aria-expanded', 'false');
 }
 
-const CHAT_PREVIEW = 5;
 function Sidebar(props: ChatProps) {
   const [showAll, setShowAll] = useState(false);
   const chats = props.chats ?? [];
-  // El chat abierto nunca queda escondido tras "Ver más".
-  const visibleChats = showAll ? chats : chats.filter((chat, index) => index < CHAT_PREVIEW || chat.id === props.activeId);
+  const creating = !!props.generating && props.generating.chatId === null;
+  const { list, fit } = useChatFit(chats.length + (creating ? 1 : 0), !!props.hasMoreChats);
+  // El chat abierto nunca queda escondido tras "Ver más": ocupa una de las filas que caben.
+  const room = Math.max(0, fit - (creating ? 1 : 0));
+  const activeHidden = chats.findIndex(chat => chat.id === props.activeId) >= room;
+  const visibleChats = showAll ? chats : chats.filter((chat, index) => index < room - (activeHidden ? 1 : 0) || chat.id === props.activeId);
   const hiddenChats = chats.length > visibleChats.length;
   return (<aside className="sidebar" id="sidebar"><div className="sb-in">
     <div className="ws sk-row">
@@ -108,20 +112,20 @@ function Sidebar(props: ChatProps) {
       <span>{"Plugins"}</span>
     </div>
 
-    <div className="sb-scroll">
+    <div ref={list} className={`sb-scroll${showAll ? ' all' : ''}`}>
     <div className="section sk-row" style={{"--skw": "56px"} as CSSProperties}>
       <span>{"Projects"}</span>
     </div>
     <p className="empty-list">Sin proyectos todavía</p>
 
-    <div className="section sk-row" style={{"--skw": "40px"} as CSSProperties}>
+    <div data-chats-heading className="section sk-row" style={{"--skw": "40px"} as CSSProperties}>
       <span>{"Chats"}</span>
     </div>
     {props.generating && props.generating.chatId === null && <button type="button" className="chat chats-item sk-row" onClick={() => { props.onNew?.(); closeSidebarOnMobile(); }}><span>{props.generating.text.slice(0, 60)}</span><DotLoader /></button>}
     {visibleChats.map(chat => <button key={chat.id} type="button" onPointerEnter={e => measureTitle(e.currentTarget)} onFocus={e => measureTitle(e.currentTarget)} className={`chat chats-item sk-row${props.activeId === chat.id ? ' active' : ''}`} onClick={() => { props.onSelect?.(chat.id); closeSidebarOnMobile(); }}><SlidingTitle text={chat.title} />{props.generating?.chatId === chat.id && <DotLoader />}</button>)}
     {!props.chats?.length && !props.generating && <p className="empty-list">Sin chats todavía</p>}
     {(hiddenChats || props.hasMoreChats) && <button type="button" className="sb-more" onClick={() => { if (showAll) props.onMoreChats?.(); else setShowAll(true); }}>Ver más</button>}
-    {showAll && chats.length > CHAT_PREVIEW && <button type="button" className="sb-more" onClick={() => setShowAll(false)}>Ver menos</button>}
+    {showAll && chats.length > fit && <button type="button" className="sb-more" onClick={() => setShowAll(false)}>Ver menos</button>}
     </div>
 
     <SidebarCards onAction={closeSidebarOnMobile} />
