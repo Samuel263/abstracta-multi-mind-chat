@@ -984,3 +984,12 @@
 .is-loading-main .wspick::after{left:37px;top:9px;width:80px;height:10px}
 .is-loading .empty-list::after{left:0;top:50%;width:130px;height:11px;margin-top:-5.5px}
 .is-loading .logo-hit::after{left:9px;top:7px;width:22px;height:18px;border-radius:6px}
+
+/* Móvil / táctil: iOS Safari hace zoom al enfocar un campo con fuente menor de 16px. */
+@media (max-width:820px),(hover:none) and (pointer:coarse){
+  input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select{font-size:16px!important}
+}
+/* Móvil: con el sidebar abierto el icono de incógnito no debe asomar sobre él. */
+@media (max-width:820px){
+  .app:not(.sb-closed) .tb-incog{visibility:hidden}
+}
