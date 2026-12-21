@@ -796,6 +796,8 @@
 .account:has(.acc-btn[data-state="open"]){background-color:var(--hov)}.acc-btn:focus-visible{outline:2px solid var(--ws-bg);outline-offset:1px}
 .acc-menu{z-index:75;min-width:264px;padding:6px;border:1px solid transparent;border-radius:16px;background:linear-gradient(var(--bubble-bg),var(--bubble-bg)) padding-box,linear-gradient(180deg,var(--bubble-bd-1) 0%,var(--bubble-bd-2) 40%,var(--bubble-bd-3) 100%) border-box;box-shadow:var(--drawer-sh);color:var(--text);font-family:inherit;font-size:13.5px;font-weight:500;letter-spacing:-.25px;user-select:none;transform-origin:var(--radix-dropdown-menu-content-transform-origin,bottom left)}
 .acc-menu svg{flex:none}
+.acc-email{max-width:250px;padding:7px 10px 5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:13px}
+.avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover}
 .acc-menu[data-state="open"]{animation:accIn 280ms cubic-bezier(.16,1,.3,1) both}
 .acc-menu[data-state="closed"]{animation:accOut 170ms cubic-bezier(.4,0,1,1) both}
 @keyframes accIn{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}

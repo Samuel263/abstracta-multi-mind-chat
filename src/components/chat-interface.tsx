@@ -12,6 +12,7 @@ import { initDomTooltips } from "@/lib/dom-tooltip";
 import type { ChatSummary, ChatMessage } from '@/lib/chat-rules';
 import type { ChatSuggestion } from '@/lib/chat-suggestions';
 interface ChatProps {
+  email?: string; avatarUrl?: string | null; onAvatarChange?: (file: File) => void; onAvatarRemove?: () => void;
   displayName?: string; workspaceName?: string; chats?: ChatSummary[]; messages?: ChatMessage[];
   activeId?: string | null; activeTitle?: string; pendingText?: string; streamingText?: string; onSelect?: (id: string) => void; onNew?: () => void;
   onSend?: (text: string) => Promise<void>; onSignOut?: () => void; pending?: boolean; error?: string;
@@ -73,7 +74,9 @@ function closeSidebarOnMobile() {
   document.getElementById('sbToggle')?.setAttribute('aria-expanded', 'false');
 }
 
-function Sidebar(props: ChatProps) { return (<aside className="sidebar" id="sidebar"><div className="sb-in">
+function Sidebar(props: ChatProps) {
+  const photoInput = useRef<HTMLInputElement>(null);
+  return (<aside className="sidebar" id="sidebar"><div className="sb-in">
     <div className="ws sk-row">
       <div className="wi">{(props.workspaceName ?? "Mi workspace").charAt(0).toUpperCase()}</div>
       <span className="wn">{props.workspaceName ?? "Mi workspace"}</span>
@@ -106,16 +109,26 @@ function Sidebar(props: ChatProps) { return (<aside className="sidebar" id="side
 
     <div className="spacer"></div>
     <div className="account sk-row">
+      <input ref={photoInput} type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden aria-label="Foto de perfil" onChange={event => { const file = event.target.files?.[0]; if (file) props.onAvatarChange?.(file); event.target.value = ''; }} />
       <Menu.Root modal={false}>
         <Menu.Trigger asChild>
           <button type="button" className="acc-btn" aria-label="Account menu">
-            <div className="avatar">{(props.displayName ?? "Usuario").charAt(0).toUpperCase()}</div>
+            <div className="avatar">{props.avatarUrl ? <img src={props.avatarUrl} alt="" /> : (props.displayName ?? "Usuario").charAt(0).toUpperCase()}</div>
             <div className="acc-txt"><span className="acc-name">{props.displayName ?? "Usuario"}</span><span className="acc-sub">{"· Personal"}</span></div>
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" style={{"flex": "none", "color": "var(--ic-chev)"} as CSSProperties}><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
           </button>
         </Menu.Trigger>
         <Menu.Portal>
           <Menu.Content className="acc-menu" side="top" align="start" sideOffset={8} collisionPadding={12}>
+            {props.email && <><Menu.Label className="acc-email">{props.email}</Menu.Label><Menu.Separator className="acc-sep" /></>}
+            <Menu.Item className="acc-item" onSelect={() => photoInput.current?.click()}>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 8a2 2 0 0 1 2-2h1.5l1.5-2h6l1.5 2H18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"></path><circle cx="12" cy="13" r="3.5"></circle></svg>
+              <span>Cambiar foto</span>
+            </Menu.Item>
+            {props.avatarUrl && <Menu.Item className="acc-item" onSelect={() => props.onAvatarRemove?.()}>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg>
+              <span>Quitar foto</span>
+            </Menu.Item>}
             <Menu.Item className="acc-item" onSelect={() => settingsStore.openPanel()}>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"></path></svg>
               <span>Settings</span><kbd>Ctrl ,</kbd>
