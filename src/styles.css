@@ -371,7 +371,7 @@
     animation:skIn .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0) * 38ms);
   }
   @keyframes skWave{from{background-position-x:-130vw}to{background-position-x:30vw}}
-  @keyframes skIn{from{opacity:0;filter:blur(8px)}to{opacity:1;filter:blur(0)}}
+  @keyframes skIn{from{opacity:0;filter:blur(8px)}to{opacity:1;filter:none}}
   @media (prefers-reduced-motion:reduce){
     .is-loading-main *,.is-loading-main *::before,.is-loading-main *::after,.is-loading *,.is-loading *::before,.is-loading *::after{animation:none!important}
     .is-revealing *,.is-revealing-main *{animation:none!important}
@@ -396,7 +396,9 @@
   .crumb .s{flex:none}
 
   /* ═════════ Conversación con scroll propio (sin posiciones fijas) ═════════ */
-  .scroll{position:absolute;left:0;right:0;top:0;bottom:calc(190px + var(--sab));overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--sk-base) transparent;-webkit-mask-image:linear-gradient(#000 calc(100% - 22px),transparent);mask-image:linear-gradient(#000 calc(100% - 22px),transparent)}
+  .scroll{position:absolute;left:0;right:0;top:0;bottom:calc(190px + var(--sab));overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--sk-base) transparent}
+  /* Difuminado inferior como capa encima: una máscara sobre el texto dejaba restos al repintar (se veía en negrita). */
+  .scroll::after{content:"";display:block;position:sticky;bottom:0;height:22px;margin-top:-22px;background:linear-gradient(transparent,var(--bg));pointer-events:none}
   .app.no-notice .scroll{bottom:calc(150px + var(--sab))}
   .view-home .scroll{display:none}
   .col{position:relative;left:auto;top:auto;transform:none;width:min(760px,calc(100% - 48px));margin:25px auto 18px;display:flex;flex-direction:column;gap:32px}
@@ -906,8 +908,8 @@
 .streaming-text .md{white-space:normal}
 
 /* Chat generando: puntos en espiral (gris → color del texto) y botón para detener. */
-.chats-item>span.dot-loader{flex:none;display:grid;grid-template-columns:repeat(3,3px);gap:2px;padding:0;overflow:visible}
-.dot-loader i{width:3px;height:3px;border-radius:50%;background:var(--muted);animation:dotSpiral 1.2s ease-in-out infinite}
+.chats-item>span.dot-loader{flex:none;display:grid;grid-template-columns:repeat(2,4px);gap:2px;padding:0;overflow:visible}
+.dot-loader i{width:4px;height:4px;border-radius:50%;background:var(--muted);animation:dotSpiral 1.2s ease-in-out infinite}
 @keyframes dotSpiral{0%,100%{background:var(--muted);opacity:.35;transform:scale(.8)}35%{background:var(--text);opacity:1;transform:scale(1.25)}70%{background:var(--muted);opacity:.35;transform:scale(.8)}}
 .stop-gen{z-index:3;right:12px;top:56px;width:28px;height:28px;padding:0;border:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--stop-bg);cursor:pointer}
 .stop-gen i{width:11px;height:11px;border-radius:2px;background:var(--stop-red)}

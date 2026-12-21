@@ -6,7 +6,7 @@ describe('respuesta en curso', () => {
   it('anima el chat en la barra lateral y cambia enviar por detener', () => {
     const onStop = vi.fn();
     render(<ChatInterface activeId="c" chats={[{ id: 'c', title: 'Mi chat' }]} generating={{ chatId: 'c', text: 'Hola' }} pending onStop={onStop} />);
-    expect(screen.getByRole('status', { name: 'Generando respuesta' }).children).toHaveLength(9);
+    expect(screen.getByRole('status', { name: 'Generando respuesta' }).children).toHaveLength(4);
     expect(screen.queryByRole('button', { name: 'Enviar mensaje' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Detener generación' }));
     expect(onStop).toHaveBeenCalled();

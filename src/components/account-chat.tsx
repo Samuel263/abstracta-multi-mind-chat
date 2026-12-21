@@ -7,6 +7,7 @@ import { loadAccount, loadChat, loadChats, loadMessages, saveBirthday } from '@/
 import { detectModelProvider } from '@/lib/models.functions';
 import { generateChatSuggestions, loadChatSuggestions } from '@/lib/chat-suggestions.functions';
 import { loadProfile, removeAvatar, uploadAvatar } from '@/lib/avatar';
+import { saveStopped } from '@/lib/stopped-reply.functions';
 import { generateChatTitle } from '@/lib/chat-title.functions';
 import type { SuggestionsResult } from '@/lib/chat-suggestions';
 import { streamModelMessage } from '@/lib/chat-stream';
@@ -75,9 +76,12 @@ export function AccountChat() {
   }, [userId, loadSettingsFn, saveSettingsFn]);
   const [generating, setGenerating] = useState<{ chatId: string | null; text: string } | null>(null);
   const abort = useRef<AbortController | null>(null);
+  const partial = useRef('');
+  const saveStoppedFn = useServerFn(saveStopped);
   const send = useMutation({
     onMutate: (text: string) => {
       abort.current = new AbortController();
+      partial.current = '';
       setGenerating({ chatId: active, text });
       setStreamingText(''); setNotice('');
       // Las sugerencias anteriores ya no aplican a la conversación que va a cambiar.
@@ -96,10 +100,17 @@ export function AccountChat() {
       return streamModelMessage({
         ...(signal ? { signal } : {}),
         conversationId: active, text, modelId: model.id, failover: settingsStore.get().autoFailover, accessToken: data.session.access_token,
-        onDelta: delta => setStreamingText(current => current + delta),
-        onReset: () => setStreamingText(''),
+        onDelta: delta => { partial.current += delta; setStreamingText(current => current + delta); },
+        onReset: () => { partial.current = ''; setStreamingText(''); },
         onSwitch: ({ from, to, reason }) => { switched = { from, to, reason }; setNotice(`${from} ${reason}. Probando con ${to}…`); },
-      }).then(result => { if (switched) setNotice(`Esta respuesta vino de ${switched.to}: ${switched.from} ${switched.reason}.`); else setNotice(''); return { ...result, modelId: model.id, isNewChat }; });
+      }).then(result => { if (switched) setNotice(`Esta respuesta vino de ${switched.to}: ${switched.from} ${switched.reason}.`); else setNotice(''); return { ...result, modelId: model.id, isNewChat }; })
+        .catch(async (failure: unknown) => {
+          // Detenida por el usuario: se conserva lo que ya se había escrito.
+          if (!signal?.aborted || !partial.current.trim()) throw failure;
+          setNotice('');
+          const saved = await saveStoppedFn({ data: { conversationId: active, text, reply: partial.current } });
+          return { conversationId: saved.conversationId, modelId: model.id, isNewChat };
+        });
     },
     onError: () => {
       setStreamingText(''); setNotice('');
