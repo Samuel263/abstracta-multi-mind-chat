@@ -919,7 +919,12 @@
 
 /* Títulos largos en la barra lateral: cortados en reposo; al pasar el cursor se deslizan hasta el final. */
 .chats-item .chat-title>span{padding:0;overflow:visible}
-.chats-item:is(:hover,:focus-visible) .chat-title[data-long]{text-overflow:clip}
+@property --title-fade{syntax:'<length>';inherits:false;initial-value:0px}
+.chats-item:is(:hover,:focus-visible) .chat-title[data-long]{text-overflow:clip;-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--title-fade));mask-image:linear-gradient(90deg,transparent,#000 var(--title-fade));animation:titleFade .5s ease .35s forwards}
+@keyframes titleFade{to{--title-fade:22px}}
 .chats-item:is(:hover,:focus-visible) .chat-title[data-long]>span{display:inline-block;animation:titleSlide var(--slide) linear .35s forwards}
 @keyframes titleSlide{to{transform:translateX(var(--shift))}}
 @media (prefers-reduced-motion:reduce){.chats-item .chat-title>span{animation-timing-function:step-end!important}}
+
+/* Nombre de la cuenta con el mismo peso que la navegación. */
+.sidebar .account :is(.acc-name,.acc-sub){font-weight:400}

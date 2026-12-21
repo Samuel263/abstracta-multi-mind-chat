@@ -1,4 +1,4 @@
-const SPEED = 45; // px por segundo
+const SPEED = 28; // px por segundo
 
 /** Mide cuánto se corta el título al entrar con el cursor; si se corta, CSS lo desliza hasta el final. */
 export function measureTitle(item: HTMLElement) {
