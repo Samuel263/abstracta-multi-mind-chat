@@ -46,9 +46,7 @@ export function AccountChat() {
   const profile = useQuery({ queryKey: ['profile', userId], queryFn: loadProfile, enabled: !!userId });
   const avatar = useMutation({
     mutationFn: (file: File | null) => (file ? uploadAvatar(file) : removeAvatar()),
-    onMutate: () => setNotice(''),
     onSuccess: () => cache.invalidateQueries({ queryKey: ['profile'] }),
-    onError: (error: Error) => setNotice(error.message),
   });
   // Chat inexistente o de otra cuenta: se avisa y se vuelve al inicio.
   useEffect(() => {
@@ -144,7 +142,7 @@ export function AccountChat() {
   if (account.isPending) return <main className="auth-page"><span className="ws-loading-logo" role="status" aria-label="Preparando tu workspace" /></main>;
   if (account.error || !account.data) return <main className="auth-page"><section className="auth-card"><h1>Tu espacio está casi listo</h1><p role="alert">{account.error?.message ?? 'No se pudo cargar tu cuenta.'}</p><button className="auth-primary" onClick={() => void account.refetch()}>Volver a intentar</button><button className="auth-text-button" onClick={() => void signOut()}>Cerrar sesión</button></section></main>;
   if (!ready) return <main className="auth-page"><section className="auth-card"><div className="auth-eyebrow">UN ÚLTIMO PASO</div><h1>Hola, {account.data.profile.display_name}</h1><p>¿Cuándo es tu cumpleaños? Lo guardaremos en tu perfil privado y no volveremos a preguntártelo.</p><form onSubmit={submitBirthday}><label>Tu cumpleaños<input name="birthday" type="date" required /></label>{(validation || birthday.error) && <p className="auth-error" role="alert">{validation || birthday.error?.message}</p>}<button className="auth-primary" disabled={birthday.isPending}>{birthday.isPending ? 'Guardando…' : 'Continuar a mi workspace'}<span aria-hidden="true">↗</span></button></form><button className="auth-text-button" onClick={() => void signOut()}>Cerrar sesión</button></section></main>;
-  return <ChatInterface email={profile.data?.email ?? ''} avatarUrl={profile.data?.avatarUrl ?? null} onAvatarChange={file => avatar.mutate(file)} onAvatarRemove={() => avatar.mutate(null)} displayName={account.data.profile.display_name} workspaceName={account.data.workspace.name}
+  return <ChatInterface email={profile.data?.email ?? ''} avatarUrl={profile.data?.avatarUrl ?? null} onAvatarChange={file => avatar.mutate(file)} onAvatarRemove={() => avatar.mutate(null)} photoBusy={avatar.isPending} photoError={avatar.error?.message ?? ''} displayName={account.data.profile.display_name} workspaceName={account.data.workspace.name}
     chats={chats.data?.pages.flat() ?? []} messages={messages.data?.pages.flat() ?? []} activeId={active} {...(chatMeta.data?.title ? { activeTitle: chatMeta.data.title } : {})} streamingText={streamingText} notice={notice} suggestions={suggestions.data?.suggestions ?? []} {...(send.isPending && send.variables ? { pendingText: send.variables } : {})}
     onSelect={id => void navigate({ to: '/c/$chatId', params: { chatId: id } })} onNew={() => { void navigate({ to: '/' }); setStreamingText(''); setNotice(''); send.reset(); }} onSend={text => send.mutateAsync(text).then(() => undefined)} onSignOut={() => void signOut()} onDetectModels={apiKey => detectFn({ data: { apiKey } })} onListModelOptions={id => modelOptionsFn({ data: { id } })}
     pending={send.isPending || (active !== null && messages.isPending)}

@@ -15,9 +15,10 @@ export function parseSettings(raw: unknown): Settings {
   return settingsSchema.parse(raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {});
 }
 
-export type SectionId = 'general' | 'appearance' | 'models';
+export type SectionId = 'account' | 'general' | 'appearance' | 'models';
 export interface SectionDef { id: SectionId; group: string; label: string; description: string }
 export const SECTIONS: SectionDef[] = [
+  { id: 'account', group: 'Account', label: 'Profile', description: 'Your photo and account details.' },
   { id: 'general', group: 'Preferences', label: 'General', description: 'Everyday behavior of the chat.' },
   { id: 'appearance', group: 'Preferences', label: 'Appearance', description: 'Configure the visual theme and display preferences.' },
   { id: 'models', group: 'AI', label: 'Models & Usage', description: 'How Abstract uses the models you connected.' },

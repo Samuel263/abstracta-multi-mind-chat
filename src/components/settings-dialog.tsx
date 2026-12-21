@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { AppTooltip } from './app-tooltip';
 import * as Dialog from '@radix-ui/react-dialog';
 import { SECTIONS, SETTING_DEFS, matchesQuery, type SectionId, type SettingDef, type Settings } from '@/lib/settings';
@@ -17,6 +17,7 @@ export function useSettings() {
 
 const svg = { width: 15, height: 15, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const;
 const ICONS: Record<SectionId, ReactNode> = {
+  account: <svg {...svg}><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>,
   general: <svg {...svg}><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" /></svg>,
   appearance: <svg {...svg}><path d="M12 22a10 10 0 1 1 10-10c0 2.8-2.2 4-4.5 4H15a2 2 0 0 0-1.4 3.4c.5.6.4 1.2.1 1.7-.4.6-1 .9-1.7.9Z" /><circle cx="7.5" cy="11.5" r="1" /><circle cx="12" cy="7.5" r="1" /><circle cx="16.5" cy="11.5" r="1" /></svg>,
   models: <svg {...svg}><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8Z" /><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8Z" /></svg>,
@@ -60,7 +61,30 @@ function Row({ def, settings }: { def: SettingDef; settings: Settings }) {
   );
 }
 
-export function SettingsDialog() {
+export interface AccountSettingsProps {
+  email?: string; displayName?: string; avatarUrl?: string | null; photoBusy?: boolean; photoError?: string;
+  onAvatarChange?: (file: File) => void; onAvatarRemove?: () => void;
+}
+
+function ProfileCard({ email, displayName = 'Usuario', avatarUrl, photoBusy, photoError, onAvatarChange, onAvatarRemove }: AccountSettingsProps) {
+  const input = useRef<HTMLInputElement>(null);
+  return (
+    <div className="sp-card">
+      <div className="sp-row sp-profile">
+        <div className="sp-photo">{avatarUrl ? <img src={avatarUrl} alt="" /> : displayName.charAt(0).toUpperCase()}</div>
+        <div className="sp-txt"><strong>{displayName}</strong>{email && <small>{email}</small>}</div>
+        <div className="sp-actions">
+          <input ref={input} type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden aria-label="Profile photo" onChange={event => { const file = event.target.files?.[0]; if (file) onAvatarChange?.(file); event.target.value = ''; }} />
+          <button type="button" className="sp-btn" disabled={photoBusy} onClick={() => input.current?.click()}>{photoBusy ? 'Saving…' : 'Change photo'}</button>
+          {avatarUrl && <button type="button" className="sp-btn" disabled={photoBusy} onClick={() => onAvatarRemove?.()}>Remove</button>}
+        </div>
+      </div>
+      {photoError && <p className="sp-error" role="alert">{photoError}</p>}
+    </div>
+  );
+}
+
+export function SettingsDialog(account: AccountSettingsProps = {}) {
   const { open, section, settings, sync } = useSettings();
   const [query, setQuery] = useState('');
   const searching = query.trim().length > 0;
@@ -78,7 +102,9 @@ export function SettingsDialog() {
 
   const results = useMemo(() => SETTING_DEFS.filter(def => matchesQuery(def, query)), [query]);
   const groups = [...new Set(SECTIONS.map(item => item.group))];
-  const note = NOTE[sync];
+  const note = current.id === 'account' && !searching ? undefined : NOTE[sync];
+  const profileMatches = searching && 'profile photo avatar picture account foto perfil'.includes(query.trim().toLowerCase());
+  const total = results.length + (profileMatches ? 1 : 0);
 
   return (
     <Dialog.Root open={open} onOpenChange={next => { if (!next) settingsStore.closePanel(); }}>
@@ -101,14 +127,16 @@ export function SettingsDialog() {
             {searching ? (
               <>
                 <Dialog.Title className="sp-title">Search results</Dialog.Title>
-                <p className="sp-sub">{results.length} {results.length === 1 ? 'setting' : 'settings'} for \u201c{query.trim()}\u201d</p>
-                {results.length ? <div className="sp-card">{results.map(def => <Row key={def.key} def={def} settings={settings} />)}</div> : <p className="sp-empty">No settings match your search.</p>}
+                <p className="sp-sub">{total} {total === 1 ? 'setting' : 'settings'} for \u201c{query.trim()}\u201d</p>
+                {profileMatches && <ProfileCard {...account} />}
+                {results.length > 0 && <div className="sp-card">{results.map(def => <Row key={def.key} def={def} settings={settings} />)}</div>}
+                {total === 0 && <p className="sp-empty">No settings match your search.</p>}
               </>
             ) : (
               <>
                 <Dialog.Title className="sp-title">{current.label}</Dialog.Title>
                 <p className="sp-sub">{current.description}</p>
-                <div className="sp-card">{SETTING_DEFS.filter(def => def.section === current.id).map(def => <Row key={def.key} def={def} settings={settings} />)}</div>
+                {current.id === 'account' ? <ProfileCard {...account} /> : <div className="sp-card">{SETTING_DEFS.filter(def => def.section === current.id).map(def => <Row key={def.key} def={def} settings={settings} />)}</div>}
               </>
             )}
             {note && <p className="sp-note" role="status">{note}</p>}
