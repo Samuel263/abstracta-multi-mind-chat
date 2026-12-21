@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { EyeIcon } from './eye-icon';
 import { apiKeySchema, providerLabel, type ModelOption } from '@/lib/model-providers';
 import { ProviderLogo } from './provider-logo';
+import { ModelPicker } from './model-picker';
 import { modelNameSchema, modelStore, type CustomModel } from '@/lib/model-store';
 import type { DetectResult } from './add-model-dialog';
 
@@ -12,7 +13,6 @@ interface Props {
 }
 type Status = 'idle' | 'loading' | 'ready' | 'error';
 
-const MAX_VISIBLE = 200;
 const DETECT_DELAY_MS = 450;
 
 export function EditModelDialog({ detect, listOptions }: Props) {
@@ -25,7 +25,6 @@ export function EditModelDialog({ detect, listOptions }: Props) {
 
   const [name, setName] = useState('');
   const [chosen, setChosen] = useState<string | null>(null);
-  const [query, setQuery] = useState('');
   const [apiKey, setApiKey] = useState('');
   const [reveal, setReveal] = useState(false);
   const [stored, setStored] = useState<{ status: Status; result: DetectResult | null; problem: string }>({ status: 'idle', result: null, problem: '' });
@@ -37,7 +36,7 @@ export function EditModelDialog({ detect, listOptions }: Props) {
   useEffect(() => {
     attempt.current += 1;
     const current = attempt.current;
-    setApiKey(''); setReveal(false); setQuery(''); setFormError('');
+    setApiKey(''); setReveal(false); setFormError('');
     setKeyCheck({ status: 'idle', result: null, problem: '' });
     const saved = editId ? modelStore.getSnapshot().models.find(item => item.id === editId) : undefined;
     if (!editId || !saved) { setStored({ status: 'idle', result: null, problem: '' }); return; }
@@ -83,10 +82,6 @@ export function EditModelDialog({ detect, listOptions }: Props) {
   const replacingKey = apiKey.trim().length > 0;
   const active = replacingKey ? keyCheck : stored;
   const options: ModelOption[] = active.result?.models ?? [];
-  const filtered = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    return needle ? options.filter(option => option.id.toLowerCase().includes(needle) || option.label.toLowerCase().includes(needle)) : options;
-  }, [options, query]);
 
   const nameCheck = modelNameSchema.safeParse(name);
   const duplicate = !!model && nameCheck.success && modelStore.nameTaken(nameCheck.data, model.id);
@@ -136,17 +131,7 @@ export function EditModelDialog({ detect, listOptions }: Props) {
             {active.status === 'ready' && active.result && (
               <div className="amd-step">
                 <span className="amd-label" id="emd-models-label">Modelo</span>
-                {options.length > 8 && <input className="amd-input amd-search" type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Buscar modelo…" aria-label="Buscar modelo" autoComplete="off" />}
-                <div className="amd-list" role="listbox" aria-labelledby="emd-models-label">
-                  {filtered.slice(0, MAX_VISIBLE).map(option => (
-                    <button key={option.id} type="button" role="option" aria-selected={chosen === option.id} className={`amd-opt${chosen === option.id ? ' sel' : ''}`} onClick={() => { setChosen(option.id); setFormError(''); }}>
-                      <ProviderLogo provider={active.result!.provider} size={18} /><span className="amd-opt-t"><span>{option.label}</span>{option.label !== option.id && <small>{option.id}</small>}</span>
-                      <svg className="amd-ck" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
-                    </button>
-                  ))}
-                  {!filtered.length && <p className="amd-empty">Ningún modelo coincide con tu búsqueda.</p>}
-                  {filtered.length > MAX_VISIBLE && <p className="amd-empty">Mostrando {MAX_VISIBLE} de {filtered.length}. Sigue escribiendo para afinar.</p>}
-                </div>
+                <ModelPicker provider={active.result.provider} models={options} value={chosen} onChange={option => { setChosen(option.id); setFormError(''); }} labelledBy="emd-models-label" disabled={pending} />
               </div>
             )}
             {replacingKey && keyCheck.status === 'ready' && !chosen && <p className="amd-hint">Elige un modelo del nuevo proveedor para continuar.</p>}

@@ -53,7 +53,7 @@ function Control({ def, settings }: { def: SettingDef; settings: Settings }) {
 function Row({ def, settings }: { def: SettingDef; settings: Settings }) {
   const id = `sp-${def.key}`;
   return (
-    <div className="sp-row">
+    <div className={`sp-row${def.control === 'switch' || def.control === 'theme' ? '' : ' stack'}`}>
       <div className="sp-txt"><label id={`${id}-l`} htmlFor={id}>{def.label}</label>{def.description && <small>{def.description}</small>}</div>
       <Control def={def} settings={settings} />
     </div>

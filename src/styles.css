@@ -831,11 +831,27 @@
 .sp-switch i{position:absolute;left:2px;top:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .2s cubic-bezier(.16,1,.3,1)}
 .sp-switch[aria-checked="true"]{background:#2f6df6}.sp-switch[aria-checked="true"] i{transform:translateX(16px)}
 .sp-note{max-width:640px;margin:14px 2px 0;color:var(--muted);font-size:12px}.sp-empty{color:var(--muted)}
+/* Pantallas delgadas: el menú pasa a columna (buscador arriba y secciones como botones iguales),
+   los ajustes con lista se apilan (nombre arriba, selector a todo el ancho) y en móvil ocupa toda la pantalla. */
 @media (max-width:720px){
-  .sp{flex-direction:column}
-  .sp-nav{flex-direction:row;align-items:center;gap:8px;width:auto;padding:10px;overflow-x:auto;overflow-y:hidden;border-right:0;border-bottom:1px solid var(--panel-border)}
-  .sp-search{flex:none;width:150px}.sp-group{flex-direction:row;gap:4px}.sp-group-t{display:none}.sp-item{flex:none}
-  .sp-body{padding:22px 18px}.sp-x{top:8px;right:8px}.sp-row{flex-wrap:wrap}
+  .sp{flex-direction:column;width:calc(100vw - 20px);height:min(680px,calc(100dvh - 20px));border-radius:18px}
+  .sp-nav{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;width:auto;padding:12px 12px 10px;overflow:visible;border-right:0;border-bottom:1px solid var(--panel-border)}
+  .sp-search{flex:1 0 100%;width:100%;height:40px;font-size:16px}
+  .sp-group{display:contents}.sp-group-t{display:none}
+  .sp-item{flex:1 1 96px;justify-content:center;min-width:0;height:38px;padding:0 12px;border:1px solid var(--comp-bd-1);border-radius:19px}
+  .sp-item.on{border-color:transparent}
+  .sp-body{padding:18px 16px calc(24px + env(safe-area-inset-bottom,0px))}
+  .sp-x{top:12px;right:12px;width:36px;height:36px}
+  .sp-title{padding-right:44px;font-size:19px}
+  .sp-sub{margin:4px 0 16px;padding-right:12px}
+  .sp-card{max-width:none}
+  .sp-row{gap:12px;padding:12px 14px}
+  .sp-row.stack{flex-direction:column;align-items:stretch;gap:10px}
+  .sp-row.stack .sp-select{width:100%;min-width:0;height:42px;font-size:16px}
+  .sp-note{max-width:none}
+}
+@media (max-width:520px){
+  .sp{width:100vw;height:100dvh;border:0;border-radius:0}
 }
 @media (prefers-reduced-motion:reduce){.sp,.acc-menu{animation-duration:.01ms!important}.sp-switch,.sp-switch i{transition:none}}
 

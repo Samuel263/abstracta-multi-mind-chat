@@ -202,6 +202,8 @@ export function GalaxyHero({
   const glRef = useRef<HTMLCanvasElement>(null);
   const glBackRef = useRef<HTMLCanvasElement>(null);
   const frontRef = useRef<HTMLCanvasElement>(null);
+  /** Mitad delantera de las órbitas: encima del logo central y debajo de las esferas delanteras. */
+  const ringFrontRef = useRef<HTMLCanvasElement>(null);
   const live = useRef({
     mode,
     provider,
@@ -262,10 +264,12 @@ export function GalaxyHero({
     const cvGb = glBackRef.current;
     const cvL = logoRef.current;
     const cvF = frontRef.current;
-    if (!el || !bg || !cvB || !cvG || !cvGb || !cvF || !cvL) return;
+    const cvR = ringFrontRef.current;
+    if (!el || !bg || !cvB || !cvG || !cvGb || !cvF || !cvL || !cvR) return;
     const cb = cvB.getContext("2d");
     const cf = cvF.getContext("2d");
-    if (!cb || !cf) {
+    const cr = cvR.getContext("2d");
+    if (!cb || !cf || !cr) {
       // Sin canvas no hay animación: la conexión se da por hecha para no bloquear el flujo.
       const id = window.setInterval(() => {
         if (live.current.mode === "connect" && !live.current.done) {
@@ -345,7 +349,7 @@ export function GalaxyHero({
       dpr = Math.min(2, window.devicePixelRatio || 1);
       w = r.width;
       h = r.height;
-      for (const cv of [cvB, cvF]) {
+      for (const cv of [cvB, cvF, cvR]) {
         cv.width = Math.round(w * dpr);
         cv.height = Math.round(h * dpr);
       }
@@ -363,7 +367,8 @@ export function GalaxyHero({
       last = now;
       const b = cb!;
       const f = cf!;
-      for (const c of [b, f]) {
+      const fr = cr!;
+      for (const c of [b, f, fr]) {
         c.setTransform(dpr, 0, 0, dpr, 0, 0);
         c.clearRect(0, 0, w, h);
       }
@@ -444,10 +449,11 @@ export function GalaxyHero({
         const v = gal.toFixed(3);
         bg.style.opacity = v;
         cvB.style.opacity = v;
+        cvR.style.opacity = v;
       }
       const showGalaxy = gal > 0.004;
 
-      for (const c of [b, f]) {
+      for (const c of [b, f, fr]) {
         c.save();
         if (zoom !== 1) {
           c.translate(focus.x, focus.y);
@@ -474,13 +480,15 @@ export function GalaxyHero({
       st.apparentR = sphere ? sphere.r * zoom : 0;
 
       // --- helpers de dibujo 2D -----------------------------------------------------
-      // Órbitas: líneas finas grises, dibujadas siempre debajo de las esferas.
-      const ring = (c: CanvasRenderingContext2D, o: number) => {
+      // Órbitas: líneas finas grises, siempre debajo de las esferas. Cada anillo se dibuja en dos mitades:
+      // la trasera (sin(a) < 0) va debajo del logo central y la delantera (sin(a) ≥ 0) por encima de él,
+      // como la bola que lo rodea; así el anillo interior pasa por detrás y por delante del logo.
+      const ring = (c: CanvasRenderingContext2D, o: number, from: number, to: number) => {
         c.save();
         c.strokeStyle = tone(150, 0.62 - o * 0.07);
         c.lineWidth = Math.max(0.7, 1.05 * S);
         c.beginPath();
-        c.ellipse(cx, cy, ORBIT_FR[o]! * w * ex, ORBIT_FR[o]! * w * 0.34 * S * yf * ex, TILT, 0, TAU);
+        c.ellipse(cx, cy, ORBIT_FR[o]! * w * ex, ORBIT_FR[o]! * w * 0.34 * S * yf * ex, TILT, from, to);
         c.stroke();
         c.restore();
       };
@@ -576,7 +584,10 @@ export function GalaxyHero({
         glow.addColorStop(1, "rgba(255,255,255,0)");
         b.fillStyle = glow;
         b.fillRect(cx - 130 * S, cy - 130 * S, 260 * S, 260 * S);
-        for (let o = ORBIT_FR.length - 1; o >= 0; o--) ring(b, o);
+        for (let o = ORBIT_FR.length - 1; o >= 0; o--) {
+          ring(b, o, Math.PI, TAU);
+          ring(fr, o, 0, Math.PI);
+        }
       }
 
       // --- logo central (shader de degradado fluido) --------------------------------
@@ -645,6 +656,7 @@ export function GalaxyHero({
         drawChip2D(f, sphere.x, sphere.y, sphere.r, providerImage(pv), sphere.alpha);
       b.restore();
       f.restore();
+      fr.restore();
     };
     raf = requestAnimationFrame(frame);
     return () => {
@@ -667,6 +679,7 @@ export function GalaxyHero({
       <canvas ref={backRef} className="gx-canvas" />
       <canvas ref={glBackRef} className="gx-canvas gx-gl" />
       <canvas ref={logoRef} className="gx-logo" />
+      <canvas ref={ringFrontRef} className="gx-canvas" />
       <canvas ref={glRef} className="gx-canvas gx-gl" />
       <canvas ref={frontRef} className="gx-canvas" />
     </div>
