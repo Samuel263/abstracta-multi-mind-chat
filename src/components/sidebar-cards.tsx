@@ -1,8 +1,30 @@
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
 import { modelStore } from '@/lib/model-store';
 import { settingsStore } from '@/lib/settings-store';
+import '@fontsource/unbounded/latin-800.css';
+import MetallicPaint from './metallic-paint/MetallicPaint';
 
 const icon = { width: 17, height: 17, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const;
+
+let webgl2: boolean | undefined;
+function hasWebgl2(): boolean {
+  if (webgl2 === undefined) {
+    try { webgl2 = typeof WebGL2RenderingContext !== 'undefined' && !!document.createElement('canvas').getContext('webgl2'); }
+    catch { webgl2 = false; }
+  }
+  return webgl2;
+}
+
+/** "PLUS" con acabado metálico; sin WebGL2 se muestra como texto dorado. */
+function PlusMark() {
+  return (
+    <span className="sb-plus">
+      {hasWebgl2()
+        ? <span role="img" aria-label="PLUS"><MetallicPaint text="PLUS" fontFamily="Unbounded, sans-serif" fontWeight={800} color="#f2c46b" dispersion={0.15} scale={1} /></span>
+        : <b>PLUS</b>}
+    </span>
+  );
+}
 
 async function share(): Promise<string> {
   const url = window.location.origin;
@@ -35,7 +57,7 @@ export function SidebarCards({ onAction }: { onAction?: () => void }) {
   }, [open]);
 
   const cards: { id: string; title: string; text: string; icon: ReactNode; run: () => void }[] = [
-    { id: 'model', title: 'Conecta un modelo', text: 'Usa tu propia API key', icon: <svg {...icon}><path d="M13 2 4 14h6l-1 8 9-12h-6z" /></svg>, run: () => { modelStore.openAdd(); onAction?.(); } },
+    { id: 'plus', title: 'Desbloquea el máximo potencial', text: '', icon: <PlusMark />, run: () => { modelStore.openAdd(); onAction?.(); } },
     { id: 'look', title: 'Personaliza Abstract', text: 'Tema, fuente y tamaño', icon: <svg {...icon}><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12" /><circle cx="16" cy="6" r="2" /><circle cx="10" cy="12" r="2" /><circle cx="18" cy="18" r="2" /></svg>, run: () => { settingsStore.openPanel('appearance'); onAction?.(); } },
     { id: 'share', title: 'Compartir Abstract', text: status || 'Invita a alguien a probarlo', icon: <svg {...icon}><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" /><path d="M19 16v5M16.5 18.5h5" /></svg>, run: () => { void share().then(setStatus); } },
   ];
@@ -55,8 +77,8 @@ export function SidebarCards({ onAction }: { onAction?: () => void }) {
       onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}>
       {cards.map((card, index) => (
         <button key={card.id} type="button" className={`sb-card sb-card-${card.id}`} style={{ '--i': index } as CSSProperties} onClick={card.run}>
-          <span className="sb-card-txt"><strong>{card.title}</strong><small aria-live="polite">{card.text}</small></span>
-          <span className="sb-card-ic">{card.icon}</span>
+          <span className="sb-card-txt"><strong>{card.title}</strong>{card.text && <small aria-live="polite">{card.text}</small>}</span>
+          {card.id === 'plus' ? card.icon : <span className="sb-card-ic">{card.icon}</span>}
         </button>
       ))}
     </div>
