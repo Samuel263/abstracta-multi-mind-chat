@@ -10,6 +10,7 @@ import { EditModelDialog } from "./edit-model-dialog";
 import { SettingsDialog, useSettings } from "./settings-dialog";
 import * as Menu from "@radix-ui/react-dropdown-menu";
 import { settingsStore } from "@/lib/settings-store";
+import { notificationState, requestNotificationPermission } from "@/lib/notifications";
 import { AppTooltip } from "./app-tooltip";
 import { initDomTooltips } from "@/lib/dom-tooltip";
 
@@ -149,6 +150,15 @@ function StreamingMessage({ text }: { text: string }) {
 const NO_SUGGESTIONS: ChatSuggestion[] = [];
 function MainPanel(props: ChatProps) {
   const { settings } = useSettings();
+  const [permission, setPermission] = useState(notificationState);
+  const notifying = settings.notifyOnComplete && permission === 'granted';
+  // Con las notificaciones ya activas el aviso sobra: se cierra con su propia animación.
+  useEffect(() => { if (notifying) document.getElementById('noticeX')?.click(); }, [notifying]);
+  async function enableNotifications() {
+    const result = await requestNotificationPermission();
+    setPermission(result);
+    if (result === 'granted') settingsStore.update({ notifyOnComplete: true });
+  }
   const [draft, setDraft] = useState('');
   const scrollRef = useRef<HTMLDivElement>(null);
   const sending = useRef(false);
@@ -231,7 +241,7 @@ function MainPanel(props: ChatProps) {
         <span className="nt"><span className="nt-l">{"Recibe una notificación cuando Abstract termine"}</span><span className="nt-s">{"Avisarme al terminar"}</span></span>
         <svg className="nic nic-i" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
         <span className="nspace"></span>
-        <button className="act" type="button" disabled title="Las notificaciones aún no están disponibles en el modo de prueba">{"Próximamente"}</button>
+        <button className="act" type="button" disabled={permission === 'denied' || permission === 'unsupported'} title={permission === 'denied' ? 'Permite las notificaciones en los ajustes del sitio del navegador' : permission === 'unsupported' ? 'En iPhone o iPad, agrega Abstract a la pantalla de inicio' : undefined} onClick={() => void enableNotifications()}>{permission === 'denied' ? 'Bloqueadas' : permission === 'unsupported' ? 'No disponible' : 'Activar'}</button>
         <AppTooltip content="Cerrar"><button className="x" id="noticeX" type="button" aria-label="Cerrar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></AppTooltip>
       </div>
       <div className="ring"></div>

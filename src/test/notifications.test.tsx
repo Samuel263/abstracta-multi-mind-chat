@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SettingsDialog } from '@/components/settings-dialog';
+import { ChatInterface } from '@/components/chat-interface';
 import { shouldNotify } from '@/lib/notifications';
 import { settingsStore } from '@/lib/settings-store';
 
@@ -37,5 +38,14 @@ describe('Notificaciones', () => {
     expect(shouldNotify(base, false)).toBe(true);
     expect(shouldNotify({ ...base, notifyWhen: 'always' }, true)).toBe(true);
     expect(shouldNotify({ ...base, notifyOnComplete: false }, false)).toBe(false);
+  });
+  it('el aviso sobre el composer activa las notificaciones y se cierra', async () => {
+    stubNotification('default', 'granted');
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    HTMLElement.prototype.animate = vi.fn(() => ({ finished: Promise.resolve() }) as unknown as Animation);
+    render(<ChatInterface />);
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Activar' })); });
+    expect(settingsStore.get().notifyOnComplete).toBe(true);
+    expect(document.getElementById('notice')?.style.display).toBe('none');
   });
 });
