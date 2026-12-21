@@ -916,3 +916,10 @@
 
 /* Mismo peso que los chats (que heredan el normal) en workspace, New chat y el resto de la navegación. */
 .sidebar :is(.ws,.new-conv,.nav-item),.sidebar :is(.ws,.new-conv,.nav-item) span{font-weight:400}
+
+/* Títulos largos en la barra lateral: cortados en reposo; al pasar el cursor se deslizan hasta el final. */
+.chats-item .chat-title>span{padding:0;overflow:visible}
+.chats-item:is(:hover,:focus-visible) .chat-title[data-long]{text-overflow:clip}
+.chats-item:is(:hover,:focus-visible) .chat-title[data-long]>span{display:inline-block;animation:titleSlide var(--slide) linear .35s forwards}
+@keyframes titleSlide{to{transform:translateX(var(--shift))}}
+@media (prefers-reduced-motion:reduce){.chats-item .chat-title>span{animation-timing-function:step-end!important}}

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { initializeInterface } from "./chat-interactions";
+import { SlidingTitle, measureTitle } from "./sliding-title";
 import { DotLoader } from "./dot-loader";
 import { MessageMarkdown } from "./message-markdown";
 import { AddModelDialog, type DetectResult } from "./add-model-dialog";
@@ -106,7 +107,7 @@ function Sidebar(props: ChatProps) {
       <span>{"Chats"}</span>
     </div>
     {props.generating && props.generating.chatId === null && <button type="button" className="chat chats-item sk-row" onClick={() => { props.onNew?.(); closeSidebarOnMobile(); }}><span>{props.generating.text.slice(0, 60)}</span><DotLoader /></button>}
-    {(props.chats ?? []).map(chat => <AppTooltip key={chat.id} content={chat.title} side="right" delay={500} onlyWhenTruncated><button type="button" className={`chat chats-item sk-row${props.activeId === chat.id ? ' active' : ''}`} onClick={() => { props.onSelect?.(chat.id); closeSidebarOnMobile(); }}><span>{chat.title}</span>{props.generating?.chatId === chat.id && <DotLoader />}</button></AppTooltip>)}
+    {(props.chats ?? []).map(chat => <button key={chat.id} type="button" onPointerEnter={e => measureTitle(e.currentTarget)} onFocus={e => measureTitle(e.currentTarget)} className={`chat chats-item sk-row${props.activeId === chat.id ? ' active' : ''}`} onClick={() => { props.onSelect?.(chat.id); closeSidebarOnMobile(); }}><SlidingTitle text={chat.title} />{props.generating?.chatId === chat.id && <DotLoader />}</button>)}
     {!props.chats?.length && !props.generating && <p className="empty-list">Sin chats todavía</p>}
     {props.hasMoreChats && <button className="auth-text-button" onClick={props.onMoreChats}>Más chats</button>}
 
