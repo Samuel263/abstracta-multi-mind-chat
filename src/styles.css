@@ -945,6 +945,11 @@
 .login-submit:disabled{opacity:.38;cursor:default}
 .login-switch{margin:18px 0 0;text-align:center;font-size:14px;color:var(--muted)}
 .login-switch button{padding:0;border:0;background:none;color:var(--text);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.login-google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:46px;border:1px solid var(--comp-bd-1);border-radius:12px;background:none;color:var(--text);font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background-color .16s ease,opacity .16s ease}
+.login-google:hover:not(:disabled){background:var(--hov)}
+.login-google:disabled{opacity:.38;cursor:default}
+.login-or{display:flex;align-items:center;gap:12px;margin:18px 0;color:var(--muted);font-size:12.5px}
+.login-or::before,.login-or::after{content:"";flex:1;height:1px;background:var(--comp-bd-1)}
 .login-logo{display:block;width:44px;aspect-ratio:1728/1498;margin:0 auto 20px;background:var(--text);-webkit-mask:url(/logo-mask.svg) center/contain no-repeat;mask:url(/logo-mask.svg) center/contain no-repeat}
 
 /* La pantalla de carga va siempre centrada, sin los márgenes de las pantallas con tarjeta (en móvil la subían). */
