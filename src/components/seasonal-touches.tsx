@@ -1,6 +1,7 @@
 import { useEffect, useRef, type RefObject } from 'react';
+import { frostPixels } from '@/lib/frost';
 
-/** Aleatorio con semilla: la escarcha «congelada» es siempre la misma. */
+/** Aleatorio con semilla: el montón inicial es siempre el mismo. */
 function seeded(seed: number) {
   return () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 }
@@ -39,78 +40,16 @@ function useHostCanvas(ref: RefObject<HTMLCanvasElement | null>, mount: (canvas:
 
 /* ───────────── Escarcha ───────────── */
 
-/** Cristal de hielo: aguja quebrada con ramas a 60°, como en el hielo real. */
-function crystal(ctx: CanvasRenderingContext2D, random: () => number, x: number, y: number, angle: number, length: number, width: number, depth: number) {
-  const steps = Math.max(2, Math.round(length / 5));
-  let px = x, py = y, heading = angle;
-  for (let i = 1; i <= steps; i += 1) {
-    heading += (random() - 0.5) * 0.22;
-    const nx = px + Math.cos(heading) * (length / steps), ny = py + Math.sin(heading) * (length / steps);
-    ctx.lineWidth = width * (1 - (i / steps) * 0.7);
-    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(nx, ny); ctx.stroke();
-    if (depth > 0) {
-      for (const side of [-1, 1]) {
-        if (random() < 0.7) crystal(ctx, random, nx, ny, heading + side * (Math.PI / 3), length * (1 - i / (steps + 1)) * (0.25 + random() * 0.25), width * 0.6, depth - 1);
-      }
-    }
-    px = nx; py = ny;
-  }
-}
-
-/** Una placa de escarcha que crece desde la esquina (cx, cy) hacia dentro (dx, dy = ±1). */
-function frostCorner(ctx: CanvasRenderingContext2D, seed: number, cx: number, cy: number, dx: number, dy: number, reach: number) {
-  const random = seeded(seed);
-  const haze = ctx.createRadialGradient(cx, cy, 0, cx, cy, reach * 1.5);
-  haze.addColorStop(0, 'rgba(255,255,255,.2)'); haze.addColorStop(0.45, 'rgba(255,255,255,.07)'); haze.addColorStop(1, 'rgba(255,255,255,0)');
-  ctx.globalCompositeOperation = 'source-over';
-  ctx.fillStyle = haze; ctx.fillRect(cx - reach * 1.5, cy - reach * 1.5, reach * 3, reach * 3);
-
-  // Núcleo denso: muchas agujas cortas pegadas a los dos bordes.
-  for (let i = 0; i < reach * 1.5; i += 1) {
-    const along = random() ** 2.2 * reach * 1.25, horizontal = random() < 0.55;
-    const x = cx + dx * (horizontal ? along : random() * 4), y = cy + dy * (horizontal ? random() * 4 : along * 0.75);
-    const toward = Math.atan2(dy * (horizontal ? 1 : random()), dx * (horizontal ? random() : 1));
-    const fade = 1 - along / (reach * 1.35);
-    ctx.globalAlpha = 0.12 + fade * 0.4 * random();
-    crystal(ctx, random, x, y, toward + (random() - 0.5) * 1.1, 3 + random() * reach * 0.3 * fade, 0.75, fade > 0.45 ? 2 : 1);
-  }
-  // Grano helado que se dispersa y desaparece.
-  for (let i = 0; i < reach * 13; i += 1) {
-    const distance = -Math.log(1 - random() * 0.97) * reach * 0.55, angle = random() * (Math.PI / 2);
-    ctx.globalAlpha = Math.max(0, 1 - distance / (reach * 2)) * (0.15 + random() * 0.55);
-    ctx.beginPath();
-    ctx.arc(cx + dx * Math.cos(angle) * distance * 1.35, cy + dy * Math.sin(angle) * distance, 0.25 + random() ** 3 * 0.9, 0, TAU);
-    ctx.fill();
-  }
-  // Plumas finas que bajan desde el borde horizontal.
-  for (let along = 6; along < reach * 2.6; along += 4 + random() * 11) {
-    ctx.globalAlpha = Math.max(0, 1 - along / (reach * 2.6)) * 0.55;
-    crystal(ctx, random, cx + dx * along, cy, Math.atan2(dy, dx * (random() - 0.3) * 0.8), 4 + random() * 15, 0.7, 1);
-  }
-  ctx.globalAlpha = 1;
-}
-
 function paintFrost(canvas: HTMLCanvasElement, host: HTMLElement) {
   const width = host.offsetWidth - 2, height = host.offsetHeight - 2;
   const ctx = fit(canvas, width, height);
   if (!ctx) return () => {};
-  const color = getComputedStyle(canvas).color;
-  const radius = Math.min(height / 2, parseFloat(getComputedStyle(host).borderTopLeftRadius) || 0);
-  const reach = Math.min(96, width * 0.2);
-  ctx.beginPath(); ctx.roundRect(0, 0, width, height, radius); ctx.clip();
-  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineCap = 'round';
-  frostCorner(ctx, 41, width, 0, -1, 1, reach);
-  frostCorner(ctx, 97, 0, height, 1, -1, reach * 0.66);
-  // Borde escarchado: brilla en las esquinas heladas.
-  for (const [x, y, size] of [[width, 0, reach * 2.4], [0, height, reach * 1.5]] as const) {
-    const rim = ctx.createRadialGradient(x, y, 0, x, y, size);
-    rim.addColorStop(0, color); rim.addColorStop(1, 'transparent');
-    ctx.strokeStyle = rim; ctx.lineWidth = 2.2; ctx.globalAlpha = 0.55;
-    ctx.beginPath(); ctx.roundRect(0, 0, width, height, radius); ctx.stroke();
-  }
-  // El tinte blanco del halo toma el color de la escarcha (importa en el tema claro).
-  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-in';
-  ctx.fillStyle = color; ctx.fillRect(0, 0, width, height);
+  const { data, w, h } = frostPixels({
+    width, height, scale: canvas.width / width,
+    radius: parseFloat(getComputedStyle(host).borderTopLeftRadius) || 0,
+    light: document.documentElement.getAttribute('data-theme') === 'light',
+  });
+  ctx.putImageData(new ImageData(data, w, h), 0, 0);
   return () => {};
 }
 

@@ -1030,7 +1030,7 @@
 @media (prefers-reduced-motion:reduce){.sb-cards::before{transition:none}}
 
   /* ═════════ Seasonal touches: escarcha en el composer y nieve que se acumula ═════════ */
-  :root{--snow:#f2f7fd;--snow-shade:#b9cbe0;--frost:#d8e6f7}
-  :root[data-theme="light"]{--snow:#a9c4e2;--snow-shade:#86a6cb;--frost:#5e86b3}
+  :root{--snow:#f2f7fd;--snow-shade:#b9cbe0}
+  :root[data-theme="light"]{--snow:#a9c4e2;--snow-shade:#86a6cb}
   .snowfall{position:absolute;left:-1px;top:-191px;z-index:2;pointer-events:none;color:var(--snow)}
-  .frost{position:absolute;left:0;top:0;pointer-events:none;color:var(--frost);opacity:.85}
+  .frost{position:absolute;left:0;top:0;pointer-events:none;}
