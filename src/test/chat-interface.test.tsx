@@ -80,14 +80,14 @@ describe('Imported React interface', () => {
     expect(button).not.toHaveClass('ready');
   });
 
-  it('renders markdown in assistant and user messages', () => {
+  it('renders markdown in assistant messages and keeps user text literal', () => {
     render(<ChatInterface activeId="c" chats={[{ id: 'c', title: 'Chat' }]} messages={[
       { id: '1', role: 'user', content: 'Quiero **negrita** y `código`' },
       { id: '2', role: 'assistant', content: '# Título\n\n- uno\n- dos\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\n```js\nconst x = 1;\n```' },
     ]} />);
     act(() => { vi.advanceTimersByTime(3500); });
-    expect(document.querySelector('.bubble strong')).toHaveTextContent('negrita');
-    expect(document.querySelector('.bubble code')).toHaveTextContent('código');
+    expect(document.querySelector('.bubble strong')).toBeNull();
+    expect(document.querySelector('.bubble')).toHaveTextContent('Quiero **negrita** y `código`');
     expect(document.querySelector('.msg h1')).toHaveTextContent('Título');
     expect(document.querySelectorAll('.msg li')).toHaveLength(2);
     expect(document.querySelector('.msg .md-table table td')).toHaveTextContent('1');
@@ -118,18 +118,15 @@ describe('Imported React interface', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Pensando…');
   });
 
-  it('keeps existing words stable and fades only newly streamed words', () => {
-    const view = render(<ChatInterface pendingText="Hola" pending streamingText="Hola" />);
+  it('renders markdown progressively while the answer streams', () => {
+    const view = render(<ChatInterface pendingText="Hola" pending streamingText={'Hola **mun'} />);
     act(() => { vi.advanceTimersByTime(3500); });
-    const first = document.querySelector('.stream-token');
-    expect(first).toHaveTextContent('Hola');
     expect(screen.queryByRole('status')).toBeNull();
-    view.rerender(<ChatInterface pendingText="Hola" pending streamingText="Hola mundo" />);
-    const words = document.querySelectorAll('.stream-token');
-    expect(words).toHaveLength(2);
-    expect(words[0]).toBe(first);
-    expect(words[1]).toHaveTextContent('mundo');
-    expect(words[1]).toHaveClass('stream-token');
+    expect(document.querySelector('.streaming-msg strong')).toBeNull();
+    view.rerender(<ChatInterface pendingText="Hola" pending streamingText={'Hola **mundo**\n\n- uno\n\n```js\nconst x'} />);
+    expect(document.querySelector('.streaming-msg strong')).toHaveTextContent('mundo');
+    expect(document.querySelectorAll('.streaming-msg li')).toHaveLength(1);
+    expect(document.querySelector('.streaming-msg pre code')).toHaveTextContent('const x');
   });
 
   it('offers a shapes icon and "Add provider" without a provider, with no sparkles icon', () => {

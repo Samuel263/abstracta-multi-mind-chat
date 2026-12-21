@@ -65,13 +65,21 @@ function Titlebar({ workspaceName }: { workspaceName: string }) { return (<heade
     <div className="tb" style={{"right": "10px"} as CSSProperties}><svg width="17" height="17" viewBox="0 0 24 24" fill="none" style={{"color": "var(--tb-ic)"} as CSSProperties}><path d="M2 12C2 8.3109 2 6.46633 2.81382 5.1588C3.1149 4.67505 3.48891 4.2543 3.91891 3.91557C5.08116 3.00003 6.72077 3.00003 10 3.00003H14C17.2792 3.00003 18.9188 3.00003 20.0811 3.91557C20.5111 4.2543 20.8851 4.67505 21.1862 5.1588C22 6.46633 22 8.3109 22 12C22 15.6892 22 17.5337 21.1862 18.8413C20.8851 19.325 20.5111 19.7458 20.0811 20.0845C18.9188 21 17.2792 21 14 21H10C6.72077 21 5.08116 21 3.91891 20.0845C3.48891 19.7458 3.1149 19.325 2.81382 18.8413C2 17.5337 2 15.6892 2 12Z" stroke="currentColor" strokeWidth="1.6"></path><path d="M14.5 3.00003L14.5 21" stroke="currentColor" strokeLinejoin="round" strokeWidth="1.6"></path><path d="M18 7.00006H19M18 10.0001H19" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.6"></path></svg></div>
   </header>); }
 
+/** En móvil el sidebar es un panel superpuesto: al elegir algo se cierra (misma clase que usa chat-interactions.js). */
+function closeSidebarOnMobile() {
+  if (typeof window === 'undefined' || !window.matchMedia('(max-width:820px)').matches) return;
+  document.querySelector('.app')?.classList.add('sb-closed');
+  document.getElementById('sidebar')?.setAttribute('aria-hidden', 'true');
+  document.getElementById('sbToggle')?.setAttribute('aria-expanded', 'false');
+}
+
 function Sidebar(props: ChatProps) { return (<aside className="sidebar" id="sidebar"><div className="sb-in">
     <div className="ws sk-row">
       <div className="wi">{(props.workspaceName ?? "Mi workspace").charAt(0).toUpperCase()}</div>
       <span className="wn">{props.workspaceName ?? "Mi workspace"}</span>
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" style={{"flex": "none", "color": "var(--ic-chev)"} as CSSProperties}><path d="M18 14C18 14 13.5811 19 12 19C10.4188 19 6 14 6 14" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.9"></path><path d="M18 9.99996C18 9.99996 13.5811 5.00001 12 5C10.4188 4.99999 6 10 6 10" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.9"></path></svg>
     </div>
-    <div className="new-conv sk-row" role="button" tabIndex={0} onClick={props.onNew} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); props.onNew?.(); } }}>
+    <div className="new-conv sk-row" role="button" tabIndex={0} onClick={() => { props.onNew?.(); closeSidebarOnMobile(); }} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); props.onNew?.(); closeSidebarOnMobile(); } }}>
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" style={{"color": "var(--ic-new)", "margin": "0 1px 0 1px"} as CSSProperties}><path d="M12.001 4.00101V20.001" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.9"></path><path d="M20.001 12.001L4.00098 12.001" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.9"></path></svg>
       <span>{"New Conversation"}</span>
     </div>
@@ -92,7 +100,7 @@ function Sidebar(props: ChatProps) { return (<aside className="sidebar" id="side
     <div className="section sk-row" style={{"--skw": "40px"} as CSSProperties}>
       <span>{"Chats"}</span>
     </div>
-    {(props.chats ?? []).map(chat => <AppTooltip key={chat.id} content={chat.title} side="right" delay={500} onlyWhenTruncated><button type="button" className={`chat chats-item sk-row${props.activeId === chat.id ? ' active' : ''}`} onClick={() => props.onSelect?.(chat.id)}><span>{chat.title}</span></button></AppTooltip>)}
+    {(props.chats ?? []).map(chat => <AppTooltip key={chat.id} content={chat.title} side="right" delay={500} onlyWhenTruncated><button type="button" className={`chat chats-item sk-row${props.activeId === chat.id ? ' active' : ''}`} onClick={() => { props.onSelect?.(chat.id); closeSidebarOnMobile(); }}><span>{chat.title}</span></button></AppTooltip>)}
     {!props.chats?.length && <p className="empty-list">Sin chats todavía</p>}
     {props.hasMoreChats && <button className="auth-text-button" onClick={props.onMoreChats}>Más chats</button>}
 
@@ -124,8 +132,8 @@ function Sidebar(props: ChatProps) { return (<aside className="sidebar" id="side
   </div></aside>); }
 
 function StreamingMessage({ text }: { text: string }) {
-  const tokens = text.split(/(\s+)/);
-  return <div className="msg streaming-msg"><div className="real streaming-text">{tokens.map((token, index) => <span key={index} className={/^\s+$/.test(token) ? undefined : 'stream-token'}>{token}</span>)}</div></div>;
+  // El markdown se aplica sobre el texto parcial mientras llega; react-markdown tolera bloques sin cerrar.
+  return <div className="msg streaming-msg"><div className="real streaming-text"><MessageMarkdown text={text} /></div></div>;
 }
 
 const NO_SUGGESTIONS: ChatSuggestion[] = [];
@@ -159,8 +167,8 @@ function MainPanel(props: ChatProps) {
       <h1 className="home-title" id="homeTitle"></h1>
     </div>
     <div className="scroll" id="scroll" ref={scrollRef}><div className="col">
-      {(props.messages ?? []).map(message => <div key={message.id} className={message.role === 'user' ? 'bubble' : 'msg'}><div className="real"><MessageMarkdown text={message.content} /></div></div>)}
-      {props.pendingText && <div className="bubble"><div className="real"><MessageMarkdown text={props.pendingText} /></div></div>}
+      {(props.messages ?? []).map(message => <div key={message.id} className={message.role === 'user' ? 'bubble' : 'msg'}><div className="real">{message.role === 'user' ? <div className="plain-text">{message.content}</div> : <MessageMarkdown text={message.content} />}</div></div>)}
+      {props.pendingText && <div className="bubble"><div className="real"><div className="plain-text">{props.pendingText}</div></div></div>}
       {props.notice && <div role="status" className="msg fallback-notice">{props.notice}</div>}
       {props.streamingText && <StreamingMessage text={props.streamingText} />}
       {props.pending && !props.streamingText && <div role="status" className="msg">Pensando…</div>}

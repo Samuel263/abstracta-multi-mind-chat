@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactElement, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
 import * as T from "@radix-ui/react-tooltip";
 
 interface AppTooltipProps {
@@ -13,6 +13,11 @@ interface AppTooltipProps {
   disabled?: boolean;
   /** Solo se muestra si el texto del disparador quedó cortado con «…» (p. ej. títulos de chats). */
   onlyWhenTruncated?: boolean;
+}
+
+const MOBILE_QUERY = "(max-width: 820px), (hover: none)";
+function isMobile() {
+  return typeof window !== "undefined" && !!window.matchMedia && window.matchMedia(MOBILE_QUERY).matches;
 }
 
 /** ¿Alguna parte del elemento (él o sus hijos) tiene más texto del que cabe? */
@@ -34,7 +39,14 @@ export function AppTooltip({
 }: AppTooltipProps) {
   const trigger = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
-  if (disabled || content === "" || content == null) return children;
+  const [mobile, setMobile] = useState(() => isMobile());
+  useEffect(() => {
+    const mq = window.matchMedia(MOBILE_QUERY);
+    const on = () => setMobile(mq.matches);
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  if (mobile || disabled || content === "" || content == null) return children;
   return (
     <T.Provider delayDuration={delay} skipDelayDuration={150}>
       <T.Root

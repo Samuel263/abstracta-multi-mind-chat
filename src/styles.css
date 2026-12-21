@@ -895,3 +895,6 @@
 @media (max-width:520px){.gx{margin:0 -20px}}
 .amd-wide:focus,.amd-wide:focus-visible{outline:none}
 .amd-wide .amd-desc{font-size:13px;letter-spacing:-.25px}
+
+.plain-text{white-space:pre-wrap;overflow-wrap:anywhere;font-weight:inherit}
+.streaming-text .md{white-space:normal}
