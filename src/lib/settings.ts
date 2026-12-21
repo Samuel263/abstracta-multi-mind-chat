@@ -8,6 +8,8 @@ export const settingsSchema = z.object({
   showNameInGreeting: z.boolean().catch(true),
   enterToSend: z.boolean().catch(true),
   autoFailover: z.boolean().catch(true),
+  notifyOnComplete: z.boolean().catch(false),
+  notifyWhen: z.enum(['background', 'always']).catch('background'),
 });
 export type Settings = z.infer<typeof settingsSchema>;
 export const DEFAULT_SETTINGS: Settings = settingsSchema.parse({});
@@ -37,6 +39,10 @@ export interface SettingDef {
 export const SETTING_DEFS: SettingDef[] = [
   { key: 'showNameInGreeting', section: 'general', label: 'Use my name in greetings', description: 'The home screen can greet you by your first name.', keywords: 'welcome hello home name', control: 'switch' },
   { key: 'enterToSend', section: 'general', label: 'Send with Enter', description: 'Turn off to send with Ctrl/\u2318 + Enter and use Enter for new lines.', keywords: 'keyboard shortcut return newline submit', control: 'switch' },
+  { key: 'notifyOnComplete', section: 'general', label: 'Notify me when a reply is ready', description: 'Get a system notification when the AI finishes, while Abstract is open.', keywords: 'notification alert notificaciones aviso push', control: 'switch' },
+  { key: 'notifyWhen', section: 'general', label: 'When to notify', keywords: 'notification background always notificaciones', control: 'select', options: [
+    { value: 'background', label: 'Only when I\u2019m away' }, { value: 'always', label: 'Always' },
+  ] },
   { key: 'theme', section: 'appearance', label: 'Theme', keywords: 'dark light system mode color', control: 'theme' },
   { key: 'font', section: 'appearance', label: 'Font', keywords: 'typeface serif mono system', control: 'select', options: [
     { value: 'default', label: 'Inter' }, { value: 'system', label: 'System UI' }, { value: 'serif', label: 'Serif' }, { value: 'mono', label: 'Monospace' },

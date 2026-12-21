@@ -3,6 +3,7 @@ import { AppTooltip } from './app-tooltip';
 import * as Dialog from '@radix-ui/react-dialog';
 import { SECTIONS, SETTING_DEFS, matchesQuery, type SectionId, type SettingDef, type Settings } from '@/lib/settings';
 import { settingsStore, type SyncState } from '@/lib/settings-store';
+import { notificationState, requestNotificationPermission } from '@/lib/notifications';
 
 const NOTE: Partial<Record<SyncState, string>> = {
   synced: 'Saved to your account.',
@@ -51,12 +52,32 @@ function Control({ def, settings }: { def: SettingDef; settings: Settings }) {
   );
 }
 
+/** El permiso es de cada dispositivo, aunque el ajuste se sincronice con la cuenta. */
+function NotificationControl({ settings }: { settings: Settings }) {
+  const [permission, setPermission] = useState(notificationState);
+  const on = settings.notifyOnComplete && permission === 'granted';
+  async function toggle() {
+    if (on) { settingsStore.update({ notifyOnComplete: false }); return; }
+    const result = await requestNotificationPermission();
+    setPermission(result);
+    if (result === 'granted') settingsStore.update({ notifyOnComplete: true });
+  }
+  return <button type="button" role="switch" id="sp-notifyOnComplete" aria-checked={on} aria-labelledby="sp-notifyOnComplete-l" className="sp-switch" disabled={permission === 'unsupported' || permission === 'denied'} onClick={() => void toggle()}><i /></button>;
+}
+
+function notificationHint(): string {
+  const permission = notificationState();
+  if (permission === 'denied') return ' Blocked in this browser: allow notifications in the site settings.';
+  if (permission === 'unsupported') return ' Not supported here. On iPhone or iPad, add Abstract to the Home Screen first.';
+  return '';
+}
+
 function Row({ def, settings }: { def: SettingDef; settings: Settings }) {
   const id = `sp-${def.key}`;
   return (
     <div className={`sp-row${def.control === 'switch' || def.control === 'theme' ? '' : ' stack'}`}>
-      <div className="sp-txt"><label id={`${id}-l`} htmlFor={id}>{def.label}</label>{def.description && <small>{def.description}</small>}</div>
-      <Control def={def} settings={settings} />
+      <div className="sp-txt"><label id={`${id}-l`} htmlFor={id}>{def.label}</label>{def.description && <small>{def.description}{def.key === 'notifyOnComplete' && notificationHint()}</small>}</div>
+      {def.key === 'notifyOnComplete' ? <NotificationControl settings={settings} /> : <Control def={def} settings={settings} />}
     </div>
   );
 }

@@ -42,3 +42,15 @@ self.addEventListener('fetch', event => {
   // Los archivos de /assets/ llevan un hash en el nombre: si cambian, cambia la URL.
   if (url.pathname.startsWith('/assets/')) event.respondWith(fromCache(request));
 });
+
+// Clic en "Tu respuesta está lista": enfoca la app abierta (sin recargarla) o la abre en ese chat.
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const { url = '/', chatId } = event.notification.data || {};
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async clients => {
+    const client = clients[0];
+    if (!client) return self.clients.openWindow(url);
+    await client.focus();
+    client.postMessage({ type: 'open-chat', chatId });
+  }));
+});

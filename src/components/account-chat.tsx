@@ -14,6 +14,7 @@ import { streamModelMessage } from '@/lib/chat-stream';
 import { loadSavedModels, saveCloudModel, updateCloudModel, loadSavedModelOptions, selectCloudModel, deleteCloudModel, importBrowserModels } from '@/lib/saved-models.functions';
 import { modelStore } from '@/lib/model-store';
 import { settingsStore } from '@/lib/settings-store';
+import { notifyReplyReady, shouldNotify } from '@/lib/notifications';
 import { loadUserSettings, saveUserSettings } from '@/lib/user-settings.functions';
 import { birthdaySchema, isChatId, needsBirthday, type ChatMessage, type ChatSummary } from '@/lib/chat-rules';
 import { ChatInterface } from './chat-interface';
@@ -31,6 +32,8 @@ export function AccountChat() {
   // El chat abierto sale de la URL (/c/:chatId): enlazable, con historial del navegador y sin estado duplicado.
   const { chatId } = useParams({ strict: false }) as { chatId?: string };
   const active = isChatId(chatId) ? chatId : null;
+  const activeRef = useRef(active);
+  activeRef.current = active;
   const [validation, setValidation] = useState('');
   const [streamingText, setStreamingText] = useState('');
   const [notice, setNotice] = useState('');
@@ -74,6 +77,17 @@ export function AccountChat() {
     void settingsStore.connect({ load: () => loadSettingsFn(), save: settings => saveSettingsFn({ data: settings }) });
     return () => settingsStore.disconnect();
   }, [userId, loadSettingsFn, saveSettingsFn]);
+  // Clic en una notificación mostrada por el service worker.
+  useEffect(() => {
+    const worker = navigator.serviceWorker;
+    if (!worker) return;
+    function onMessage(event: MessageEvent<{ type?: string; chatId?: unknown }>) {
+      const id = event.data?.chatId;
+      if (event.data?.type === 'open-chat' && typeof id === 'string' && isChatId(id)) void navigate({ to: '/c/$chatId', params: { chatId: id } });
+    }
+    worker.addEventListener('message', onMessage);
+    return () => worker.removeEventListener('message', onMessage);
+  }, [navigate]);
   const [generating, setGenerating] = useState<{ chatId: string | null; text: string } | null>(null);
   const abort = useRef<AbortController | null>(null);
   const partial = useRef('');
@@ -86,6 +100,7 @@ export function AccountChat() {
       setStreamingText(''); setNotice('');
       // Las sugerencias anteriores ya no aplican a la conversación que va a cambiar.
       if (active) cache.setQueryData<SuggestionsResult>(['suggestions', active], old => ({ available: old?.available ?? true, suggestions: [] }));
+      return { chatId: active };
     },
     mutationFn: async (text: string) => {
       const signal = abort.current?.signal;
@@ -118,8 +133,12 @@ export function AccountChat() {
       if (abort.current?.signal.aborted) for (const key of ['chats', 'messages', 'suggestions']) void cache.invalidateQueries({ queryKey: [key] });
     },
     onSettled: () => setGenerating(null),
-    onSuccess: async result => {
+    onSuccess: async (result, text, origin) => {
       const id = result.conversationId;
+      // No se avisa si el usuario detuvo la respuesta.
+      if (!abort.current?.signal.aborted && shouldNotify(settingsStore.get(), activeRef.current === origin?.chatId)) {
+        void notifyReplyReady({ chatId: id, prompt: text, onOpen: () => void navigate({ to: '/c/$chatId', params: { chatId: id } }) });
+      }
       // En segundo plano: la IA propone los siguientes pasos, se guardan y aparecen como chips sin bloquear nada.
       // Primer mensaje de un chat nuevo: la IA le pone nombre y queda guardado (sustituye al provisional).
       if (result.isNewChat) void generateTitleFn({ data: { conversationId: id, modelId: result.modelId } }).then(({ title }) => {

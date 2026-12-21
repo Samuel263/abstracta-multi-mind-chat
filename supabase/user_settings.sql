@@ -5,7 +5,7 @@
 --   Supabase Dashboard → SQL Editor → New query → pegar todo → Run
 --
 -- Crea public.user_settings: una fila por usuario con sus ajustes en JSON
--- (tema, fuente, tamaño de texto, saludos, Enter para enviar, failover).
+-- (tema, fuente, tamaño de texto, saludos, Enter para enviar, failover, notificaciones).
 -- Es idempotente: se puede volver a ejecutar sin romper nada.
 -- La app funciona sin esta tabla (guarda en el dispositivo); con ella,
 -- los ajustes se sincronizan entre dispositivos.
