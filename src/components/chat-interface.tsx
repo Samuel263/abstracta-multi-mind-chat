@@ -9,7 +9,7 @@ import { MessageMarkdown } from "./message-markdown";
 import { AddModelDialog, type DetectResult } from "./add-model-dialog";
 import { EditModelDialog } from "./edit-model-dialog";
 import { SettingsDialog, useSettings } from "./settings-dialog";
-import { ComposerFrost, SnowCap } from "./seasonal-touches";
+import { ComposerFrost, Snowfall } from "./seasonal-touches";
 import * as Menu from "@radix-ui/react-dropdown-menu";
 import { settingsStore } from "@/lib/settings-store";
 import { notificationState, requestNotificationPermission } from "@/lib/notifications";
@@ -279,7 +279,7 @@ function MainPanel(props: ChatProps & { homeResetKey: number }) {
         <button className="act" type="button" disabled={permission === 'denied' || permission === 'unsupported'} title={permission === 'denied' ? 'Permite las notificaciones en los ajustes del sitio del navegador' : permission === 'unsupported' ? 'En iPhone o iPad, agrega Abstract a la pantalla de inicio' : undefined} onClick={() => void enableNotifications()}>{permission === 'denied' ? 'Bloqueadas' : permission === 'unsupported' ? 'No disponible' : 'Activar'}</button>
         <AppTooltip content="Cerrar"><button className="x" id="noticeX" type="button" aria-label="Cerrar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></AppTooltip>
       </div>
-      <div className="ring">{settings.seasonalTouches && <SnowCap />}</div>
+      <div className="ring">{settings.seasonalTouches && <Snowfall />}</div>
       <div className="composer">{settings.seasonalTouches && <ComposerFrost />}</div>
       <div className="sk-only sk-comp" aria-hidden="true">
         <i className="sk" style={{"left": "18px", "top": "29px", "width": "260px", "height": "11px"} as CSSProperties}></i>
