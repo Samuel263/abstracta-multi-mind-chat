@@ -284,6 +284,8 @@
   .home-logo{display:none}
   .home.no-gl #homeLogoGL{display:none}
   .home.no-gl .home-logo{display:block}
+  .home.logo-iridescence #homeLogoGL,.home.logo-iridescence .home-logo{display:none}
+  .home-logo-iridescence{display:block;width:100%;height:100%}
   .home-logo path{fill:url(#hlg)!important}
   .home-title{font-size:23.5px;line-height:32px;font-weight:400;letter-spacing:-.6px;color:var(--text);text-align:center;padding:0 24px}
   .wspick{border:0;background:transparent;font-family:inherit;max-width:calc(100% - 16px);position:absolute;left:8px;top:-31.5px;height:28px;z-index:1;align-items:center;gap:7px;padding:0 10px;border-radius:14px;color:var(--model);font-size:13px;font-weight:500;letter-spacing:-.25px;cursor:default}

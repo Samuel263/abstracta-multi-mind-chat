@@ -288,11 +288,24 @@ export function initializeInterface() {
   function logoGL(on){
     cancelAnimationFrame(G.raf);if(!on)return;
     var home=document.querySelector('.home');
+    if(!home||home.classList.contains('logo-iridescence'))return;
     if(!G.ready){G.ready=initLogoGL();if(!G.ready){home.classList.add('no-gl');return}}
     G.logo.shuffle();
     if(reduce){G.logo.render(4.2);return}
     var t0=performance.now()-4200;
     (function loop(now){G.logo.render((now-t0)/1000);G.raf=requestAnimationFrame(loop)})(performance.now());
+  }
+  var homeEl=document.querySelector('.home');
+  if(homeEl){
+    var wasIridescence=homeEl.classList.contains('logo-iridescence');
+    var logoObserver=new MutationObserver(function(){
+      var nowIridescence=homeEl.classList.contains('logo-iridescence');
+      if(nowIridescence===wasIridescence)return;
+      wasIridescence=nowIridescence;
+      logoGL(app.classList.contains('view-home')&&!nowIridescence);
+    });
+    logoObserver.observe(homeEl,{attributes:true,attributeFilter:['class']});
+    cleanups.push(function(){logoObserver.disconnect()});
   }
   on(document.querySelector('.new-conv'),'click',function(){
     cancelLoad();clearTimeout(revT);showView('home');

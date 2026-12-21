@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { initializeInterface } from "./chat-interactions";
+import BiteMark, { pickHomeLogoVariant, type HomeLogoVariant } from "./bite-mark";
 import { SlidingTitle, measureTitle } from "./sliding-title";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { pickSuggestions } from "@/lib/home-suggestions";
@@ -34,6 +35,7 @@ interface ChatProps {
   suggestions?: ChatSuggestion[];
 }
 export function ChatInterface(props: ChatProps = {}) {
+  const [homeResetKey, setHomeResetKey] = useState(0);
   useEffect(() => initializeInterface(), []);
   useEffect(() => initDomTooltips(), []);
   useEffect(() => {
@@ -42,17 +44,21 @@ export function ChatInterface(props: ChatProps = {}) {
     const crumb = document.querySelector('.crumb span:last-child');
     if (crumb) crumb.textContent = home ? 'New Conversation' : props.chats?.find(chat => chat.id === props.activeId)?.title ?? props.activeTitle ?? 'Conversación';
   }, [props.activeId, props.activeTitle, props.chats, props.pendingText, props.streamingText]);
+  const handleNew = () => {
+    setHomeResetKey(current => current + 1);
+    props.onNew?.();
+  };
   return (<div className="app view-home is-loading is-loading-main" aria-busy="true">
 
   
   <Titlebar workspaceName={props.workspaceName ?? "Mi workspace"} />
 
   
-  <Sidebar {...props} />
+  <Sidebar {...props} onNew={handleNew} />
   <div className="scrim" id="scrim"></div>
 
   
-  <MainPanel {...props} />
+  <MainPanel {...props} homeResetKey={homeResetKey} />
   <AddModelDialog detect={props.onDetectModels} />
   <EditModelDialog detect={props.onDetectModels} listOptions={props.onListModelOptions} />
   <SettingsDialog email={props.email ?? ''} displayName={props.displayName ?? 'Usuario'} avatarUrl={props.avatarUrl ?? null} photoBusy={props.photoBusy ?? false} photoError={props.photoError ?? ''} {...(props.onAvatarChange ? { onAvatarChange: props.onAvatarChange } : {})} {...(props.onAvatarRemove ? { onAvatarRemove: props.onAvatarRemove } : {})} />
@@ -163,7 +169,7 @@ function StreamingMessage({ text }: { text: string }) {
 }
 
 const NO_SUGGESTIONS: ChatSuggestion[] = [];
-function MainPanel(props: ChatProps) {
+function MainPanel(props: ChatProps & { homeResetKey: number }) {
   const { settings } = useSettings();
   const [permission, setPermission] = useState(notificationState);
   const notifying = settings.notifyOnComplete && permission === 'granted';
@@ -179,13 +185,23 @@ function MainPanel(props: ChatProps) {
   const sending = useRef(false);
   const suggestions = props.suggestions ?? NO_SUGGESTIONS;
   // Tres sugerencias al azar al entrar, y otras nuevas cada vez que se vuelve al inicio.
-  const atHome = !props.activeId;
+  const atHome = !props.activeId && !props.pendingText && !props.streamingText;
   const wasHome = useRef(atHome);
+  const rolledLogo = useRef(false);
+  const [logoVariant, setLogoVariant] = useState<HomeLogoVariant>('metal');
   const [starters, setStarters] = useState(() => pickSuggestions());
   useEffect(() => {
     if (atHome && !wasHome.current) setStarters(pickSuggestions());
+    if (atHome && (!rolledLogo.current || !wasHome.current)) {
+      rolledLogo.current = true;
+      setLogoVariant(pickHomeLogoVariant());
+    }
     wasHome.current = atHome;
   }, [atHome]);
+  useEffect(() => {
+    if (!props.homeResetKey) return;
+    setLogoVariant(pickHomeLogoVariant());
+  }, [props.homeResetKey]);
   // El difuminado del borde de los chips se calcula con su ancho: se recalcula cuando cambian las sugerencias.
   useEffect(() => { const id = requestAnimationFrame(() => window.dispatchEvent(new Event('resize'))); return () => cancelAnimationFrame(id); }, [suggestions]);
   async function send(override?: string) {
@@ -225,8 +241,12 @@ function MainPanel(props: ChatProps) {
     box.scrollTo({ top: box.scrollHeight, behavior: props.pending ? 'auto' : 'smooth' });
   }
   return (<main className="main">
-    <div className="home">
-      <div className="logo-wrap"><canvas id="homeLogoGL" width="360" height="312" aria-hidden="true"></canvas><svg className="home-logo" id="homeLogo" viewBox="-60 -60 1728 1498"><defs><linearGradient id="hlg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style={{"stopColor": "var(--hl-a)"} as CSSProperties}></stop><stop offset="1" style={{"stopColor": "var(--hl-b)"} as CSSProperties}></stop></linearGradient></defs></svg></div>
+    <div className={`home${logoVariant === 'iridescence' ? ' logo-iridescence' : ''}`}>
+      <div className="logo-wrap">
+        <canvas id="homeLogoGL" width="360" height="312" aria-hidden="true"></canvas>
+        <svg className="home-logo" id="homeLogo" viewBox="-60 -60 1728 1498"><defs><linearGradient id="hlg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style={{"stopColor": "var(--hl-a)"} as CSSProperties}></stop><stop offset="1" style={{"stopColor": "var(--hl-b)"} as CSSProperties}></stop></linearGradient></defs></svg>
+        {atHome && logoVariant === 'iridescence' && <BiteMark onUnsupported={() => setLogoVariant('metal')} />}
+      </div>
       <h1 className="home-title" id="homeTitle"></h1>
     </div>
     <div className="scroll" id="scroll" ref={scrollRef} onScroll={trackScroll}><div className="col">
