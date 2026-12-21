@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { initializeInterface } from "./chat-interactions";
 import { SlidingTitle, measureTitle } from "./sliding-title";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { pickSuggestions } from "@/lib/home-suggestions";
 import { DotLoader } from "./dot-loader";
 import { MessageMarkdown } from "./message-markdown";
 import { AddModelDialog, type DetectResult } from "./add-model-dialog";
@@ -151,6 +153,14 @@ function MainPanel(props: ChatProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const sending = useRef(false);
   const suggestions = props.suggestions ?? NO_SUGGESTIONS;
+  // Tres sugerencias al azar al entrar, y otras nuevas cada vez que se vuelve al inicio.
+  const atHome = !props.activeId;
+  const wasHome = useRef(atHome);
+  const [starters, setStarters] = useState(() => pickSuggestions());
+  useEffect(() => {
+    if (atHome && !wasHome.current) setStarters(pickSuggestions());
+    wasHome.current = atHome;
+  }, [atHome]);
   // El difuminado del borde de los chips se calcula con su ancho: se recalcula cuando cambian las sugerencias.
   useEffect(() => { const id = requestAnimationFrame(() => window.dispatchEvent(new Event('resize'))); return () => cancelAnimationFrame(id); }, [suggestions]);
   async function send(override?: string) {
@@ -186,9 +196,7 @@ function MainPanel(props: ChatProps) {
     <div className="cw">
       <div className="chips" id="chips">{suggestions.map(item => <AppTooltip key={item.title} content={item.prompt}><button className="chip" type="button" disabled={props.pending} onClick={() => void send(item.prompt)}>{item.title}</button></AppTooltip>)}</div>
       <div className="sugs" id="sugs">
-        <button className="sug" type="button" onClick={e => setDraft(e.currentTarget.textContent ?? "")}><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3" fill="#4285F4"></rect><rect x="3" y="3" width="18" height="5" rx="2.5" fill="#1A73E8"></rect><text x="12" y="17.2" textAnchor="middle" fontFamily="Inter,Segoe UI,sans-serif" fontSize="8.5" fontWeight="700" fill="#fff">{"31"}</text></svg><span>{"Saluda a Abstract"}</span></button>
-        <button className="sug" type="button" onClick={e => setDraft(e.currentTarget.textContent ?? "")}><svg viewBox="0 0 24 24"><path d="M8.2 3h7.6l6.2 10.7h-7.6z" fill="#FFC107"></path><path d="M8.2 3 2 13.7l3.8 6.6 6.2-10.7z" fill="#0F9D58"></path><path d="M5.8 20.3h12.4L22 13.7H9.6z" fill="#4285F4"></path></svg><span>{"Prueba una conversación"}</span></button>
-        <button className="sug" type="button" onClick={e => setDraft(e.currentTarget.textContent ?? "")}><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3" fill="#2FB67C"></rect><rect x="5" y="8" width="14" height="2" rx="1" fill="#fff" opacity=".95"></rect><rect x="5" y="12" width="9" height="2" rx="1" fill="#fff" opacity=".7"></rect></svg><span>{"¿Cómo funciona esta prueba?"}</span></button>
+        {starters.map(item => <AppTooltip key={item.title} content={item.prompt} side="right" delay={500}><button className="sug" type="button" disabled={props.pending} onClick={() => void send(item.prompt)}><HugeiconsIcon icon={item.icon} size={16} strokeWidth={1.8} color={item.color} aria-hidden="true" /><span>{item.title}</span></button></AppTooltip>)}
       </div>
       <div className="wspick" id="wspick">
         <div className="wi" aria-hidden="true">{(props.workspaceName ?? 'Mi workspace').charAt(0).toUpperCase()}</div>
