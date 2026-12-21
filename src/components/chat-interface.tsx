@@ -174,17 +174,37 @@ function MainPanel(props: ChatProps) {
     catch { if (fromDraft) setDraft(current => current || text); /* The owner renders the mutation error. */ }
     finally { sending.current = false; }
   }
-  // Mantiene visible lo último de la conversación (mensaje enviado, "Pensando…" y respuesta).
+  // Sigue lo último de la conversación solo si ya estabas al final: subir a leer no te arrastra abajo.
+  const follow = useRef(true);
+  const [awayFromEnd, setAwayFromEnd] = useState(false);
+  function trackScroll() {
+    const box = scrollRef.current;
+    if (!box) return;
+    const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
+    follow.current = atEnd;
+    setAwayFromEnd(!atEnd);
+  }
+  // Al cambiar de chat o enviar un mensaje se vuelve a seguir el final.
+  useEffect(() => { follow.current = true; }, [props.activeId]);
+  useEffect(() => { if (props.pendingText) follow.current = true; }, [props.pendingText]);
   useEffect(() => {
     const box = scrollRef.current;
-    if (box) box.scrollTop = box.scrollHeight;
+    if (box && follow.current) box.scrollTop = box.scrollHeight;
+    trackScroll();
   }, [props.messages?.length, props.pendingText, props.streamingText, props.pending, props.activeId, props.notice]);
+  function scrollToEnd() {
+    const box = scrollRef.current;
+    if (!box) return;
+    follow.current = true;
+    // Mientras llega una respuesta se salta directo: una animación se quedaría corta.
+    box.scrollTo({ top: box.scrollHeight, behavior: props.pending ? 'auto' : 'smooth' });
+  }
   return (<main className="main">
     <div className="home">
       <div className="logo-wrap"><canvas id="homeLogoGL" width="360" height="312" aria-hidden="true"></canvas><svg className="home-logo" id="homeLogo" viewBox="-60 -60 1728 1498"><defs><linearGradient id="hlg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style={{"stopColor": "var(--hl-a)"} as CSSProperties}></stop><stop offset="1" style={{"stopColor": "var(--hl-b)"} as CSSProperties}></stop></linearGradient></defs></svg></div>
       <h1 className="home-title" id="homeTitle"></h1>
     </div>
-    <div className="scroll" id="scroll" ref={scrollRef}><div className="col">
+    <div className="scroll" id="scroll" ref={scrollRef} onScroll={trackScroll}><div className="col">
       {(props.messages ?? []).map(message => <div key={message.id} className={message.role === 'user' ? 'bubble' : 'msg'}><div className="real">{message.role === 'user' ? <div className="plain-text">{message.content}</div> : <MessageMarkdown text={message.content} />}</div></div>)}
       {props.pendingText && <div className="bubble"><div className="real"><div className="plain-text">{props.pendingText}</div></div></div>}
       {props.notice && <div role="status" className="msg fallback-notice"><div className="real">{props.notice}</div></div>}
@@ -192,6 +212,7 @@ function MainPanel(props: ChatProps) {
       {props.pending && !props.streamingText && <div role="status" className="msg"><div className="real">Pensando…</div></div>}
       {props.hasMoreMessages && <button className="auth-text-button" onClick={props.onMoreMessages}>Más mensajes</button>}
     </div></div>
+    {awayFromEnd && <button className="to-end" type="button" aria-label="Ir al final del chat" onClick={scrollToEnd}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v14" /><path d="m6 13 6 6 6-6" /></svg></button>}
 
     <div className="cw">
       <div className="chips" id="chips">{suggestions.map(item => <AppTooltip key={item.title} content={item.prompt}><button className="chip" type="button" disabled={props.pending} onClick={() => void send(item.prompt)}>{item.title}</button></AppTooltip>)}</div>

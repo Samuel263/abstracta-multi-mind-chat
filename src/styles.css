@@ -398,8 +398,13 @@
   /* ═════════ Conversación con scroll propio (sin posiciones fijas) ═════════ */
   .scroll{position:absolute;left:0;right:0;top:0;bottom:calc(190px + var(--sab));overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--sk-base) transparent}
   .app.no-notice .scroll{bottom:calc(150px + var(--sab))}
-  .view-home .scroll{display:none}
-  .col{position:relative;left:auto;top:auto;transform:none;width:min(760px,calc(100% - 48px));margin:25px auto 18px;display:flex;flex-direction:column;gap:32px}
+  .view-home .scroll,.view-home .to-end{display:none}
+  /* El texto se desvanece antes del composer en lugar de cortarse de golpe. */
+  .scroll{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 56px),transparent)}
+  .to-end{position:absolute;left:50%;translate:-50% 0;bottom:calc(192px + var(--sab));z-index:5;width:34px;height:34px;padding:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:var(--panel);color:var(--text);border:1px solid color-mix(in srgb,var(--text) 14%,transparent);box-shadow:0 4px 14px rgba(0,0,0,.14)}
+  .to-end:hover{background:color-mix(in srgb,var(--text) 6%,var(--panel))}
+  .app.no-notice .to-end{bottom:calc(152px + var(--sab))}
+  .col{position:relative;left:auto;top:auto;transform:none;width:min(760px,calc(100% - 48px));margin:25px auto 56px;display:flex;flex-direction:column;gap:32px}
   .bubble{position:relative;right:auto;top:auto;width:fit-content;max-width:min(615px,100%);align-self:flex-end}
   .msg{position:relative;left:auto;right:auto;top:auto}
   .bubble,.msg .real{user-select:text;-webkit-user-select:text;overflow-wrap:anywhere}
