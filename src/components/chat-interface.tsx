@@ -12,6 +12,7 @@ import * as Menu from "@radix-ui/react-dropdown-menu";
 import { settingsStore } from "@/lib/settings-store";
 import { notificationState, requestNotificationPermission } from "@/lib/notifications";
 import { AppTooltip } from "./app-tooltip";
+import { SidebarCards } from "./sidebar-cards";
 import { initDomTooltips } from "@/lib/dom-tooltip";
 
 import type { ChatSummary, ChatMessage } from '@/lib/chat-rules';
@@ -81,7 +82,13 @@ function closeSidebarOnMobile() {
   document.getElementById('sbToggle')?.setAttribute('aria-expanded', 'false');
 }
 
+const CHAT_PREVIEW = 5;
 function Sidebar(props: ChatProps) {
+  const [showAll, setShowAll] = useState(false);
+  const chats = props.chats ?? [];
+  // El chat abierto nunca queda escondido tras "Ver más".
+  const visibleChats = showAll ? chats : chats.filter((chat, index) => index < CHAT_PREVIEW || chat.id === props.activeId);
+  const hiddenChats = chats.length > visibleChats.length;
   return (<aside className="sidebar" id="sidebar"><div className="sb-in">
     <div className="ws sk-row">
       <div className="wi">{(props.workspaceName ?? "Mi workspace").charAt(0).toUpperCase()}</div>
@@ -101,6 +108,7 @@ function Sidebar(props: ChatProps) {
       <span>{"Plugins"}</span>
     </div>
 
+    <div className="sb-scroll">
     <div className="section sk-row" style={{"--skw": "56px"} as CSSProperties}>
       <span>{"Projects"}</span>
     </div>
@@ -110,11 +118,13 @@ function Sidebar(props: ChatProps) {
       <span>{"Chats"}</span>
     </div>
     {props.generating && props.generating.chatId === null && <button type="button" className="chat chats-item sk-row" onClick={() => { props.onNew?.(); closeSidebarOnMobile(); }}><span>{props.generating.text.slice(0, 60)}</span><DotLoader /></button>}
-    {(props.chats ?? []).map(chat => <button key={chat.id} type="button" onPointerEnter={e => measureTitle(e.currentTarget)} onFocus={e => measureTitle(e.currentTarget)} className={`chat chats-item sk-row${props.activeId === chat.id ? ' active' : ''}`} onClick={() => { props.onSelect?.(chat.id); closeSidebarOnMobile(); }}><SlidingTitle text={chat.title} />{props.generating?.chatId === chat.id && <DotLoader />}</button>)}
+    {visibleChats.map(chat => <button key={chat.id} type="button" onPointerEnter={e => measureTitle(e.currentTarget)} onFocus={e => measureTitle(e.currentTarget)} className={`chat chats-item sk-row${props.activeId === chat.id ? ' active' : ''}`} onClick={() => { props.onSelect?.(chat.id); closeSidebarOnMobile(); }}><SlidingTitle text={chat.title} />{props.generating?.chatId === chat.id && <DotLoader />}</button>)}
     {!props.chats?.length && !props.generating && <p className="empty-list">Sin chats todavía</p>}
-    {props.hasMoreChats && <button className="auth-text-button" onClick={props.onMoreChats}>Más chats</button>}
+    {(hiddenChats || props.hasMoreChats) && <button type="button" className="sb-more" onClick={() => { if (showAll) props.onMoreChats?.(); else setShowAll(true); }}>Ver más</button>}
+    {showAll && chats.length > CHAT_PREVIEW && <button type="button" className="sb-more" onClick={() => setShowAll(false)}>Ver menos</button>}
+    </div>
 
-    <div className="spacer"></div>
+    <SidebarCards onAction={closeSidebarOnMobile} />
     <div className="account sk-row">
       <Menu.Root modal={false}>
         <Menu.Trigger asChild>
