@@ -25,10 +25,10 @@ describe('Tarjetas y chats de la barra lateral', () => {
     const chats = Array.from({ length: 9 }, (_, i) => ({ id: String(i), title: `Chat ${i}` }));
     render(<ChatInterface chats={chats} activeId="8" />);
     const shown = () => document.querySelectorAll('.chats-item').length;
-    expect(shown()).toBe(6);
+    expect(shown()).toBe(5);
     act(() => { fireEvent.click(screen.getByRole('button', { name: 'Ver más' })); });
     expect(shown()).toBe(9);
     act(() => { fireEvent.click(screen.getByRole('button', { name: 'Ver menos' })); });
-    expect(shown()).toBe(6);
+    expect(shown()).toBe(5);
   });
 });
