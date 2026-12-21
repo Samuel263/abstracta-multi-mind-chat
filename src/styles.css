@@ -401,9 +401,17 @@
   .view-home .scroll,.view-home .to-end{display:none}
   /* El texto se desvanece antes del composer en lugar de cortarse de golpe. */
   .scroll{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 56px),transparent)}
-  .to-end{position:absolute;left:50%;translate:-50% 0;bottom:calc(192px + var(--sab));z-index:5;width:34px;height:34px;padding:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:var(--panel);color:var(--text);border:1px solid color-mix(in srgb,var(--text) 14%,transparent);box-shadow:0 4px 14px rgba(0,0,0,.14)}
+  /* Flota 16px por encima de lo más alto que haya sobre el composer (--stack, medido desde abajo). */
+  .to-end{--stack:105px;position:absolute;left:50%;translate:-50% 10px;scale:.8;opacity:0;visibility:hidden;pointer-events:none;bottom:calc(var(--stack) + 16px + var(--sab));z-index:6;width:34px;height:34px;padding:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:var(--panel);color:var(--text);border:1px solid color-mix(in srgb,var(--text) 14%,transparent);box-shadow:0 4px 14px rgba(0,0,0,.14);
+    transition:opacity .18s ease,translate .28s var(--ease),scale .28s var(--ease),bottom .28s var(--ease),background-color .16s ease,visibility 0s .28s}
+  .to-end.show{translate:-50% 0;scale:1;opacity:1;visibility:visible;pointer-events:auto;transition:opacity .2s ease,translate .32s cubic-bezier(.34,1.4,.64,1),scale .32s cubic-bezier(.34,1.4,.64,1),bottom .28s var(--ease),background-color .16s ease,visibility 0s}
+  .to-end.show:active{scale:.92}
   .to-end:hover{background:color-mix(in srgb,var(--text) 6%,var(--panel))}
-  .app.no-notice .to-end{bottom:calc(152px + var(--sab))}
+  .to-end.has-chips{--stack:141px}
+  .to-end.has-error{--stack:152px}
+  .app:not(.no-notice) .to-end{--stack:145px}
+  .app:not(.no-notice) .to-end.has-chips{--stack:181px}
+  @media (prefers-reduced-motion:reduce){.to-end,.to-end.show{transition:none}}
   .col{position:relative;left:auto;top:auto;transform:none;width:min(760px,calc(100% - 48px));margin:25px auto 56px;display:flex;flex-direction:column;gap:32px}
   .bubble{position:relative;right:auto;top:auto;width:fit-content;max-width:min(615px,100%);align-self:flex-end}
   .msg{position:relative;left:auto;right:auto;top:auto}

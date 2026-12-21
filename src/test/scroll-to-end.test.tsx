@@ -21,6 +21,7 @@ describe('Botón para ir al final del chat', () => {
     box.scrollTop = 100;
     fireEvent.scroll(box);
     fireEvent.click(screen.getByRole('button', { name: 'Ir al final del chat' }));
+    expect(document.querySelector('.to-end')).toHaveClass('show');
     expect(scrollTo).toHaveBeenCalledWith({ top: 2000, behavior: 'smooth' });
     box.scrollTop = 1500;
     fireEvent.scroll(box);
