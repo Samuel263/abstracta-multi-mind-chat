@@ -1026,3 +1026,14 @@
 .sb-cards::before{content:"";position:absolute;z-index:1;left:0;right:0;bottom:100%;height:56px;background:linear-gradient(to bottom,transparent,var(--bg) 70%);opacity:0;pointer-events:none;transition:opacity .28s ease}
 .sb-cards.open::before,.sb-scroll.all+.sb-cards::before{opacity:1}
 @media (prefers-reduced-motion:reduce){.sb-cards::before{transition:none}}
+
+  /* ═════════ Seasonal touches: escarcha en el composer y nieve encima ═════════ */
+  :root{--snow:#e4ecf5;--snow-edge:transparent;--frost:#cfe2f5}
+  :root[data-theme="light"]{--snow:#fff;--snow-edge:#a9bfd6;--frost:#5f86ad}
+  .snowcap{position:absolute;left:-1px;top:-11px;z-index:2;overflow:visible;pointer-events:none}
+  .snowcap path{fill:var(--snow);stroke:var(--snow-edge);stroke-width:.8;stroke-linejoin:round}
+  .frost{position:absolute;inset:0;pointer-events:none}
+  .frost svg{position:absolute;bottom:0;fill:none;stroke:var(--frost);stroke-width:.45;stroke-linecap:round;opacity:.38}
+  .frost-l{left:0;-webkit-mask-image:radial-gradient(circle at 0 100%,#000 10%,transparent 68%);mask-image:radial-gradient(circle at 0 100%,#000 10%,transparent 68%)}
+  .frost-r{right:0;-webkit-mask-image:radial-gradient(circle at 100% 100%,#000 25%,transparent 80%);mask-image:radial-gradient(circle at 100% 100%,#000 25%,transparent 80%)}
+  .frost::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(120px 70px at 100% 100%,var(--frost),transparent 70%),radial-gradient(80px 50px at 0 100%,var(--frost),transparent 70%);opacity:.1}

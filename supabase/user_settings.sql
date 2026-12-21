@@ -5,7 +5,8 @@
 --   Supabase Dashboard → SQL Editor → New query → pegar todo → Run
 --
 -- Crea public.user_settings: una fila por usuario con sus ajustes en JSON
--- (tema, fuente, tamaño de texto, saludos, Enter para enviar, failover, notificaciones).
+-- (tema, fuente, tamaño de texto, saludos, Enter para enviar, failover, notificaciones,
+-- seasonal touches).
 -- Es idempotente: se puede volver a ejecutar sin romper nada.
 -- La app funciona sin esta tabla (guarda en el dispositivo); con ella,
 -- los ajustes se sincronizan entre dispositivos.
@@ -43,6 +44,13 @@ CREATE POLICY user_settings_update ON public.user_settings
   FOR UPDATE TO authenticated
   USING (owner_id = (SELECT auth.uid()))
   WITH CHECK (owner_id = (SELECT auth.uid()));
+
+-- Seasonal touches activado por defecto (filas nuevas y existentes; respeta a quien ya eligió)
+ALTER TABLE public.user_settings
+  ALTER COLUMN settings SET DEFAULT '{"seasonalTouches": true}'::jsonb;
+UPDATE public.user_settings
+  SET settings = '{"seasonalTouches": true}'::jsonb || settings
+  WHERE NOT settings ? 'seasonalTouches';
 
 -- updated_at automático
 CREATE OR REPLACE FUNCTION public.touch_user_settings()

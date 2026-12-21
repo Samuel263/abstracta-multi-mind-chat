@@ -10,6 +10,7 @@ export const settingsSchema = z.object({
   autoFailover: z.boolean().catch(true),
   notifyOnComplete: z.boolean().catch(false),
   notifyWhen: z.enum(['background', 'always']).catch('background'),
+  seasonalTouches: z.boolean().catch(true),
 });
 export type Settings = z.infer<typeof settingsSchema>;
 export const DEFAULT_SETTINGS: Settings = settingsSchema.parse({});
@@ -48,6 +49,7 @@ export const SETTING_DEFS: SettingDef[] = [
     { value: 'default', label: 'Inter' }, { value: 'system', label: 'System UI' }, { value: 'serif', label: 'Serif' }, { value: 'mono', label: 'Monospace' },
   ] },
   { key: 'fontSize', section: 'appearance', label: 'Font size', description: 'Size of the text in chat messages.', keywords: 'text size zoom bigger smaller', control: 'select', options: [13, 14, 15, 16, 17].map(size => ({ value: String(size), label: `${size}px` })) },
+  { key: 'seasonalTouches', section: 'appearance', label: 'Seasonal touches', description: 'Frost and snow on the message box.', keywords: 'snow frost winter christmas holiday effect nieve escarcha', control: 'switch' },
   { key: 'autoFailover', section: 'models', label: 'Automatic model failover', description: 'If a model fails, retry with your other saved models and providers.', keywords: 'fallback backup provider retry error switch', control: 'switch' },
 ];
 
