@@ -3,9 +3,7 @@ import { modelStore } from '@/lib/model-store';
 import { settingsStore } from '@/lib/settings-store';
 import '@fontsource/unbounded/latin-800.css';
 import MetallicPaint from './metallic-paint/MetallicPaint';
-import ColorBends from './color-bends/ColorBends';
-
-const BEND_COLORS = ['#f97316', '#ffd759', '#fdf4d9'];
+import Silk from './silk/Silk';
 
 const icon = { width: 17, height: 17, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const;
 
@@ -18,13 +16,12 @@ function hasWebgl2(): boolean {
   return webgl2;
 }
 
-/** Fondo animado de la tarjeta PLUS; sin WebGL2 queda el fondo negro. */
+/** Fondo de seda animado de la tarjeta PLUS; sin WebGL2 queda el fondo negro. */
 function PlusBackground() {
   if (!hasWebgl2()) return null;
-  const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   return (
-    <span className="sb-bends" aria-hidden="true">
-      <ColorBends colors={BEND_COLORS} rotation={90} speed={still ? 0 : 0.2} scale={1} frequency={1} warpStrength={1} mouseInfluence={still ? 0 : 1} noise={0.15} parallax={still ? 0 : 0.5} iterations={1} intensity={1.5} bandWidth={6} transparent />
+    <span className="sb-silk" aria-hidden="true">
+      <Silk color="#000000" sheenColor="#3c3c3c" speed={5} scale={1} rotation={0} sheen={0.5} depth={0.5} glow={0.3} noiseIntensity={1.5} mouseInteraction clickRipple intro />
     </span>
   );
 }

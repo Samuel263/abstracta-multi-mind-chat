@@ -1015,9 +1015,7 @@
 .sb-card:focus-visible{outline:2px solid var(--ws-bg);outline-offset:1px}
 .sb-card-plus{background:#000;border-color:#26262b;color:#fff;overflow:hidden}
 .sb-card-plus>span{position:relative;z-index:1}
-.sb-card-plus>.sb-bends{position:absolute;inset:0;z-index:0;pointer-events:none}
-.sb-bends::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.72),rgba(0,0,0,.5) 58%,rgba(0,0,0,.12))}
-.sb-card-plus .sb-card-txt{text-shadow:0 1px 3px rgba(0,0,0,.85)}
+.sb-card-plus>.sb-silk{position:absolute;inset:0;z-index:0;pointer-events:none}
 .sb-card-plus .sb-card-txt strong{white-space:normal;line-height:1.25}
 .sb-card>.sb-plus{flex:none;width:76px;height:34px;display:grid;place-items:center}
 .sb-plus>span{display:block;width:100%;height:100%}
