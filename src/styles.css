@@ -620,16 +620,16 @@
 
 /* Account screens share the imported interface's surfaces and type. */
 .auth-page{min-height:100dvh;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg);color:var(--text);padding:100px 24px 70px;box-sizing:border-box;position:relative;font-family:Inter,Segoe UI,sans-serif}
-.auth-wordmark{position:absolute;left:40px;top:32px;font-size:24px;font-weight:600;letter-spacing:-1px}.auth-wordmark span{display:block;font-size:11px;font-weight:400;letter-spacing:.1px;color:var(--muted);margin-top:7px}
+
 .auth-card{width:min(100%,430px);padding:38px;box-sizing:border-box;border:1px solid var(--panel-border);border-radius:24px;background:var(--panel);box-shadow:0 20px 80px rgba(0,0,0,.16)}
 .auth-eyebrow{font-size:10px;font-weight:600;letter-spacing:1.7px;color:var(--muted);margin-bottom:20px}.auth-card h1{font-size:29px;line-height:1.2;font-weight:500;letter-spacing:-1.1px;margin:0 0 12px}.auth-card p{font-size:13px;line-height:1.7;color:var(--muted);margin:0 0 24px}
-.auth-tabs{display:flex;background:var(--bg);border:1px solid var(--panel-border);padding:4px;border-radius:11px;margin:26px 0}.auth-tabs button{flex:1;border:0;background:none;color:var(--muted);font:inherit;font-size:12px;padding:10px;cursor:pointer;border-radius:8px}.auth-tabs button[aria-pressed=true]{background:var(--sel-bg);color:var(--text)}
+
 .auth-card form{display:flex;flex-direction:column;gap:18px}.auth-card label{display:flex;flex-direction:column;gap:9px;font-size:12px;color:var(--crumb)}.auth-card input{background:var(--bg);border:1px solid var(--comp-bd-1);border-radius:10px;padding:13px 14px;min-width:0;color:var(--text);font:inherit;font-size:13px}.auth-card input::placeholder{color:var(--muted)}.auth-card input:focus{outline:2px solid var(--ws-bg);outline-offset:2px}
 .auth-primary{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;border:0;border-radius:10px;background:var(--text);color:var(--panel);padding:14px 16px;font:inherit;font-size:12px;font-weight:600;cursor:pointer}.auth-primary:disabled{opacity:.4;cursor:not-allowed}.auth-primary span{font-size:18px}.auth-card p.auth-error{color:var(--stop-red);margin:0}.auth-card p.setup-note{font-size:11px;margin:0;border:1px solid var(--comp-bd-1);padding:12px;border-radius:9px}
-.auth-footnote{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:24px;font-size:10px;color:var(--muted)}.auth-footnote i{height:5px;width:5px;border-radius:50%;background:var(--ws-bg)}.auth-footer{position:absolute;bottom:30px;color:var(--muted);font-size:11px}.auth-text-button{background:transparent;border:0;color:var(--muted);font:inherit;font-size:12px;cursor:pointer;padding:12px 0}.auth-card>.auth-text-button{width:100%;margin-top:12px}
+.auth-text-button{background:transparent;border:0;color:var(--muted);font:inherit;font-size:12px;cursor:pointer;padding:12px 0}.auth-card>.auth-text-button{width:100%;margin-top:12px}
 .empty-list{font-size:var(--ui-fs,14px);color:var(--muted);margin:7px 12px 15px}.chats-item{font:inherit;font-size:var(--ui-fs,14px);text-align:left;color:var(--text);width:100%;border:0;background:transparent}
 .message-input{border:0;outline:0;background:transparent;font:inherit;font-size:14px;height:29px;resize:none;white-space:normal;z-index:2;width:calc(100% - 36px);padding:0;color:var(--text)}.cw:focus-within .composer{box-shadow:none}.cw:focus-within .composer::after{opacity:1}.message-input:focus-visible{outline:0}.message-text{white-space:pre-wrap;overflow-wrap:anywhere}.app .cw{bottom:calc(18px + var(--sab))}.app .demo-send{display:flex;opacity:1;z-index:3;border:0;cursor:pointer;color:var(--text)}.app .demo-send:disabled{opacity:.35;cursor:not-allowed}.app .voice,.app .stop{display:none}.app:not(.view-home) .notice{display:flex;opacity:1}.app.view-home .notice{display:none;opacity:0}.notice .act:disabled{opacity:.55;cursor:not-allowed}.chat-error{position:absolute;bottom:calc(100% + 6px);left:18px;right:18px;background:var(--panel);border:1px solid var(--stop-red);border-radius:8px;padding:10px;font-size:12px;color:var(--stop-red);z-index:5}
-@media(max-width:520px){.auth-page{padding:110px 16px 70px;justify-content:flex-start}.auth-wordmark{left:24px;top:26px}.auth-card{padding:28px 24px}.auth-card h1{font-size:26px}.auth-footer{position:static;margin-top:32px}}
+@media(max-width:520px){.auth-page{padding:110px 16px 70px;justify-content:flex-start}.auth-card{padding:28px 24px}.auth-card h1{font-size:26px}}
 
 /* Modelos propios: filas del menú de modelo. */
 .mm-empty,.dd-empty{display:flex;flex-direction:column;gap:5px;padding:8px 10px 10px}.mm-empty b{font-weight:600}.mm-empty span{color:var(--muted);font-size:12.5px;line-height:17px;font-weight:400;letter-spacing:-.15px}
@@ -928,3 +928,20 @@
 
 /* Nombre de la cuenta con el mismo peso que la navegación. */
 .sidebar .account :is(.acc-name,.acc-sub){font-weight:400}
+
+/* Acceso y registro: solo título, campos, botón y un enlace. */
+.login{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:32px 24px;box-sizing:border-box;background:var(--panel);color:var(--text)}
+.login-box{width:min(100%,360px)}
+.login h1{margin:0 0 32px;text-align:center;font-size:22px;font-weight:700;letter-spacing:-.6px}
+.login form{display:flex;flex-direction:column}
+.login label{margin:0 0 8px;font-size:14px}
+.login input{width:100%;height:46px;margin-bottom:14px;padding:0 14px;box-sizing:border-box;border:1px solid var(--comp-bd-1);border-radius:12px;background:transparent;color:var(--text);font:inherit;font-size:14px;outline:0;transition:border-color .16s ease}
+.login input:focus{border-color:var(--muted)}
+.login-password{position:relative}.login-password input{padding-right:46px}
+.login-password button{position:absolute;right:8px;top:8px;display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:8px;background:none;color:var(--muted);cursor:pointer}
+.login small{margin:-6px 0 8px;color:var(--muted);font-size:12px}
+.login form p{margin:0 0 10px;font-size:13px;line-height:1.5}.login .login-error{color:var(--stop-red)}
+.login-submit{height:46px;margin-top:4px;border:0;border-radius:12px;background:var(--text);color:var(--panel);font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:opacity .16s ease}
+.login-submit:disabled{opacity:.38;cursor:default}
+.login-switch{margin:18px 0 0;text-align:center;font-size:14px;color:var(--muted)}
+.login-switch button{padding:0;border:0;background:none;color:var(--text);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}

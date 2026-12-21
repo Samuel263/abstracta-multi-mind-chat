@@ -8,18 +8,18 @@ afterEach(cleanup);
 beforeEach(() => vi.clearAllMocks());
 function submitRegistration() {
   render(<AuthScreen />);
-  fireEvent.click(screen.getByRole('button', { name: /^Crear cuenta$/ }));
-  fireEvent.change(screen.getByLabelText('Tu nombre'), { target: { value: 'Ana' } });
-  fireEvent.change(screen.getByLabelText('Correo electrónico'), { target: { value: 'ana@example.com' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Regístrate' }));
+  fireEvent.change(screen.getByLabelText('Nombre'), { target: { value: 'Ana' } });
+  fireEvent.change(screen.getByLabelText('Correo'), { target: { value: 'ana@example.com' } });
   fireEvent.change(screen.getByLabelText('Contraseña'), { target: { value: 'test-password' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Crear mi cuenta' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }));
 }
 describe('Personal account registration', () => {
   it('offers enabled registration fields', () => {
     render(<AuthScreen />);
-    fireEvent.click(screen.getByRole('button', { name: /^Crear cuenta$/ }));
-    expect(screen.getByLabelText('Tu nombre')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Crear mi cuenta' })).toBeEnabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Regístrate' }));
+    expect(screen.getByLabelText('Nombre')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Crear cuenta' })).toBeDisabled();
     expect(signUp).not.toHaveBeenCalled();
   });
   it('opens the workspace when registration returns a session', async () => {
