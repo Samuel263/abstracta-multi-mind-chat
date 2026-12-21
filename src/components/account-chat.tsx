@@ -47,9 +47,9 @@ export function AccountChat() {
     if (active && chatMeta.data === null) { setNotice('Ese chat no existe o no es tuyo.'); void navigate({ to: '/', replace: true }); }
   }, [active, chatMeta.data, navigate]);
   useEffect(() => {
-    if (chatMeta.data?.title) document.title = `${chatMeta.data.title} · Abstract`;
-    return () => { document.title = 'Abstract · Chat'; };
-  }, [chatMeta.data?.title]);
+    if (chatMeta.data?.title) document.title = chatMeta.data.title;
+    return () => { document.title = 'Abstract'; };
+  }, [active, chatMeta.data?.title]);
   useEffect(() => {
     if (!userId) return;
     void modelStore.connect(userId, {
