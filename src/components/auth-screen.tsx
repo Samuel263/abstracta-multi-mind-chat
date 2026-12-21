@@ -35,6 +35,7 @@ export function AuthScreen() {
   const complete = email.trim() !== '' && password.length >= 6 && (!register || name.trim() !== '');
   return <main className="login">
     <section className="login-box">
+      <span className="login-logo" role="img" aria-label="Abstract" />
       <h1>{register ? 'Crea tu cuenta' : 'Bienvenido de nuevo'}</h1>
       <form onSubmit={submit}>
         {register && <><label htmlFor="auth-name">Nombre</label><input id="auth-name" name="name" autoComplete="name" maxLength={80} required value={name} onChange={e => setName(e.target.value)} /></>}
