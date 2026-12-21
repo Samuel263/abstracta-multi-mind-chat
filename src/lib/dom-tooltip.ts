@@ -3,6 +3,10 @@
  * (p. ej. botones que chat-interactions.js crea o cambia en tiempo de ejecución).
  * Usa los mismos estilos y animaciones que AppTooltip (.app-tip).
  */
+/** Mismo criterio que AppTooltip: en móvil / pantallas táctiles no hay tooltips. */
+const MOBILE_QUERY = "(max-width: 820px), (hover: none)";
+const isMobile = () => !!window.matchMedia && window.matchMedia(MOBILE_QUERY).matches;
+
 export function initDomTooltips(): () => void {
   if (typeof document === "undefined") return () => {};
   let tip: HTMLDivElement | null = null;
@@ -30,7 +34,7 @@ export function initDomTooltips(): () => void {
 
   function show(el: HTMLElement) {
     const text = el.dataset["tip"];
-    if (!text || (el as HTMLButtonElement).disabled) return;
+    if (!text || isMobile() || (el as HTMLButtonElement).disabled) return;
     hide(true);
     const node = document.createElement("div");
     node.className = "app-tip";
@@ -56,6 +60,7 @@ export function initDomTooltips(): () => void {
   }
 
   const onOver = (e: Event) => {
+    if (isMobile()) return;
     const el = find(e.target);
     if (el === target) return;
     hide();
