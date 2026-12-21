@@ -87,7 +87,7 @@ function Sidebar(props: ChatProps) {
   const [showAll, setShowAll] = useState(false);
   const chats = props.chats ?? [];
   const creating = !!props.generating && props.generating.chatId === null;
-  const { list, fit } = useChatFit(chats.length + (creating ? 1 : 0), !!props.hasMoreChats);
+  const { list, fit, spread } = useChatFit(chats.length + (creating ? 1 : 0), !!props.hasMoreChats);
   // El chat abierto nunca queda escondido tras "Ver más": ocupa una de las filas que caben.
   const room = Math.max(0, fit - (creating ? 1 : 0));
   const activeHidden = chats.findIndex(chat => chat.id === props.activeId) >= room;
@@ -112,7 +112,7 @@ function Sidebar(props: ChatProps) {
       <span>{"Plugins"}</span>
     </div>
 
-    <div ref={list} className={`sb-scroll${showAll ? ' all' : ''}`}>
+    <div ref={list} style={{ '--spread': `${showAll ? 0 : spread}px` } as CSSProperties} className={`sb-scroll${showAll ? ' all' : ''}`}>
     <div className="section sk-row" style={{"--skw": "56px"} as CSSProperties}>
       <span>{"Projects"}</span>
     </div>
