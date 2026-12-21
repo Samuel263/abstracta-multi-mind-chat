@@ -187,9 +187,9 @@ function MainPanel(props: ChatProps) {
     <div className="scroll" id="scroll" ref={scrollRef}><div className="col">
       {(props.messages ?? []).map(message => <div key={message.id} className={message.role === 'user' ? 'bubble' : 'msg'}><div className="real">{message.role === 'user' ? <div className="plain-text">{message.content}</div> : <MessageMarkdown text={message.content} />}</div></div>)}
       {props.pendingText && <div className="bubble"><div className="real"><div className="plain-text">{props.pendingText}</div></div></div>}
-      {props.notice && <div role="status" className="msg fallback-notice">{props.notice}</div>}
+      {props.notice && <div role="status" className="msg fallback-notice"><div className="real">{props.notice}</div></div>}
       {props.streamingText && <StreamingMessage text={props.streamingText} />}
-      {props.pending && !props.streamingText && <div role="status" className="msg">Pensando…</div>}
+      {props.pending && !props.streamingText && <div role="status" className="msg"><div className="real">Pensando…</div></div>}
       {props.hasMoreMessages && <button className="auth-text-button" onClick={props.onMoreMessages}>Más mensajes</button>}
     </div></div>
 
