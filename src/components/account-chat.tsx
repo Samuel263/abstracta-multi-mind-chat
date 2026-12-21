@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent, useRef } from 'react';
 import { infiniteQueryOptions, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { useServerFn } from '@tanstack/react-start';
@@ -73,13 +73,18 @@ export function AccountChat() {
     void settingsStore.connect({ load: () => loadSettingsFn(), save: settings => saveSettingsFn({ data: settings }) });
     return () => settingsStore.disconnect();
   }, [userId, loadSettingsFn, saveSettingsFn]);
+  const [generating, setGenerating] = useState<{ chatId: string | null; text: string } | null>(null);
+  const abort = useRef<AbortController | null>(null);
   const send = useMutation({
-    onMutate: () => {
+    onMutate: (text: string) => {
+      abort.current = new AbortController();
+      setGenerating({ chatId: active, text });
       setStreamingText(''); setNotice('');
       // Las sugerencias anteriores ya no aplican a la conversación que va a cambiar.
       if (active) cache.setQueryData<SuggestionsResult>(['suggestions', active], old => ({ available: old?.available ?? true, suggestions: [] }));
     },
     mutationFn: async (text: string) => {
+      const signal = abort.current?.signal;
       const snapshot = modelStore.getSnapshot();
       if (snapshot.loading) throw new Error('Tus modelos aún se están cargando. Inténtalo de nuevo en un momento.');
       const model = modelStore.selected();
@@ -89,13 +94,19 @@ export function AccountChat() {
       const { data, error } = await supabase.auth.getSession();
       if (error || !data.session) throw new Error('Tu sesión expiró. Vuelve a iniciar sesión.');
       return streamModelMessage({
+        ...(signal ? { signal } : {}),
         conversationId: active, text, modelId: model.id, failover: settingsStore.get().autoFailover, accessToken: data.session.access_token,
         onDelta: delta => setStreamingText(current => current + delta),
         onReset: () => setStreamingText(''),
         onSwitch: ({ from, to, reason }) => { switched = { from, to, reason }; setNotice(`${from} ${reason}. Probando con ${to}…`); },
       }).then(result => { if (switched) setNotice(`Esta respuesta vino de ${switched.to}: ${switched.from} ${switched.reason}.`); else setNotice(''); return { ...result, modelId: model.id, isNewChat }; });
     },
-    onError: () => { setStreamingText(''); setNotice(''); },
+    onError: () => {
+      setStreamingText(''); setNotice('');
+      // Si se detuvo cuando el servidor ya estaba guardando, esto muestra lo que de verdad quedó.
+      if (abort.current?.signal.aborted) for (const key of ['chats', 'messages', 'suggestions']) void cache.invalidateQueries({ queryKey: [key] });
+    },
+    onSettled: () => setGenerating(null),
     onSuccess: async result => {
       const id = result.conversationId;
       // En segundo plano: la IA propone los siguientes pasos, se guardan y aparecen como chips sin bloquear nada.
@@ -116,6 +127,9 @@ export function AccountChat() {
             if (next.isError) break;
             lastPage = next.data?.pages.at(-1);
           }
+        } else if (!result.isNewChat) {
+          // El usuario cambió de chat mientras se generaba: se actualiza sin sacarlo de donde está.
+          await cache.resetQueries({ queryKey: ['messages', id] });
         } else {
           // Chat nuevo: deja sus mensajes listos antes de abrirlo para que no parpadee vacío.
           await cache.fetchInfiniteQuery(messagesQuery(id));
@@ -142,11 +156,13 @@ export function AccountChat() {
   if (account.isPending) return <main className="auth-page"><span className="ws-loading-logo" role="status" aria-label="Preparando tu workspace" /></main>;
   if (account.error || !account.data) return <main className="auth-page"><section className="auth-card"><h1>Tu espacio está casi listo</h1><p role="alert">{account.error?.message ?? 'No se pudo cargar tu cuenta.'}</p><button className="auth-primary" onClick={() => void account.refetch()}>Volver a intentar</button><button className="auth-text-button" onClick={() => void signOut()}>Cerrar sesión</button></section></main>;
   if (!ready) return <main className="auth-page"><section className="auth-card"><div className="auth-eyebrow">UN ÚLTIMO PASO</div><h1>Hola, {account.data.profile.display_name}</h1><p>¿Cuándo es tu cumpleaños? Lo guardaremos en tu perfil privado y no volveremos a preguntártelo.</p><form onSubmit={submitBirthday}><label>Tu cumpleaños<input name="birthday" type="date" required /></label>{(validation || birthday.error) && <p className="auth-error" role="alert">{validation || birthday.error?.message}</p>}<button className="auth-primary" disabled={birthday.isPending}>{birthday.isPending ? 'Guardando…' : 'Continuar a mi workspace'}<span aria-hidden="true">↗</span></button></form><button className="auth-text-button" onClick={() => void signOut()}>Cerrar sesión</button></section></main>;
-  return <ChatInterface email={profile.data?.email ?? ''} avatarUrl={profile.data?.avatarUrl ?? null} onAvatarChange={file => avatar.mutate(file)} onAvatarRemove={() => avatar.mutate(null)} photoBusy={avatar.isPending} photoError={avatar.error?.message ?? ''} displayName={account.data.profile.display_name} workspaceName={account.data.workspace.name}
-    chats={chats.data?.pages.flat() ?? []} messages={messages.data?.pages.flat() ?? []} activeId={active} {...(chatMeta.data?.title ? { activeTitle: chatMeta.data.title } : {})} streamingText={streamingText} notice={notice} suggestions={suggestions.data?.suggestions ?? []} {...(send.isPending && send.variables ? { pendingText: send.variables } : {})}
-    onSelect={id => void navigate({ to: '/c/$chatId', params: { chatId: id } })} onNew={() => { void navigate({ to: '/' }); setStreamingText(''); setNotice(''); send.reset(); }} onSend={text => send.mutateAsync(text).then(() => undefined)} onSignOut={() => void signOut()} onDetectModels={apiKey => detectFn({ data: { apiKey } })} onListModelOptions={id => modelOptionsFn({ data: { id } })}
+  // La respuesta en curso solo se dibuja en el chat que la pidió.
+  const here = !!generating && generating.chatId === active;
+  return <ChatInterface generating={send.isPending ? generating : null} {...(send.isPending && here ? { onStop: () => abort.current?.abort() } : {})} email={profile.data?.email ?? ''} avatarUrl={profile.data?.avatarUrl ?? null} onAvatarChange={file => avatar.mutate(file)} onAvatarRemove={() => avatar.mutate(null)} photoBusy={avatar.isPending} photoError={avatar.error?.message ?? ''} displayName={account.data.profile.display_name} workspaceName={account.data.workspace.name}
+    chats={chats.data?.pages.flat() ?? []} messages={messages.data?.pages.flat() ?? []} activeId={active} {...(chatMeta.data?.title ? { activeTitle: chatMeta.data.title } : {})} streamingText={here ? streamingText : ''} notice={here || !generating ? notice : ''} suggestions={suggestions.data?.suggestions ?? []} {...(send.isPending && here && send.variables ? { pendingText: send.variables } : {})}
+    onSelect={id => void navigate({ to: '/c/$chatId', params: { chatId: id } })} onNew={() => { void navigate({ to: '/' }); setStreamingText(''); setNotice(''); if (!send.isPending) send.reset(); }} onSend={text => send.mutateAsync(text).then(() => undefined)} onSignOut={() => void signOut()} onDetectModels={apiKey => detectFn({ data: { apiKey } })} onListModelOptions={id => modelOptionsFn({ data: { id } })}
     pending={send.isPending || (active !== null && messages.isPending)}
-    error={validation || send.error?.message || chats.error?.message || messages.error?.message || ''}
+    error={validation || (send.error?.name === 'AbortError' ? '' : send.error?.message) || chats.error?.message || messages.error?.message || ''}
     hasMoreChats={!!chats.hasNextPage} hasMoreMessages={!!messages.hasNextPage}
     onMoreChats={() => void chats.fetchNextPage()} onMoreMessages={() => void messages.fetchNextPage()} />;
 }

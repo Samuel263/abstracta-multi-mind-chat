@@ -52,10 +52,12 @@ export async function readChatStream(response: Response, onDelta: (text: string)
 
 export async function streamModelMessage(input: z.infer<typeof chatStreamInputSchema> & {
   accessToken: string;
+  signal?: AbortSignal;
   onDelta: (text: string) => void;
 } & FailoverHandlers): Promise<{ conversationId: string }> {
   const response = await fetch('/api/chat/stream', {
     method: 'POST',
+    ...(input.signal ? { signal: input.signal } : {}),
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${input.accessToken}` },
     body: JSON.stringify({ conversationId: input.conversationId, text: input.text, modelId: input.modelId, ...(input.failover === undefined ? {} : { failover: input.failover }) }),
   });

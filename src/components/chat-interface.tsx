@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { initializeInterface } from "./chat-interactions";
+import { DotLoader } from "./dot-loader";
 import { MessageMarkdown } from "./message-markdown";
 import { AddModelDialog, type DetectResult } from "./add-model-dialog";
 import { EditModelDialog } from "./edit-model-dialog";
@@ -13,6 +14,8 @@ import type { ChatSummary, ChatMessage } from '@/lib/chat-rules';
 import type { ChatSuggestion } from '@/lib/chat-suggestions';
 interface ChatProps {
   email?: string; avatarUrl?: string | null; onAvatarChange?: (file: File) => void; onAvatarRemove?: () => void; photoBusy?: boolean; photoError?: string;
+  /** Respuesta en curso: `chatId` es null mientras un chat nuevo aún no existe. */
+  generating?: { chatId: string | null; text: string } | null; onStop?: () => void;
   displayName?: string; workspaceName?: string; chats?: ChatSummary[]; messages?: ChatMessage[];
   activeId?: string | null; activeTitle?: string; pendingText?: string; streamingText?: string; onSelect?: (id: string) => void; onNew?: () => void;
   onSend?: (text: string) => Promise<void>; onSignOut?: () => void; pending?: boolean; error?: string;
@@ -102,8 +105,9 @@ function Sidebar(props: ChatProps) {
     <div className="section sk-row" style={{"--skw": "40px"} as CSSProperties}>
       <span>{"Chats"}</span>
     </div>
-    {(props.chats ?? []).map(chat => <AppTooltip key={chat.id} content={chat.title} side="right" delay={500} onlyWhenTruncated><button type="button" className={`chat chats-item sk-row${props.activeId === chat.id ? ' active' : ''}`} onClick={() => { props.onSelect?.(chat.id); closeSidebarOnMobile(); }}><span>{chat.title}</span></button></AppTooltip>)}
-    {!props.chats?.length && <p className="empty-list">Sin chats todavía</p>}
+    {props.generating && props.generating.chatId === null && <button type="button" className="chat chats-item sk-row" onClick={() => { props.onNew?.(); closeSidebarOnMobile(); }}><span>{props.generating.text.slice(0, 60)}</span><DotLoader /></button>}
+    {(props.chats ?? []).map(chat => <AppTooltip key={chat.id} content={chat.title} side="right" delay={500} onlyWhenTruncated><button type="button" className={`chat chats-item sk-row${props.activeId === chat.id ? ' active' : ''}`} onClick={() => { props.onSelect?.(chat.id); closeSidebarOnMobile(); }}><span>{chat.title}</span>{props.generating?.chatId === chat.id && <DotLoader />}</button></AppTooltip>)}
+    {!props.chats?.length && !props.generating && <p className="empty-list">Sin chats todavía</p>}
     {props.hasMoreChats && <button className="auth-text-button" onClick={props.onMoreChats}>Más chats</button>}
 
     <div className="spacer"></div>
@@ -189,7 +193,9 @@ function MainPanel(props: ChatProps) {
         <div className="wi" aria-hidden="true">{(props.workspaceName ?? 'Mi workspace').charAt(0).toUpperCase()}</div>
         <span id="wspickName">{props.workspaceName ?? 'Mi workspace'}</span>
       </div>
-      <AppTooltip content="Enviar mensaje" delay={500}><button className={`a send demo-send${draft.trim() && !props.pending ? ' ready' : ''}`} type="button" aria-label="Enviar mensaje" disabled={!draft.trim() || props.pending} onClick={() => void send()}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></button></AppTooltip>
+      {props.onStop
+        ? <AppTooltip content="Detener generación" delay={500}><button className="a stop-gen" type="button" aria-label="Detener generación" onClick={props.onStop}><i /></button></AppTooltip>
+        : <AppTooltip content="Enviar mensaje" delay={500}><button className={`a send demo-send${draft.trim() && !props.pending ? ' ready' : ''}`} type="button" aria-label="Enviar mensaje" disabled={!draft.trim() || props.pending} onClick={() => void send()}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></button></AppTooltip>}
       <div className="notice" id="notice">
         <svg className="nic nic-b" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"></path><path d="M15 8h6"></path><path d="M18 5v6"></path><path d="M20.002 14.464a9 9 0 0 0 .738.863A1 1 0 0 1 20 17H4a1 1 0 0 1-.74-1.673C4.59 13.956 6 12.499 6 8a6 6 0 0 1 8.75-5.332"></path></svg>
         <span className="nt"><span className="nt-l">{"Recibe una notificación cuando Abstract termine"}</span><span className="nt-s">{"Avisarme al terminar"}</span></span>
