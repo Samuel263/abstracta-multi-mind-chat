@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sin conexión · Abstract</title>
+<style>
+  :root{color-scheme:light dark}
+  body{margin:0;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;box-sizing:border-box;text-align:center;font-family:Inter,system-ui,sans-serif;background:#111114;color:#f4f4f5}
+  img{width:72px;height:72px;border-radius:18px}
+  h1{margin:0;font-size:20px}
+  p{margin:0;opacity:.65;font-size:14px}
+  button{margin-top:8px;height:40px;padding:0 20px;border:0;border-radius:10px;background:#f4f4f5;color:#111114;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+  @media (prefers-color-scheme:light){body{background:#fafafa;color:#111114}button{background:#111114;color:#fff}}
+</style>
+</head>
+<body>
+  <img src="/icons/icon-192.png" alt="">
+  <h1>Sin conexión</h1>
+  <p>Revisa tu internet e inténtalo de nuevo.</p>
+  <button onclick="location.reload()">Reintentar</button>
+</body>
+</html>

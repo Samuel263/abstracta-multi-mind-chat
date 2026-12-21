@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import { supabase } from "@/integrations/supabase/client";
 
+import { registerServiceWorker } from "../lib/register-sw";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
@@ -86,6 +87,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "Abstract" },
       { name: "description", content: "Interfaz de conversación de novalabs’ Abstract." },
       { name: "author", content: "Lovable" },
+      { name: "mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-title", content: "Abstract" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "default" },
       { property: "og:title", content: "Abstract" },
       { property: "og:description", content: "Interfaz de conversación de novalabs’ Abstract." },
       { property: "og:type", content: "website" },
@@ -98,6 +103,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "icon", href: "/favicon.svg?v=3", type: "image/svg+xml" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
+      { rel: "apple-touch-icon", href: "/icons/apple-touch-icon.png" },
     ],
   }),
   shellComponent: RootShell,
@@ -109,12 +116,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 // Aplica el tema guardado (o el del sistema) antes del primer pintado, para que ninguna pantalla parpadee en oscuro.
 const THEME_SCRIPT = `(function(){try{var s=localStorage.getItem('theme');var t=s==='light'||s==='dark'?s:(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t)}catch(e){}try{var c=JSON.parse(localStorage.getItem('abstract.settings.v1')||'{}');if(typeof c.font==='string')document.documentElement.setAttribute('data-font',c.font);if(typeof c.fontSize==='number'&&c.fontSize>=12&&c.fontSize<=18)document.documentElement.style.setProperty('--chat-fs',c.fontSize+'px')}catch(e){}})();`;
 
+// La barra del sistema de la app instalada sigue el tema elegido dentro de la app.
+const THEME_COLOR_SCRIPT = `(function(){var d=document.documentElement,m=document.createElement('meta');m.name='theme-color';function u(){m.content=d.getAttribute('data-theme')==='light'?'#fafafa':'#111114'}u();document.head.appendChild(m);new MutationObserver(u).observe(d,{attributes:true,attributeFilter:['data-theme']})})();`;
+
 function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="es" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <HeadContent />
+        <script dangerouslySetInnerHTML={{ __html: THEME_COLOR_SCRIPT }} />
       </head>
       <body>
         {children}
@@ -135,6 +146,8 @@ function RootComponent() {
     });
     return () => data.subscription.unsubscribe();
   }, [router, queryClient]);
+
+  useEffect(() => registerServiceWorker(), []);
 
   // Precarga la animación de la galaxia en segundo plano para que al abrir el diálogo salga al instante.
   useEffect(() => {
