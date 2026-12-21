@@ -949,3 +949,20 @@
 
 /* La pantalla de carga va siempre centrada, sin los márgenes de las pantallas con tarjeta (en móvil la subían). */
 .auth-page.loading-page{justify-content:center;padding:0}
+
+/* Piezas que se asomaban durante el skeleton: logo y saludo, selector de workspace, listas vacías y logo de la barra superior. */
+.is-loading-main .logo-wrap>*,.is-loading-main .wspick>*,.is-loading .logo,.is-loading .logo-chev{visibility:hidden}
+.is-loading-main .home-title,.is-loading .empty-list{position:relative;color:transparent}
+.is-loading .sidebar .auth-text-button,.is-loading-main .main .auth-text-button,.is-loading-main .chat-error{visibility:hidden}
+.is-loading-main .wspick{pointer-events:none}
+.is-loading-main .logo-wrap::after,.is-loading-main .home-title::after,.is-loading-main .wspick::before,.is-loading-main .wspick::after,.is-loading .empty-list::after,.is-loading .logo-hit::after{
+  content:"";position:absolute;border-radius:99px;
+  background-color:var(--sk-base);background-image:linear-gradient(100deg,transparent 38%,var(--sk-hi) 50%,transparent 62%);
+  background-repeat:no-repeat;background-size:200vw 100vh;background-attachment:fixed;animation:skWave 1.7s cubic-bezier(.45,0,.25,1) infinite;
+}
+.is-loading-main .logo-wrap::after{inset:0;margin:auto;height:100%;aspect-ratio:1;border-radius:50%}
+.is-loading-main .home-title::after{left:50%;top:50%;width:150px;height:14px;transform:translate(-50%,-50%)}
+.is-loading-main .wspick::before{left:10px;top:4px;width:20px;height:20px;border-radius:6px}
+.is-loading-main .wspick::after{left:37px;top:9px;width:80px;height:10px}
+.is-loading .empty-list::after{left:0;top:50%;width:130px;height:11px;margin-top:-5.5px}
+.is-loading .logo-hit::after{left:9px;top:7px;width:22px;height:18px;border-radius:6px}
