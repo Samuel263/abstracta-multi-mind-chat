@@ -1,4 +1,4 @@
-/** "omega" en 3D real: cinco piezas extruidas azul hielo que, cada cierto tiempo, hacen la ola girando en cadena. */
+/** "omega" en 3D real: cinco piezas extruidas en blanco que, cada cierto tiempo, hacen la ola girando en cadena. */
 import { DirectionalLight, ExtrudeGeometry, Group, Mesh, MeshStandardMaterial, PerspectiveCamera, PMREMGenerator, Scene, ShapePath, WebGLRenderer } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { PLUS_GLYPHS } from './plus-glyphs';
@@ -30,24 +30,24 @@ function shapesFrom(path: string) {
   return outline.toShapes();
 }
 
-/** Azul hielo, a juego con la α: de zafiro a escarcha, con vetas suaves que se mueven. */
-function iceMaterial(time: { value: number }) {
+/** Blanco neutro con vetas suaves; el modo oscuro lo invierte a negro desde CSS. */
+function monoMaterial(time: { value: number }) {
   const material = new MeshStandardMaterial({ color: '#ffffff', metalness: 0.35, roughness: 0.34, envMapIntensity: 0.55 });
   material.onBeforeCompile = shader => {
     shader.uniforms['uTime'] = time;
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vIce;')
-      .replace('#include <project_vertex>', '#include <project_vertex>\nvIce = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      .replace('#include <common>', '#include <common>\nvarying vec3 vTone;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvTone = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vIce;\nuniform float uTime;')
+      .replace('#include <common>', '#include <common>\nvarying vec3 vTone;\nuniform float uTime;')
       .replace('#include <color_fragment>', `#include <color_fragment>
-        float height = clamp(vIce.y / 800.0 + 0.5, 0.0, 1.0);
-        float flow = sin(vIce.x * 0.006 + sin(vIce.y * 0.009 + uTime * 0.9) * 1.6 - uTime * 1.3);
-        vec3 ice = mix(vec3(0.015, 0.07, 0.42), vec3(0.07, 0.27, 0.8), smoothstep(0.0, 0.55, height));
-        ice = mix(ice, vec3(0.32, 0.6, 0.95), smoothstep(0.55, 1.0, height));
-        diffuseColor.rgb = ice * (0.94 + 0.12 * flow);`)
+        float height = clamp(vTone.y / 800.0 + 0.5, 0.0, 1.0);
+        float flow = sin(vTone.x * 0.006 + sin(vTone.y * 0.009 + uTime * 0.9) * 1.6 - uTime * 1.3);
+        vec3 tone = mix(vec3(0.34), vec3(0.72), smoothstep(0.0, 0.55, height));
+        tone = mix(tone, vec3(1.0), smoothstep(0.55, 1.0, height));
+        diffuseColor.rgb = tone * (0.95 + 0.08 * flow);`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        totalEmissiveRadiance += diffuseColor.rgb * 0.18;`);
+        totalEmissiveRadiance += diffuseColor.rgb * 0.3;`);
   };
   return material;
 }
@@ -61,7 +61,7 @@ export function createPlus3D(canvas: HTMLCanvasElement, width: number, height: n
   const pmrem = new PMREMGenerator(renderer);
   const environment = pmrem.fromScene(new RoomEnvironment(), 0.04);
   scene.environment = environment.texture;
-  const sun = new DirectionalLight('#f2f7ff', 1.4);
+  const sun = new DirectionalLight('#ffffff', 1.4);
   sun.position.set(-2, 3, 4);
   scene.add(sun);
 
@@ -69,7 +69,7 @@ export function createPlus3D(canvas: HTMLCanvasElement, width: number, height: n
   const word = new Group();
   const gap = 75;
   const total = PLUS_GLYPHS.reduce((sum, glyph) => sum + glyph.advance + gap, -gap);
-  const material = iceMaterial(time);
+  const material = monoMaterial(time);
   let cursor = -total / 2;
   const geometries: ExtrudeGeometry[] = [];
   // Se centra la altura de la x, no cada letra, para que la «g» cuelgue bajo la línea base.

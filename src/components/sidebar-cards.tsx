@@ -14,7 +14,7 @@ function hasWebgl2(): boolean {
   return webgl2;
 }
 
-/** Letras 3D azul hielo. */
+/** Letras 3D monocromas. */
 function Plus3D() {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
@@ -48,7 +48,7 @@ function Plus3D() {
   return <canvas ref={ref} className="sb-plus-3d" role="img" aria-label="omega" />;
 }
 
-/** "omega" en 3D; sin WebGL2 se muestra como texto azul. */
+/** "omega" en 3D; sin WebGL2 se muestra como texto plano. */
 function PlusMark() {
   return <span className="sb-plus">{hasWebgl2() ? <Plus3D /> : <b>omega</b>}</span>;
 }
