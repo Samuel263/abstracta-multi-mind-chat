@@ -1,46 +1,56 @@
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
 import { modelStore } from '@/lib/model-store';
 import { settingsStore } from '@/lib/settings-store';
-import '@fontsource/inter-tight/latin-900.css';
+import '@fontsource/unbounded/latin-900.css'; // respaldo sin WebGL2
 
 const icon = { width: 17, height: 17, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const;
 
-/** "omega" con efecto aura; sin WebGL se queda el texto con degradado. */
-function PlusMark() {
+let webgl2: boolean | undefined;
+function hasWebgl2(): boolean {
+  if (webgl2 === undefined) {
+    try { webgl2 = typeof WebGL2RenderingContext !== 'undefined' && !!document.createElement('canvas').getContext('webgl2'); }
+    catch { webgl2 = false; }
+  }
+  return webgl2;
+}
+
+/** Letras 3D de platino. */
+function Plus3D() {
   const ref = useRef<HTMLCanvasElement>(null);
-  const [painted, setPainted] = useState(false);
   useEffect(() => {
     const canvas = ref.current;
-    if (!canvas || typeof WebGLRenderingContext === 'undefined') return;
+    if (!canvas) return;
     let alive = true, frame = 0;
     let dispose = () => {};
-    void import('@/lib/omega-aura').then(async ({ createAura, AURA_FONT }) => {
-      await document.fonts?.load(AURA_FONT, 'omega'); // la máscara necesita la fuente ya cargada
+    // three.js se carga aparte para no pesar en el arranque.
+    void import('@/lib/plus-3d').then(({ createPlus3D, WAVE_EVERY_MS, WAVE_SECONDS }) => {
       if (!alive) return;
-      const aura = createAura(canvas, 100, 52);
-      if (!aura) return;
-      dispose = aura.dispose;
-      aura.render(0);
-      setPainted(true);
+      const word = createPlus3D(canvas, 100, 46);
+      dispose = word.dispose;
+      word.render(0);
       if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
       const begin = performance.now();
       let last = 0;
+      // Los reflejos se mueven siempre (a ~30 fps); la ola entra cada cierto tiempo.
       const step = (now: number) => {
         frame = requestAnimationFrame(step);
-        if (now - last < 32) return; // ~30 fps
+        if (now - last < 32) return;
         last = now;
-        aura.render((now - begin) / 1000);
+        const clock = (now - begin) / 1000;
+        const cycle = (clock + WAVE_EVERY_MS / 1000 - 1.2) % (WAVE_EVERY_MS / 1000 + WAVE_SECONDS);
+        const seconds = clock < 1.2 ? 0 : Math.max(0, cycle - WAVE_EVERY_MS / 1000);
+        word.render(seconds, clock);
       };
       frame = requestAnimationFrame(step);
     }).catch(() => undefined);
     return () => { alive = false; cancelAnimationFrame(frame); dispose(); };
   }, []);
-  return (
-    <span className="sb-plus" role="img" aria-label="omega">
-      <canvas ref={ref} className="sb-aura" aria-hidden="true" />
-      {!painted && <b aria-hidden="true">omega</b>}
-    </span>
-  );
+  return <canvas ref={ref} className="sb-plus-3d" role="img" aria-label="omega" />;
+}
+
+/** "omega" en 3D; sin WebGL2 se muestra como texto plano. */
+function PlusMark() {
+  return <span className="sb-plus">{hasWebgl2() ? <Plus3D /> : <b>omega</b>}</span>;
 }
 
 async function share(): Promise<string> {
