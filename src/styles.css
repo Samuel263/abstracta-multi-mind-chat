@@ -1059,13 +1059,22 @@
 
 /* ═════════ Imágenes adjuntas ═════════ */
 .attach-btn{border:0;padding:0;background:transparent;cursor:pointer;z-index:3}
-.attach-list{position:absolute;left:8px;bottom:calc(100% + 46px);z-index:4;display:flex;gap:8px}
-.attach-item{position:relative;width:60px;height:60px}
-.attach-item img{width:100%;height:100%;object-fit:cover;border-radius:10px;border:1px solid var(--comp-bd-1);background:var(--comp-bg)}
-.attach-item button{position:absolute;top:-6px;right:-6px;width:20px;height:20px;padding:0;border-radius:50%;border:1px solid var(--comp-bd-1);background:var(--panel);color:var(--text);cursor:pointer;display:grid;place-items:center;font-size:13px;line-height:1}
+/* Con adjuntos el cuadro crece hacia arriba: la miniatura va dentro y todo lo demás baja. */
+.cw{--attach-h:130px}
+.app .cw.has-attachments{height:calc(96px + var(--attach-h))}
+.cw.has-attachments .a{translate:0 var(--attach-h)}
+.attach-list{position:absolute;left:17px;right:17px;top:17px;z-index:4;display:flex;gap:10px;overflow-x:auto;scrollbar-width:none}
+.attach-item{position:relative;flex:none;width:122px;height:122px}
+.attach-item img{width:100%;height:100%;object-fit:cover;border-radius:14px;border:1px solid var(--comp-bd-1)}
+.attach-item button{position:absolute;top:6px;right:6px;width:22px;height:22px;padding:0;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;cursor:pointer;display:grid;place-items:center;font-size:14px;line-height:1}
 .cw.has-attachments .chips{visibility:hidden}
+.app:has(.cw.has-attachments) .scroll{bottom:calc(320px + var(--sab))}
+.app:has(.cw.has-attachments) .to-end{margin-bottom:130px}
 .drop-zone{position:absolute;inset:8px;z-index:30;display:grid;place-items:center;border:1.5px dashed var(--msg-ic);border-radius:12px;background:color-mix(in srgb,var(--panel) 88%,transparent);color:var(--text);font-size:14px;font-weight:500;pointer-events:none}
-.msg-images{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;margin-bottom:6px}
-.msg-images:last-child{margin-bottom:0}
-.msg-image{display:block;max-width:220px;max-height:220px;border-radius:10px;object-fit:cover}
-.msg-image-empty{width:120px;height:90px;background:var(--sk-base)}
+/* Enviado: la imagen va suelta arriba y el texto en su burbuja debajo. */
+.app .bubble:has(.msg-images){background:none;border:0;box-shadow:none;padding:0}
+.bubble .real:has(>.msg-images){display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.bubble:has(.msg-images) .plain-text{width:fit-content;max-width:100%;padding:9px 16px;border-radius:20px;border:1px solid transparent;background:linear-gradient(var(--bubble-bg),var(--bubble-bg)) padding-box,linear-gradient(180deg,var(--bubble-bd-1) 0%,var(--bubble-bd-2) 40%,var(--bubble-bd-3) 100%) border-box;box-shadow:var(--bubble-shadow)}
+.msg-images{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.msg-image{display:block;width:122px;height:122px;border-radius:10px;border:1px solid var(--comp-bd-1);object-fit:cover}
+.msg-image-empty{background:var(--sk-base)}
