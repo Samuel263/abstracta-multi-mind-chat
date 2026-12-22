@@ -25,7 +25,7 @@ function Plus3D() {
     // three.js se carga aparte para no pesar en el arranque.
     void import('@/lib/plus-3d').then(({ createPlus3D, WAVE_EVERY_MS, WAVE_SECONDS }) => {
       if (!alive) return;
-      const word = createPlus3D(canvas, 108, 48);
+      const word = createPlus3D(canvas, 100, 46);
       dispose = word.dispose;
       word.render(0);
       if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
@@ -82,8 +82,8 @@ export function SidebarCards({ onAction }: { onAction?: () => void }) {
     return () => document.removeEventListener('pointerdown', outside);
   }, [open]);
 
-  const cards: { id: string; title: string; text: string; icon: ReactNode; run: () => void }[] = [
-    { id: 'plus', title: 'Desbloquea el máximo potencial', text: '', icon: <PlusMark />, run: () => { modelStore.openAdd(); onAction?.(); } },
+  const cards: { id: string; title: ReactNode; text: string; icon: ReactNode; run: () => void }[] = [
+    { id: 'plus', title: <><span className="sb-eyebrow">Desbloquea el </span><span className="sb-lead">máximo potencial</span></>, text: '', icon: <PlusMark />, run: () => { modelStore.openAdd(); onAction?.(); } },
     { id: 'look', title: 'Personaliza Abstract', text: 'Tema, fuente y tamaño', icon: <svg {...icon}><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12" /><circle cx="16" cy="6" r="2" /><circle cx="10" cy="12" r="2" /><circle cx="18" cy="18" r="2" /></svg>, run: () => { settingsStore.openPanel('appearance'); onAction?.(); } },
     { id: 'share', title: 'Compartir Abstract', text: status || 'Invita a alguien a probarlo', icon: <svg {...icon}><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" /><path d="M19 16v5M16.5 18.5h5" /></svg>, run: () => { void share().then(setStatus); } },
   ];
