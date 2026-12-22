@@ -5,7 +5,7 @@
     "": {
       "name": "tanstack_start_ts",
       "dependencies": {
-        "@fontsource/unbounded": "^5.3.1",
+        "@fontsource/inter-tight": "^5.3.1",
         "@hookform/resolvers": "^5.2.2",
         "@hugeicons/core-free-icons": "^4.5.0",
         "@hugeicons/react": "^1.1.11",
@@ -275,7 +275,7 @@
 
     "@floating-ui/utils": ["@floating-ui/utils@0.2.12", "", {}, "sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww=="],
 
-    "@fontsource/unbounded": ["@fontsource/unbounded@5.3.1", "", {}, "sha512-X1xvgcIEPHZ3CdsDlp/s7F8LNNg6IzuIuGKqd8QU6MHcrD9J2+AL3kcb/KO8M+4mS4aS9fEnKrEGWDt4sSK0Ew=="],
+    "@fontsource/inter-tight": ["@fontsource/inter-tight@5.3.1", "", {}, "sha512-q809I3p/tzwdSKadHK0D9KL8euYuqtomY6pzW8i/0m34pLyvqY63VstSocaAiZHnHU4Zkr/sPPBpE8z2rkqSYQ=="],
 
     "@giscus/react": ["@giscus/react@3.1.0", "", { "dependencies": { "giscus": "^1.6.0" }, "peerDependencies": { "react": "^16 || ^17 || ^18 || ^19", "react-dom": "^16 || ^17 || ^18 || ^19" } }, "sha512-0TCO2TvL43+oOdyVVGHDItwxD1UMKP2ZYpT6gXmhFOqfAJtZxTzJ9hkn34iAF/b6YzyJ4Um89QIt9z/ajmAEeg=="],
 
