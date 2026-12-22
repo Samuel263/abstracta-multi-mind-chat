@@ -193,7 +193,7 @@
   .chip{height:26px;padding:0 12px;border:1px solid transparent;border-radius:13px;line-height:1;background:linear-gradient(var(--sel-bg),var(--sel-bg)) padding-box,linear-gradient(180deg,var(--sel-bd-1) 0%,var(--sel-bd-2) 45%,var(--sel-bd-3) 100%) border-box;color:var(--chip-fg);font:inherit;font-size:13px;font-weight:500;letter-spacing:-.2px;cursor:pointer;transition:box-shadow .15s}
   .chip:hover{box-shadow:inset 0 0 0 40px var(--chip-hover)}
   .chip:disabled{opacity:.5;cursor:default;box-shadow:none}
-  .notice{position:absolute;left:0;right:0;top:-37px;height:40px;z-index:1;display:flex;align-items:center;gap:9px;padding:0 12px 0 19px;color:var(--text);font-size:13px;font-weight:500;letter-spacing:-.2px}
+  .notice{position:absolute;left:0;right:0;top:-35px;height:40px;z-index:1;display:flex;align-items:center;gap:9px;padding:0 12px 0 19px;color:var(--text);font-size:13px;font-weight:500;letter-spacing:-.2px}
   .notice .nt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:16px}
   .notice .nspace{flex:1}
   .notice .nic{color:var(--msg-ic)}
@@ -290,7 +290,7 @@
   .home.no-gl .home-logo{display:block}
   .home-logo path{fill:url(#hlg)!important}
   .home-title{font-size:23.5px;line-height:32px;font-weight:400;letter-spacing:-.6px;color:var(--text);text-align:center;padding:0 24px}
-  .wspick{border:0;background:transparent;font-family:inherit;max-width:calc(100% - 16px);position:absolute;left:8px;top:-31.5px;height:28px;z-index:1;align-items:center;gap:7px;padding:0 10px;border-radius:14px;color:var(--model);font-size:13px;font-weight:500;letter-spacing:-.25px;cursor:default}
+  .wspick{border:0;background:transparent;font-family:inherit;max-width:calc(100% - 16px);position:absolute;left:8px;top:-29px;height:28px;z-index:1;align-items:center;gap:7px;padding:0 10px;border-radius:14px;color:var(--model);font-size:13px;font-weight:500;letter-spacing:-.25px;cursor:default}
   .wspick .wi{flex:none;width:20px;height:20px;border-radius:6px;background:var(--ws-bg);color:var(--on-accent);display:grid;place-items:center;font-size:11px;font-weight:600;line-height:1;letter-spacing:0}
   #wspickName{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .workspace-menu{z-index:70;min-width:220px;max-width:calc(100vw - 32px);padding:6px;border:1px solid var(--panel-border);border-radius:12px;background:var(--panel);color:var(--text);box-shadow:0 8px 24px var(--scrim);font-family:inherit;font-size:13px}
