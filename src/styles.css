@@ -276,6 +276,8 @@
   .view-home .send{display:flex}
   .view-home .col,.view-home .chips,.view-home .notice,.view-home .stop,.view-home .voice{display:none}
   .view-home .cw .ring{inset:-40px 0 0 0}
+  /* Panel interior del workspace: mismo margen de 5px que el composer respecto al fondo. */
+  .view-home .cw .ring::before{content:"";position:absolute;left:4px;right:4px;top:4px;height:35px;box-sizing:border-box;border-radius:var(--r-comp);border:1px solid transparent;background:linear-gradient(var(--ring-bg),var(--ring-bg)) padding-box,linear-gradient(180deg,var(--comp-bd-1) 0%,var(--comp-bd-2) 45%,var(--comp-bd-3) 100%) border-box;pointer-events:none}
   .view-home .hit.mic{right:52px!important}
   .view-home .auto{right:92px}
   .home{position:absolute;inset:0 0 230px 0;flex-direction:column;align-items:center;justify-content:center;gap:32px;pointer-events:none}
