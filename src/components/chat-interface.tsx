@@ -273,9 +273,8 @@ function MainPanel(props: ChatProps & { homeResetKey: number }) {
         <i className="sk" style={{"left": "18px", "top": "29px", "width": "260px", "height": "11px"} as CSSProperties}></i>
         <i className="sk" style={{"left": "19px", "top": "63px", "width": "14px", "height": "14px", "borderRadius": "5px"} as CSSProperties}></i>
         <i className="sk" style={{"left": "47px", "top": "65px", "width": "112px", "height": "10px"} as CSSProperties}></i>
-        <i className="sk" style={{"right": "122px", "top": "65px", "width": "44px", "height": "10px"} as CSSProperties}></i>
-        <i className="sk" style={{"right": "91px", "top": "62px", "width": "15px", "height": "15px"} as CSSProperties}></i>
-        <i className="sk" style={{"right": "52px", "top": "56px", "width": "28px", "height": "28px", "borderRadius": "50%"} as CSSProperties}></i>
+        <i className="sk" style={{"right": "95px", "top": "65px", "width": "44px", "height": "10px"} as CSSProperties}></i>
+        <i className="sk" style={{"right": "58.5px", "top": "62.5px", "width": "15px", "height": "15px"} as CSSProperties}></i>
         <i className="sk" style={{"right": "12px", "top": "56px", "width": "28px", "height": "28px", "borderRadius": "50%"} as CSSProperties}></i>
       </div>
 

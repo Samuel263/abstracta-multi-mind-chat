@@ -336,7 +336,7 @@
   /* pintura compartida: una sola onda de luz cruza toda la pantalla, sincronizada entre piezas */
   .is-loading .sk-row::before,.is-loading .sk-row::after,.is-loading .tb::after,
   .is-loading-main .crumb::after,.is-loading-main .notice::before,.is-loading-main .notice::after,
-  .is-loading-main .sk,.is-loading-main .sk-line,.is-loading-main .chip{
+  .is-loading-main .sk,.is-loading-main .sk-line,.is-loading .sb-more::after,.is-loading-main .chip{
     background-color:var(--sk-base);
     background-image:linear-gradient(100deg,transparent 38%,var(--sk-hi) 50%,transparent 62%);
     background-repeat:no-repeat;background-size:200vw 100vh;background-attachment:fixed;
@@ -1043,3 +1043,11 @@
   :root[data-theme="light"]{--snow:#a9c4e2;--snow-shade:#86a6cb}
   .snowfall{position:absolute;left:-1px;top:-191px;z-index:2;pointer-events:none;color:var(--snow)}
   .frost{position:absolute;left:0;top:0;pointer-events:none;}
+
+/* Skeleton: nieve, escarcha, tarjetas y "Ver más" también cargan. */
+.is-loading-main .snowfall,.is-loading-main .frost,.is-loading .sb-card>*,.is-loading .sb-card:not(:first-child){visibility:hidden}
+.is-loading .sb-cards,.is-loading .sb-more{pointer-events:none}
+.is-loading .sb-cards::before{content:none}
+.is-loading .sb-card:first-child{background-color:var(--sk-base)!important;background-image:linear-gradient(100deg,transparent 38%,var(--sk-hi) 50%,transparent 62%)!important;background-repeat:no-repeat!important;background-size:200vw 100vh!important;background-attachment:fixed!important;border-color:transparent!important;box-shadow:none!important;animation:skWave 1.7s cubic-bezier(.45,0,.25,1) infinite}
+.is-loading .sb-more{position:relative;color:transparent}
+.is-loading .sb-more::after{content:"";position:absolute;left:9px;top:50%;width:52px;height:10px;margin-top:-5px;border-radius:99px}
