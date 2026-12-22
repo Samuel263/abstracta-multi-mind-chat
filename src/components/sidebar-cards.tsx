@@ -14,7 +14,7 @@ function hasWebgl2(): boolean {
   return webgl2;
 }
 
-/** Letras 3D de oro con brillo en movimiento. */
+/** Letras 3D azul hielo. */
 function Plus3D() {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
@@ -31,7 +31,7 @@ function Plus3D() {
       if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
       const begin = performance.now();
       let last = 0;
-      // El oro brilla siempre (a ~30 fps); la ola entra cada cierto tiempo.
+      // Las vetas se mueven siempre (a ~30 fps); la ola entra cada cierto tiempo.
       const step = (now: number) => {
         frame = requestAnimationFrame(step);
         if (now - last < 32) return;
@@ -48,7 +48,7 @@ function Plus3D() {
   return <canvas ref={ref} className="sb-plus-3d" role="img" aria-label="omega" />;
 }
 
-/** "omega" en 3D; sin WebGL2 se muestra como texto dorado. */
+/** "omega" en 3D; sin WebGL2 se muestra como texto azul. */
 function PlusMark() {
   return <span className="sb-plus">{hasWebgl2() ? <Plus3D /> : <b>omega</b>}</span>;
 }
