@@ -1022,8 +1022,8 @@
 .sb-cards:not(.open) .sb-card:not(:first-child)>span{opacity:0}
 .sb-card:hover{filter:brightness(1.08)}
 .sb-card:focus-visible{outline:2px solid var(--ws-bg);outline-offset:1px}
-/* Tarjeta PLUS: fondo negro liso. */
-.sb-card-plus{background:var(--dk-fill);border-color:var(--dk-bd-2);color:var(--dk-fg);overflow:hidden}
+/* La tarjeta omega se ve igual en claro y en oscuro. */
+.sb-card-plus{--dk-fill:#ffffff;--dk-bd-2:#e4e4ea;--dk-fg:#0b0b0c;background:var(--dk-fill);border-color:var(--dk-bd-2);color:var(--dk-fg);overflow:hidden}
 .sb-card-plus>span{position:relative;z-index:1}
 .sb-card.sb-card-plus{gap:8px;padding:0 8px 0 14px}
 .sb-card-plus .sb-card-txt strong{display:flex;flex-direction:column;font-size:13px;font-weight:500;letter-spacing:-.2px;line-height:1.35;color:var(--dk-fg)}
@@ -1031,7 +1031,6 @@
 .sb-lead{overflow:hidden;text-overflow:ellipsis}
 .sb-card>.sb-plus{flex:none;width:92px;height:34px;display:grid;place-items:center}
 .sb-plus-3d{display:block;width:100px;height:46px;pointer-events:none;filter:brightness(.9) contrast(1.2) drop-shadow(0 1px .6px rgba(0,0,0,.45))}
-:root[data-theme="light"] .sb-plus-3d{filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
 .sb-plus>b{font:900 15px/1 Unbounded,sans-serif;color:var(--dk-fg)}
 .sb-card-txt{display:flex;flex-direction:column;flex:1;min-width:0}
 .sb-card-txt strong,.sb-card-txt small{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
