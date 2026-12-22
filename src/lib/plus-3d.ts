@@ -1,4 +1,4 @@
-/** "PLUS" en 3D real: cuatro piezas extruidas de oro que, cada cierto tiempo, hacen la ola girando en cadena. */
+/** "OMEGA" en 3D real: cinco piezas extruidas de oro que, cada cierto tiempo, hacen la ola girando en cadena. */
 import { ACESFilmicToneMapping, DirectionalLight, ExtrudeGeometry, Group, Mesh, MeshStandardMaterial, PerspectiveCamera, PMREMGenerator, Scene, ShapePath, WebGLRenderer } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { PLUS_GLYPHS } from './plus-glyphs';

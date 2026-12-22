@@ -25,7 +25,7 @@ function Plus3D() {
     // three.js se carga aparte para no pesar en el arranque.
     void import('@/lib/plus-3d').then(({ createPlus3D, WAVE_EVERY_MS, WAVE_SECONDS }) => {
       if (!alive) return;
-      const word = createPlus3D(canvas, 88, 48);
+      const word = createPlus3D(canvas, 108, 48);
       dispose = word.dispose;
       word.render(0);
       if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
@@ -44,12 +44,12 @@ function Plus3D() {
     }).catch(() => undefined);
     return () => { alive = false; window.clearTimeout(timer); cancelAnimationFrame(frame); dispose(); };
   }, []);
-  return <canvas ref={ref} className="sb-plus-3d" role="img" aria-label="PLUS" />;
+  return <canvas ref={ref} className="sb-plus-3d" role="img" aria-label="OMEGA" />;
 }
 
-/** "PLUS" en 3D; sin WebGL2 se muestra como texto dorado. */
+/** "OMEGA" en 3D; sin WebGL2 se muestra como texto dorado. */
 function PlusMark() {
-  return <span className="sb-plus">{hasWebgl2() ? <Plus3D /> : <b>PLUS</b>}</span>;
+  return <span className="sb-plus">{hasWebgl2() ? <Plus3D /> : <b>OMEGA</b>}</span>;
 }
 
 async function share(): Promise<string> {
