@@ -1015,9 +1015,9 @@
 .sb-card-plus{background:#000;border-color:#191815;color:#fff;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.065),inset 0 -1px 0 rgba(0,0,0,.95),0 2px 10px rgba(0,0,0,.5)}
 .sb-card-plus>span{position:relative;z-index:1}
 .sb-card.sb-card-plus{gap:8px;padding:0 8px 0 14px}
-.sb-card-plus .sb-card-txt strong{display:flex;flex-direction:column;gap:4px;letter-spacing:0;line-height:1.15}
-.sb-eyebrow{font-size:9px;font-weight:600;letter-spacing:.17em;text-transform:uppercase;color:rgba(236,210,160,.62)}
-.sb-lead{overflow:hidden;text-overflow:ellipsis;font-size:13px;font-weight:500;letter-spacing:-.2px;color:#f7f5f0}
+.sb-card-plus .sb-card-txt strong{display:flex;flex-direction:column;font-size:13px;font-weight:500;letter-spacing:-.2px;line-height:1.35;color:#f7f5f0}
+.sb-eyebrow{color:rgba(247,245,240,.58)}
+.sb-lead{overflow:hidden;text-overflow:ellipsis}
 .sb-card>.sb-plus{flex:none;width:92px;height:34px;display:grid;place-items:center}
 .sb-plus-3d{display:block;width:100px;height:46px;pointer-events:none}
 .sb-plus>b{font:800 13px/1 Unbounded,sans-serif;color:#f2c46b}
