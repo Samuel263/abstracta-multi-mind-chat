@@ -7,6 +7,7 @@ export const chatStreamInputSchema = z.object({
   text: z.string().trim().min(1).max(3_100_000).refine(value => parseContent(value).text.length <= 4000, 'El mensaje es demasiado largo.'),
   modelId: z.string().uuid(),
   failover: z.boolean().optional(),
+  skipFallback: z.array(z.string().uuid()).max(200).optional(),
   // Modo incógnito: no se guarda nada y el historial lo manda el navegador.
   temporary: z.boolean().optional(),
   // false: el modelo no lee imágenes y las del historial no se le envían.
@@ -66,7 +67,7 @@ export async function streamModelMessage(input: z.infer<typeof chatStreamInputSc
     method: 'POST',
     ...(input.signal ? { signal: input.signal } : {}),
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${input.accessToken}` },
-    body: JSON.stringify({ conversationId: input.conversationId, text: input.text, modelId: input.modelId, ...(input.failover === undefined ? {} : { failover: input.failover }), ...(input.vision === false ? { vision: false } : {}), ...(input.temporary ? { temporary: true, history: input.history ?? [] } : {}) }),
+    body: JSON.stringify({ conversationId: input.conversationId, text: input.text, modelId: input.modelId, ...(input.failover === undefined ? {} : { failover: input.failover }), ...(input.skipFallback?.length ? { skipFallback: input.skipFallback } : {}), ...(input.vision === false ? { vision: false } : {}), ...(input.temporary ? { temporary: true, history: input.history ?? [] } : {}) }),
   });
   if (!response.ok) {
     const body = await response.json().catch(() => undefined) as { error?: unknown } | undefined;

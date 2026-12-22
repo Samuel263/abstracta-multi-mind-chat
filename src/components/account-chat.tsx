@@ -129,7 +129,7 @@ export function AccountChat() {
         ...(signal ? { signal } : {}),
         ...(isTemporary ? { temporary: true, history: limitImages(temporary.slice(-40), 8, 1_000_000).map(({ role, content }) => ({ role: role as 'user' | 'assistant', content })) } : {}),
         vision: await detectVision(model.provider, model.modelId),
-        conversationId: active, text: content, modelId: model.id, failover: settingsStore.get().autoFailover, accessToken: data.session.access_token,
+        conversationId: active, text: content, modelId: model.id, failover: settingsStore.get().autoFailover, skipFallback: settingsStore.get().fallbackDisabled, accessToken: data.session.access_token,
         onDelta: delta => { partial.current += delta; setStreamingText(current => current + delta); },
         onReset: () => { partial.current = ''; setStreamingText(''); },
         onSwitch: ({ from, to, reason }) => { switched = { from, to, reason }; setNotice(`${from} ${reason}. Probando con ${to}…`); },

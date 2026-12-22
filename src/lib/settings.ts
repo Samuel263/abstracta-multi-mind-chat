@@ -8,6 +8,8 @@ export const settingsSchema = z.object({
   showNameInGreeting: z.boolean().catch(true),
   enterToSend: z.boolean().catch(true),
   autoFailover: z.boolean().catch(true),
+  /** Modelos guardados que nunca se usan como respaldo automático. */
+  fallbackDisabled: z.array(z.string().uuid()).max(200).catch([]),
   notifyOnComplete: z.boolean().catch(false),
   notifyWhen: z.enum(['background', 'always']).catch('background'),
   seasonalTouches: z.boolean().catch(true),

@@ -3,6 +3,9 @@ import { AppTooltip } from './app-tooltip';
 import * as Dialog from '@radix-ui/react-dialog';
 import { SECTIONS, SETTING_DEFS, matchesQuery, type SectionId, type SettingDef, type Settings } from '@/lib/settings';
 import { settingsStore, type SyncState } from '@/lib/settings-store';
+import { modelStore } from '@/lib/model-store';
+import { ProviderLogo } from './provider-logo';
+import { providerLabel } from '@/lib/model-providers';
 import { notificationState, requestNotificationPermission } from '@/lib/notifications';
 
 const NOTE: Partial<Record<SyncState, string>> = {
@@ -82,6 +85,30 @@ function Row({ def, settings }: { def: SettingDef; settings: Settings }) {
   );
 }
 
+/** Un interruptor por modelo guardado: apagado, nunca entra como respaldo automático. */
+function FallbackModels({ settings }: { settings: Settings }) {
+  const { models } = useSyncExternalStore(modelStore.subscribe, modelStore.getSnapshot, modelStore.getSnapshot);
+  if (!models.length) return null;
+  const off = settings.fallbackDisabled;
+  // Al guardar se descartan los ids de modelos que ya se borraron.
+  const toggle = (id: string) => settingsStore.update({ fallbackDisabled: off.includes(id) ? off.filter(item => item !== id) : [...off.filter(item => models.some(model => model.id === item)), id] });
+  return (
+    <>
+      <p className="sp-sub sp-list-t">Use as backup</p>
+      <p className="sp-note sp-list-d">{settings.autoFailover ? 'Turned-off models are never picked automatically. You can still select them yourself.' : 'Turn on automatic model failover to use backups.'}</p>
+      <div className="sp-card">
+        {models.map(model => (
+          <div className="sp-row" key={model.id}>
+            <ProviderLogo provider={model.provider} size={18} />
+            <div className="sp-txt sp-grow"><label id={`sp-fb-${model.id}-l`} htmlFor={`sp-fb-${model.id}`}>{model.name}</label><small>{providerLabel(model.provider)}, {model.modelId}</small></div>
+            <button type="button" role="switch" id={`sp-fb-${model.id}`} aria-checked={!off.includes(model.id)} aria-labelledby={`sp-fb-${model.id}-l`} className="sp-switch" disabled={!settings.autoFailover} onClick={() => toggle(model.id)}><i /></button>
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
+
 export interface AccountSettingsProps {
   email?: string; displayName?: string; avatarUrl?: string | null; photoBusy?: boolean; photoError?: string;
   onAvatarChange?: (file: File) => void; onAvatarRemove?: () => void;
@@ -151,6 +178,7 @@ export function SettingsDialog(account: AccountSettingsProps = {}) {
                 <p className="sp-sub">{total} {total === 1 ? 'setting' : 'settings'} for \u201c{query.trim()}\u201d</p>
                 {profileMatches && <ProfileCard {...account} />}
                 {results.length > 0 && <div className="sp-card">{results.map(def => <Row key={def.key} def={def} settings={settings} />)}</div>}
+                {results.some(def => def.key === 'autoFailover') && <FallbackModels settings={settings} />}
                 {total === 0 && <p className="sp-empty">No settings match your search.</p>}
               </>
             ) : (
@@ -158,6 +186,7 @@ export function SettingsDialog(account: AccountSettingsProps = {}) {
                 <Dialog.Title className="sp-title">{current.label}</Dialog.Title>
                 <p className="sp-sub">{current.description}</p>
                 {current.id === 'account' ? <ProfileCard {...account} /> : <div className="sp-card">{SETTING_DEFS.filter(def => def.section === current.id).map(def => <Row key={def.key} def={def} settings={settings} />)}</div>}
+                {current.id === 'models' && <FallbackModels settings={settings} />}
               </>
             )}
             {note && <p className="sp-note" role="status">{note}</p>}
