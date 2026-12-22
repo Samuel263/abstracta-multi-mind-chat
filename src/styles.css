@@ -803,6 +803,8 @@
 .dd-list{display:flex;flex-direction:column;gap:2px;max-height:min(280px,var(--radix-popover-content-available-height,280px));overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--sk-base) transparent;outline:0}
 .dd-panel .dd-item{height:auto;min-height:40px;padding:6px 10px;gap:10px;border-radius:calc(var(--dd-r) - var(--dd-pad))}
 .dd-item>.provider-logo{flex:none}
+.mc-badges{display:flex;flex:none;gap:6px;color:var(--muted)}.mc-badges span,.mc-legend span span{display:inline-flex}.mc-free{color:#1f9d57}
+.mc-legend{display:flex;flex:none;flex-wrap:wrap;gap:4px 12px;padding:4px 10px 2px;color:var(--muted);font-size:11.5px;font-weight:400}.mc-legend>span{display:inline-flex;align-items:center;gap:4px}
 .dd-panel .dd-label{flex-direction:column;align-items:flex-start;justify-content:center;gap:1px}
 .dd-label .dd-name,.dd-label small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dd-label small{font-size:12px;line-height:15px}

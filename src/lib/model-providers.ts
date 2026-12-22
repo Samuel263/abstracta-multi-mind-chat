@@ -59,12 +59,20 @@ export function candidateProviders(rawKey: string): ProviderId[] {
   return ['mistral', 'together'];
 }
 
-export interface ModelOption { id: string; label: string }
+export interface ModelOption {
+  id: string;
+  label: string;
+  /** Capacidades que informa el proveedor; si faltan, no se sabe. */
+  free?: boolean;
+  vision?: boolean;
+  tools?: boolean;
+  reasoning?: boolean;
+}
 
 /** Modelos que no sirven para chat de texto (embeddings, audio, imagen, moderación…). */
 const NON_CHAT = /embed|whisper|tts|dall-?e|moderation|transcribe|realtime|audio|image|rerank|guard|speech|sora|vision-preview|search-preview/i;
 
-interface RawModel { id?: unknown; name?: unknown; display_name?: unknown; displayName?: unknown; created?: unknown; created_at?: unknown; type?: unknown; capabilities?: { completion_chat?: unknown }; supportedGenerationMethods?: unknown }
+interface RawModel { id?: unknown; name?: unknown; display_name?: unknown; displayName?: unknown; created?: unknown; created_at?: unknown; type?: unknown; capabilities?: { completion_chat?: unknown; vision?: unknown; function_calling?: unknown }; pricing?: { prompt?: unknown; completion?: unknown }; architecture?: { input_modalities?: unknown }; supported_parameters?: unknown; supportedGenerationMethods?: unknown }
 
 function asList(json: unknown): RawModel[] {
   if (Array.isArray(json)) return json as RawModel[];
@@ -78,6 +86,25 @@ function sortKey(model: RawModel): number {
   if (typeof model.created === 'number') return model.created;
   if (typeof model.created_at === 'string') return Date.parse(model.created_at) || 0;
   return 0;
+}
+
+/** Solo lo que dice la API: OpenRouter informa precio y capacidades; Mistral, capacidades. */
+function capabilities(provider: ProviderId, model: RawModel): Omit<ModelOption, 'id' | 'label'> {
+  const found: Omit<ModelOption, 'id' | 'label'> = {};
+  if (provider === 'openrouter') {
+    const { pricing, architecture, supported_parameters: params } = model;
+    if (pricing && Number(pricing.prompt) === 0 && Number(pricing.completion) === 0) found.free = true;
+    if (Array.isArray(architecture?.input_modalities)) found.vision = architecture.input_modalities.includes('image');
+    if (Array.isArray(params)) {
+      if (params.includes('tools')) found.tools = true;
+      if (params.includes('reasoning')) found.reasoning = true;
+    }
+  }
+  if (provider === 'mistral') {
+    if (typeof model.capabilities?.vision === 'boolean') found.vision = model.capabilities.vision;
+    if (model.capabilities?.function_calling === true) found.tools = true;
+  }
+  return found;
 }
 
 /** Convierte la respuesta de listado de cada proveedor en una lista uniforme, sin duplicados. */
@@ -99,7 +126,7 @@ export function normalizeModels(provider: ProviderId, json: unknown): ModelOptio
     if (provider === 'google' && /embedding|aqa|imagen|veo|tts/i.test(id)) continue;
     seen.add(id);
     const label = [model.display_name, model.displayName, provider === 'openrouter' ? model.name : undefined].find((value): value is string => typeof value === 'string' && value.length > 0);
-    options.push({ id, label: label ?? id });
+    options.push({ id, label: label ?? id, ...capabilities(provider, model) });
   }
   if (!sorted.some(model => sortKey(model) > 0)) options.sort((a, b) => a.id.localeCompare(b.id));
   return options;

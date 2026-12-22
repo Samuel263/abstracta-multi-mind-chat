@@ -134,13 +134,15 @@ interface ItemProps {
   title: string;
   subtitle?: string | undefined;
   icon?: ReactNode;
+  /** Contenido a la derecha, antes del check. */
+  meta?: ReactNode;
   selected?: boolean;
   disabled?: boolean;
   onSelect: () => void;
 }
 
 /** Fila de opción: icono, título, detalle opcional y check cuando está seleccionada. */
-export function DropdownItem({ title, subtitle, icon, selected = false, disabled, onSelect }: ItemProps) {
+export function DropdownItem({ title, subtitle, icon, meta, selected = false, disabled, onSelect }: ItemProps) {
   return (
     <button type="button" role="option" aria-selected={selected} disabled={disabled} className={`dd-item opt${selected ? ' sel' : ''}`} onClick={onSelect}>
       {icon}
@@ -148,6 +150,7 @@ export function DropdownItem({ title, subtitle, icon, selected = false, disabled
         <span className="dd-name">{title}</span>
         {subtitle && subtitle !== title && <small>{subtitle}</small>}
       </span>
+      {meta}
       <svg className="ck" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M20 6 9 17l-5-5" />
       </svg>
