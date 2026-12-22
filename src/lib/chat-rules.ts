@@ -12,10 +12,13 @@ export function demoMessageRows(conversationId: string, ownerId: string, text: s
     { conversation_id: conversationId, owner_id: ownerId, role: 'assistant', content: demoReply(text), created_at: new Date(now + 1).toISOString() },
   ];
 }
-export function chatMessageRows(conversationId: string, ownerId: string, text: string, reply: string, now = Date.now()) {
+export interface Thought { thinking: string; seconds: number }
+/** La base aún no tiene las columnas de pensamientos (falta ejecutar supabase/message_thoughts.sql). */
+export const missingThoughtColumns = (error: { code?: string } | null) => error?.code === '42703' || error?.code === 'PGRST204';
+export function chatMessageRows(conversationId: string, ownerId: string, text: string, reply: string, now = Date.now(), thought?: Thought) {
   return [
     { conversation_id: conversationId, owner_id: ownerId, role: 'user', content: text, created_at: new Date(now).toISOString() },
-    { conversation_id: conversationId, owner_id: ownerId, role: 'assistant', content: reply, created_at: new Date(now + 1).toISOString() },
+    { conversation_id: conversationId, owner_id: ownerId, role: 'assistant', content: reply, created_at: new Date(now + 1).toISOString(), ...(thought?.thinking ? { thinking: thought.thinking.slice(0, 30_000), thinking_seconds: thought.seconds || null } : {}) },
   ];
 }
 export function demoReply(input: string) {

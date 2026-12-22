@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { chatMessageRows } from './chat-rules';
+import { chatMessageRows, missingThoughtColumns, type Thought } from './chat-rules';
 import { composeContent, limitImages, parseContent, plainText } from './attachments';
 import type { ChatTurn } from './model-gateway';
 
@@ -33,14 +33,15 @@ async function inlineImages(db: SupabaseClient, turn: ChatTurn): Promise<ChatTur
   return { ...turn, content: composeContent(text, inline) };
 }
 
-export async function saveModelChat(db: SupabaseClient, ownerId: string, conversationId: string | null, text: string, reply: string) {
+export async function saveModelChat(db: SupabaseClient, ownerId: string, conversationId: string | null, text: string, reply: string, thought?: Thought) {
   let id = conversationId;
   if (!id) {
     const chat = await db.from('conversations').insert({ owner_id: ownerId, title: plainText(text).slice(0, 60) }).select('id').single();
     if (chat.error) throw new Error('No se pudo crear el chat.');
     id = String(chat.data['id']);
   }
-  const saved = await db.from('messages').insert(chatMessageRows(id, ownerId, text, reply));
+  let saved = await db.from('messages').insert(chatMessageRows(id, ownerId, text, reply, Date.now(), thought));
+  if (missingThoughtColumns(saved.error)) saved = await db.from('messages').insert(chatMessageRows(id, ownerId, text, reply));
   if (saved.error) throw new Error('No se pudo guardar la conversación. Puedes volver a intentarlo.');
   return id;
 }

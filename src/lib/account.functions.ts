@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
-import { birthdaySchema, demoMessageRows, type ChatMessage, type ChatSummary } from './chat-rules';
+import { birthdaySchema, demoMessageRows, missingThoughtColumns, type ChatMessage, type ChatSummary } from './chat-rules';
 import { z } from 'zod';
 
 // App-owned contracts remain separate from the platform-generated Cloud types.
@@ -32,9 +32,12 @@ export const loadChat = createServerFn({ method: 'GET' }).middleware([requireSup
   return (result.data ?? null) as ChatSummary | null;
 });
 export const loadMessages = createServerFn({ method: 'GET' }).middleware([requireSupabaseAuth]).inputValidator(z.object({ id: z.string().uuid(), offset: z.number().int().nonnegative() })).handler(async ({ context, data }) => {
-  const result = await database(context.supabase).from('messages').select('id,role,content').eq('owner_id', context.userId).eq('conversation_id', data.id).order('created_at').order('id').range(data.offset, data.offset + 99);
+  const query = (columns: string) => database(context.supabase).from('messages').select(columns).eq('owner_id', context.userId).eq('conversation_id', data.id).order('created_at').order('id').range(data.offset, data.offset + 99);
+  let result = await query('id,role,content,thinking,thinking_seconds');
+  if (missingThoughtColumns(result.error)) result = await query('id,role,content');
   if (result.error) throw new Error('No se pudieron cargar los mensajes.');
-  return result.data as ChatMessage[];
+  return (result.data as unknown as (Omit<ChatMessage, 'thinking' | 'thinkingSeconds'> & { thinking?: string | null; thinking_seconds?: number | null })[])
+    .map(({ thinking, thinking_seconds, ...row }): ChatMessage => ({ ...row, ...(thinking ? { thinking } : {}), ...(thinking_seconds ? { thinkingSeconds: thinking_seconds } : {}) }));
 });
 export const sendDemoMessage = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(z.object({ conversationId: z.string().uuid().nullable(), text: z.string().trim().min(1).max(4000) })).handler(async ({ context, data }) => {
   const db = database(context.supabase);

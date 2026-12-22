@@ -3,7 +3,7 @@ import { saveModelChat } from './model-chat.server';
 import { plainText } from './attachments';
 
 type Row = { role: string; content: string };
-export interface StoppedReply { conversationId: string | null; text: string; reply: string }
+export interface StoppedReply { conversationId: string | null; text: string; reply: string; thinking?: string | undefined; seconds?: number | undefined }
 
 /** `rows` va del más nuevo al más viejo. Cierto si el servidor alcanzó a guardar la respuesta completa. */
 export function alreadySaved([assistant, user]: Row[], text: string, partial: string) {
@@ -26,5 +26,5 @@ export async function saveStoppedReply(db: SupabaseClient, owner: string, input:
     const last = await db.from('messages').select('role,content').eq('owner_id', owner).eq('conversation_id', id).order('created_at', { ascending: false }).limit(2);
     if (!last.error && alreadySaved(last.data as Row[], input.text, input.reply)) return { conversationId: id };
   }
-  return { conversationId: await saveModelChat(db, owner, input.conversationId, input.text, input.reply) };
+  return { conversationId: await saveModelChat(db, owner, input.conversationId, input.text, input.reply, { thinking: input.thinking ?? '', seconds: input.seconds ?? 0 }) };
 }

@@ -7,6 +7,8 @@ const input = z.object({
   conversationId: z.string().uuid().nullable(),
   text: z.string().trim().min(1).max(3_100_000),
   reply: z.string().trim().min(1).max(200_000),
+  thinking: z.string().max(200_000).optional(),
+  seconds: z.number().int().nonnegative().optional(),
 });
 
 export const saveStopped = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(input).handler(async ({ context, data }) => {

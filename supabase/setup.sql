@@ -61,6 +61,10 @@ CREATE TABLE IF NOT EXISTS public.messages (
     ON DELETE CASCADE ON UPDATE CASCADE
 );
 
+-- Guarda los pensamientos de la IA y cuánto pensó, junto a cada respuesta.
+ALTER TABLE public.messages ADD COLUMN IF NOT EXISTS thinking text;
+ALTER TABLE public.messages ADD COLUMN IF NOT EXISTS thinking_seconds integer CHECK (thinking_seconds > 0);
+
 CREATE TABLE IF NOT EXISTS public.saved_models (
   id                uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   owner_id          uuid NOT NULL

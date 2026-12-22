@@ -151,7 +151,7 @@ export function AccountChat() {
           if (!signal?.aborted || !partial.current.trim()) throw failure;
           setNotice('');
           if (isTemporary) return { conversationId: '', modelId: model.id, isNewChat };
-          const saved = await saveStoppedFn({ data: { conversationId: active, text: content, reply: partial.current } });
+          const saved = await saveStoppedFn({ data: { conversationId: active, text: content, reply: partial.current, thinking: thoughts.current, seconds: thoughtFor.current } });
           return { conversationId: saved.conversationId, modelId: model.id, isNewChat };
         });
     },

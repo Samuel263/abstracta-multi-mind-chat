@@ -48,15 +48,18 @@ export async function handleChatStream(request: Request): Promise<Response> {
         if (cancelled) return;
         try { controller.enqueue(encoder.encode(`${JSON.stringify(event)}\n`)); } catch { cancelled = true; }
       };
+      const startedAt = Date.now();
+      let thinking = '';
+      let seconds = 0;
       try {
         const { reply } = await streamWithFailover({
           primary: prepared.primary, fallbacks: parsed.data.failover === false ? [] : prepared.fallbacks.filter(model => !parsed.data.skipFallback?.includes(model.id)), messages: prepared.messages, web: parsed.data.web, reasoning: parsed.data.reasoning,
-          events: { onThinking: text => send({ type: 'thinking', text }),  onDelta: text => { if (cancelled) throw new Error('Generación detenida.'); send({ type: 'delta', text }); }, onReset: () => send({ type: 'reset' }), onSwitch: info => send({ type: 'switch', ...info }), isCancelled: () => cancelled },
+          events: { onThinking: text => { thinking += text; send({ type: 'thinking', text }); }, onDelta: text => { if (cancelled) throw new Error('Generación detenida.'); if (thinking && !seconds) seconds = Math.max(1, Math.round((Date.now() - startedAt) / 1000)); send({ type: 'delta', text }); }, onReset: () => { thinking = ''; seconds = 0; send({ type: 'reset' }); }, onSwitch: info => send({ type: 'switch', ...info }), isCancelled: () => cancelled },
         });
         // Detenida por el usuario: no se guarda nada.
         if (cancelled) return;
         // Incógnito: se responde sin escribir en la base; el id es desechable.
-        const conversationId = parsed.data.temporary ? crypto.randomUUID() : await saveModelChat(auth.db, auth.userId, parsed.data.conversationId, parsed.data.text, reply);
+        const conversationId = parsed.data.temporary ? crypto.randomUUID() : await saveModelChat(auth.db, auth.userId, parsed.data.conversationId, parsed.data.text, reply, { thinking, seconds });
         send({ type: 'done', conversationId });
       } catch (error) {
         send({ type: 'error', message: messageOf(error) });
