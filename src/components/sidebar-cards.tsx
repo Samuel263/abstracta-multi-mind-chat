@@ -15,12 +15,48 @@ function hasWebgl2(): boolean {
   return webgl2;
 }
 
+/**
+ * Estela difuminada bajo "PLUS": el mismo texto, con la geometría de MetallicPaint
+ * (320 px, 12 % de margen, ajustado y centrado), desenfocado por CSS.
+ */
+function PlusGlow() {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    let alive = true;
+    function draw() {
+      const context = canvas!.getContext('2d');
+      if (!alive || !context) return;
+      const size = 320, pad = size * 0.12;
+      const font = `800 ${size}px Unbounded, sans-serif`;
+      context.font = font;
+      const metrics = context.measureText('PLUS');
+      const ascent = metrics.actualBoundingBoxAscent || size * 0.8;
+      const left = metrics.actualBoundingBoxLeft || 0;
+      canvas!.width = Math.ceil(left + (metrics.actualBoundingBoxRight || metrics.width) + pad * 2);
+      canvas!.height = Math.ceil(ascent + (metrics.actualBoundingBoxDescent || size * 0.2) + pad * 2);
+      context.font = font; // cambiar el tamaño del canvas reinicia el contexto
+      const gold = context.createLinearGradient(0, 0, canvas!.width, 0);
+      gold.addColorStop(0, '#f2c46b');
+      gold.addColorStop(0.5, '#ffe7b0');
+      gold.addColorStop(1, '#c4761f');
+      context.fillStyle = gold;
+      context.fillText('PLUS', pad + left, pad + ascent);
+    }
+    draw();
+    void document.fonts?.load('800 320px Unbounded', 'PLUS').then(draw, () => undefined);
+    return () => { alive = false; };
+  }, []);
+  return <canvas ref={ref} className="sb-glow" aria-hidden="true" />;
+}
+
 /** "PLUS" con acabado metálico; sin WebGL2 se muestra como texto dorado. */
 function PlusMark() {
   return (
     <span className="sb-plus">
       {hasWebgl2()
-        ? <span role="img" aria-label="PLUS"><MetallicPaint text="PLUS" fontFamily="Unbounded, sans-serif" fontWeight={800} color="#f2c46b" dispersion={0.15} scale={1} /></span>
+        ? <><PlusGlow /><span role="img" aria-label="PLUS"><MetallicPaint text="PLUS" fontFamily="Unbounded, sans-serif" fontWeight={800} color="#f2c46b" dispersion={0.15} scale={1} /></span></>
         : <b>PLUS</b>}
     </span>
   );
