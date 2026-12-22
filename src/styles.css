@@ -284,8 +284,6 @@
   .home-logo{display:none}
   .home.no-gl #homeLogoGL{display:none}
   .home.no-gl .home-logo{display:block}
-  .home.logo-iridescence #homeLogoGL,.home.logo-iridescence .home-logo{display:none}
-  .home-logo-iridescence{display:block;width:100%;height:100%}
   .home-logo path{fill:url(#hlg)!important}
   .home-title{font-size:23.5px;line-height:32px;font-weight:400;letter-spacing:-.6px;color:var(--text);text-align:center;padding:0 24px}
   .wspick{border:0;background:transparent;font-family:inherit;max-width:calc(100% - 16px);position:absolute;left:8px;top:-31.5px;height:28px;z-index:1;align-items:center;gap:7px;padding:0 10px;border-radius:14px;color:var(--model);font-size:13px;font-weight:500;letter-spacing:-.25px;cursor:default}
@@ -1013,9 +1011,10 @@
 .sb-card:hover{filter:brightness(1.08)}
 .sb-card-plus:hover{border-color:#4a3f2a}
 .sb-card:focus-visible{outline:2px solid var(--ws-bg);outline-offset:1px}
-.sb-card-plus{background:#000;border-color:#26262b;color:#fff;overflow:hidden}
+/* Tarjeta PLUS: fondo estático con brillo dorado y grano fino. */
+.sb-card-plus{background:radial-gradient(120% 170% at 100% 0%,rgba(242,196,107,.2),transparent 58%),radial-gradient(90% 140% at 0% 100%,rgba(150,156,190,.09),transparent 62%),linear-gradient(160deg,#111114,#050506 70%);border-color:#2c2a26;color:#fff;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 2px 8px rgba(0,0,0,.12)}
+.sb-card-plus::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='2.4' intercept='-.85'/%3E%3CfeFuncG type='linear' slope='2.4' intercept='-.85'/%3E%3CfeFuncB type='linear' slope='2.4' intercept='-.85'/%3E%3CfeFuncA type='linear' slope='0' intercept='1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/160px 160px;mix-blend-mode:screen;opacity:.2;-webkit-mask-image:linear-gradient(100deg,rgba(0,0,0,.45),#000 75%);mask-image:linear-gradient(100deg,rgba(0,0,0,.45),#000 75%)}
 .sb-card-plus>span{position:relative;z-index:1}
-.sb-card-plus>.sb-silk{position:absolute;inset:0;z-index:0;pointer-events:none}
 .sb-card-plus .sb-card-txt strong{white-space:normal;line-height:1.25}
 .sb-card>.sb-plus{flex:none;width:76px;height:34px;display:grid;place-items:center}
 .sb-plus>span{display:block;width:100%;height:100%}
