@@ -28,4 +28,22 @@ describe('Estado de búsqueda web', () => {
     await streamChat({ provider: 'openrouter', modelId: 'test/model', apiKey: 'sk-or-test', messages: [{ role: 'user', content: 'x' }], web: true, onSearch: query => seen.push(query) }, () => undefined, fake);
     expect(seen).toEqual(['', 'río Mapocho', null]);
   });
+  it('usa la Responses API de OpenRouter para mostrar la consulta mientras busca', async () => {
+    const seen: (string | null)[] = [];
+    const urls: string[] = [];
+    const fake = (async (url: string) => {
+      urls.push(String(url));
+      return String(url).endsWith('/models')
+        ? Response.json({ data: [{ id: 'test/model', supported_parameters: ['tools'] }] })
+        : sse([
+          { type: 'response.output_item.added', item: { type: 'openrouter:web_search', status: 'in_progress' } },
+          { type: 'response.output_item.done', item: { type: 'openrouter:web_search', action: { query: 'noticias Brasil' } } },
+          { type: 'response.output_text.delta', delta: 'Listo' },
+        ]);
+    }) as unknown as typeof fetch;
+    const reply = await streamChat({ provider: 'openrouter', modelId: 'test/model', apiKey: 'sk-or-test', messages: [{ role: 'user', content: 'x' }], web: true, onSearch: query => seen.push(query) }, () => undefined, fake);
+    expect(reply).toBe('Listo');
+    expect(seen).toEqual(['', '', 'noticias Brasil', null]);
+    expect(urls.at(-1)).toMatch(/\/responses$/);
+  });
 });

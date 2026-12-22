@@ -218,6 +218,90 @@ function serverSearchQuery(detail: unknown): string {
   } catch { return ''; }
 }
 
+/** Historial en el formato de la Responses API. */
+function responsesInput(turns: ChatTurn[]) {
+  return turns.map((turn, index) => {
+    if (turn.role === 'assistant') return { type: 'message', role: 'assistant', id: `msg_${index}`, status: 'completed', content: [{ type: 'output_text', text: turn.content, annotations: [] }] };
+    const { text, images } = parseContent(turn.content);
+    return { type: 'message', role: 'user', content: [...(text ? [{ type: 'input_text', text }] : []), ...images.map(url => ({ type: 'input_image', detail: 'auto', image_url: url }))] };
+  });
+}
+
+interface ResponsesItem { type?: string; action?: { query?: unknown }; content?: { text?: unknown; annotations?: unknown[] }[] }
+
+/**
+ * Búsqueda web en OpenRouter por la Responses API, que entrega cada búsqueda como un elemento propio con su consulta.
+ * Devuelve `null` si no llegó nada, para repetir por Chat Completions.
+ */
+async function streamOpenRouterSearch(input: ChatCompletionInput, extra: Record<string, unknown>, onDelta: (text: string) => void, f: Fetch): Promise<string | null> {
+  const { provider, modelId, apiKey } = input;
+  let response: Response;
+  try {
+    response = await f(`${PROVIDERS[provider].base}/responses`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders(provider, apiKey, false) },
+      body: JSON.stringify({ model: modelId, input: responsesInput(input.messages), stream: true, ...extra }),
+      signal: AbortSignal.timeout(FEATURE_TIMEOUT_MS),
+    });
+  } catch { throw new ProviderError('No pudimos conectar con el proveedor. Revisa tu conexión e inténtalo de nuevo.', 'network'); }
+  if (!response.ok || !response.body || !response.headers.get('content-type')?.includes('text/event-stream')) return null;
+
+  const sources: Sources = new Map();
+  let reply = '', started = false, finalText = '';
+  // Hay dos nombres posibles para cada tipo de fragmento: se usa el primero que aparezca para no duplicar.
+  let textEvent = '', thoughtEvent = '';
+  const clear = () => input.onSearch?.(null);
+  function consume(line: string) {
+    if (!line.startsWith('data:')) return;
+    let event: { type?: string; delta?: unknown; item?: ResponsesItem; annotation?: unknown };
+    try { event = JSON.parse(line.slice(5).trim()) as typeof event; } catch { return; }
+    const type = String(event.type);
+    if (type === 'error' || type === 'response.failed') {
+      if (started) throw new ProviderError(describeFailure(502, event, apiKey), 'other');
+      return;
+    }
+    const delta = typeof event.delta === 'string' ? event.delta : '';
+    if (type === 'response.output_item.added' || type === 'response.output_item.done') {
+      const item = event.item;
+      if (item?.type?.includes('web_search')) {
+        started = true;
+        const query = item.action?.query;
+        input.onSearch?.(typeof query === 'string' ? query.slice(0, 200) : '');
+      } else if (item?.type === 'message' && type === 'response.output_item.done') {
+        for (const part of item.content ?? []) {
+          if (typeof part.text === 'string') finalText += part.text;
+          for (const note of part.annotations ?? []) addSource(sources, note);
+        }
+      }
+    } else if (type === 'response.output_text.annotation.added') addSource(sources, event.annotation);
+    else if ((type === 'response.output_text.delta' || type === 'response.content_part.delta') && delta) {
+      textEvent ||= type;
+      if (type !== textEvent) return;
+      started = true; clear(); reply += delta; onDelta(delta);
+    } else if (/^response\.reasoning(_text|_summary_text)?\.delta$/.test(type) && delta) {
+      thoughtEvent ||= type;
+      if (type !== thoughtEvent) return;
+      started = true; clear(); if (input.reasoning) input.onThinking?.(delta);
+    }
+  }
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  while (true) {
+    const { done, value } = await reader.read();
+    buffer += decoder.decode(value, { stream: !done });
+    const lines = buffer.split('\n');
+    buffer = lines.pop() ?? '';
+    for (const line of lines) consume(line.replace(/\r$/, ''));
+    if (done) break;
+  }
+  if (buffer) consume(buffer);
+  if (!reply && finalText) { clear(); reply = finalText; onDelta(finalText); }
+  if (!reply) return started ? '' : null;
+  const tail = sourceList(sources);
+  if (tail) onDelta(tail);
+  return `${reply.trim()}${tail}`;
+}
+
 /** Transmite SSE de OpenAI/Anthropic y conserva cada espacio entre fragmentos. */
 export async function streamChat(input: ChatCompletionInput, onDelta: (text: string) => void, f: Fetch = fetch): Promise<string> {
   const { provider, modelId, apiKey } = input;
@@ -235,6 +319,10 @@ export async function streamChat(input: ChatCompletionInput, onDelta: (text: str
   if (waiting) input.onSearch?.('');
   const arrived = () => { if (waiting) { waiting = false; input.onSearch?.(null); } };
   const watched: ChatCompletionInput = { ...input, onThinking: text => { arrived(); input.onThinking?.(text); } };
+  if (provider === 'openrouter' && extra['tools']) {
+    const found = await streamOpenRouterSearch(input, extra, onDelta, f);
+    if (found !== null) return found;
+  }
   // Anthropic sí informa cada búsqueda: la consulta llega a trozos dentro de su bloque.
   let search: { index: unknown; json: string } | null = null;
   function trackSearch(body: unknown) {
