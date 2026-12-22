@@ -19,19 +19,19 @@ function noise(x: number, y: number, seed: number) {
 }
 
 export function plusGrain(width: number, height: number, ratio: number): Uint8ClampedArray<ArrayBuffer> {
-  const pebble = Math.max(1.9 * ratio - 0.2, 1.7); // px físicos: más granos cuanto más lejos se ve
+  const pebble = Math.max(1.6 * ratio - 0.3, 1.25); // px físicos: más granos cuanto más lejos se ve
   const fine = Math.max(pebble / 2, 1);
   const relief = new Float32Array((width + 2) * (height + 2));
   for (let y = 0; y < height + 2; y++) {
     for (let x = 0; x < width + 2; x++) {
       const a = noise(x / pebble, y / pebble, 11);
       const b = noise(x / fine + 31.7, y / fine + 17.3, 23);
-      relief[y * (width + 2) + x] = a * 0.6 + b * 0.4;
+      relief[y * (width + 2) + x] = a * 0.52 + b * 0.48;
     }
   }
 
   const out = new Uint8ClampedArray(width * height * 4);
-  const depth = pebble * 1.3;
+  const depth = Math.max(pebble * 1.3, 2.3);
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const i = (y + 1) * (width + 2) + x + 1;
