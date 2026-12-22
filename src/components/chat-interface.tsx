@@ -7,7 +7,7 @@ import { DotLoader } from "./dot-loader";
 import { MessageMarkdown } from "./message-markdown";
 import { ComposerMenu } from "./composer-menu";
 import { Thoughts } from "./thoughts";
-import { loadThoughts } from "@/lib/thoughts";
+import { loadThoughtSeconds, loadThoughts } from "@/lib/thoughts";
 import { AddModelDialog, type DetectResult } from "./add-model-dialog";
 import { EditModelDialog } from "./edit-model-dialog";
 import { SettingsDialog, useSettings } from "./settings-dialog";
@@ -41,6 +41,7 @@ interface ChatProps {
   notice?: string;
   /** Pensamientos de la respuesta en curso. */
   thinking?: string;
+  thinkingSeconds?: number;
   /** Sugerencias reales del chat abierto: el título se ve en el chip y el prompt se envía al hacer clic. */
   suggestions?: ChatSuggestion[];
   /** Chat temporal: no se guarda nada en la cuenta. */
@@ -265,12 +266,12 @@ function MainPanel(props: ChatProps & { homeResetKey: number }) {
       <h1 className="home-title" id="homeTitle"></h1>
     </div>
     <div className="scroll" id="scroll" ref={scrollRef} onScroll={trackScroll}><div className="col">
-      {(props.messages ?? []).map(message => <div key={message.id} className={message.role === 'user' ? 'bubble' : 'msg'}><div className="real">{message.role === 'user' ? <UserMessage content={message.content} /> : <><Thoughts text={message.thinking || (props.activeId ? loadThoughts(props.activeId, message.content) : '')} /><MessageMarkdown text={message.content} /></>}</div></div>)}
+      {(props.messages ?? []).map(message => <div key={message.id} className={message.role === 'user' ? 'bubble' : 'msg'}><div className="real">{message.role === 'user' ? <UserMessage content={message.content} /> : <><Thoughts text={message.thinking || (props.activeId ? loadThoughts(props.activeId, message.content) : '')} seconds={message.thinkingSeconds || (props.activeId ? loadThoughtSeconds(props.activeId, message.content) : 0)} /><MessageMarkdown text={message.content} /></>}</div></div>)}
       {props.pendingText && <div className="bubble"><div className="real"><UserMessage content={props.pendingText} /></div></div>}
       {props.notice && <div role="status" className="msg fallback-notice"><div className="real">{props.notice}</div></div>}
-      {props.thinking && <div className="msg"><div className="real"><Thoughts text={props.thinking} live={!props.streamingText} /></div></div>}
+      {props.thinking && <div className="msg"><div className="real"><Thoughts text={props.thinking} live={!props.streamingText} seconds={props.thinkingSeconds} /></div></div>}
       {props.streamingText && <StreamingMessage text={props.streamingText} />}
-      {props.pending && !props.streamingText && !props.thinking && <div role="status" className="msg"><div className="real">Pensando…</div></div>}
+      {props.pending && !props.streamingText && !props.thinking && <div role="status" className="msg"><div className="real thoughts">Pensando…</div></div>}
       {props.hasMoreMessages && <button className="auth-text-button" onClick={props.onMoreMessages}>Más mensajes</button>}
     </div></div>
     <button className={`to-end${awayFromEnd ? ' show' : ''}${suggestions.length ? ' has-chips' : ''}`} aria-hidden={!awayFromEnd} tabIndex={awayFromEnd ? 0 : -1} type="button" aria-label="Ir al final del chat" onClick={scrollToEnd}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v14" /><path d="m6 13 6 6 6-6" /></svg></button>

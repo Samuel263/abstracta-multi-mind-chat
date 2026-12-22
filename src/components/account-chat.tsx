@@ -43,6 +43,9 @@ export function AccountChat() {
   const [notice, setNotice] = useState('');
   const [thinking, setThinking] = useState('');
   const thoughts = useRef('');
+  const [thinkingSeconds, setThinkingSeconds] = useState(0);
+  const startedAt = useRef(0);
+  const thoughtFor = useRef(0);
   // Incógnito: la conversación vive solo en memoria y se pierde al salir.
   const [incognito, setIncognito] = useState(false);
   const [temporary, setTemporary] = useState<ChatMessage[]>([]);
@@ -108,6 +111,7 @@ export function AccountChat() {
       abort.current = new AbortController();
       partial.current = '';
       thoughts.current = ''; setThinking('');
+      startedAt.current = Date.now(); thoughtFor.current = 0; setThinkingSeconds(0);
       setGenerating({ chatId: active, text });
       setStreamingText(''); setNotice('');
       // Las sugerencias anteriores ya no aplican a la conversación que va a cambiar.
@@ -134,8 +138,10 @@ export function AccountChat() {
         ...(isTemporary ? { temporary: true, history: limitImages(temporary.slice(-40), 8, 1_000_000).map(({ role, content }) => ({ role: role as 'user' | 'assistant', content })) } : {}),
         vision: await detectVision(model.provider, model.modelId),
         conversationId: active, text: content, modelId: model.id, failover: settingsStore.get().autoFailover, skipFallback: settingsStore.get().fallbackDisabled, accessToken: data.session.access_token,
-        onDelta: delta => { partial.current += delta; setStreamingText(current => current + delta); },
-        onReset: () => { partial.current = ''; thoughts.current = ''; setStreamingText(''); setThinking(''); },
+        onDelta: delta => {
+          if (thoughts.current && !thoughtFor.current) { thoughtFor.current = Math.max(1, Math.round((Date.now() - startedAt.current) / 1000)); setThinkingSeconds(thoughtFor.current); }
+          partial.current += delta; setStreamingText(current => current + delta); },
+        onReset: () => { partial.current = ''; thoughts.current = ''; thoughtFor.current = 0; setThinkingSeconds(0); setStreamingText(''); setThinking(''); },
         web: settingsStore.get().webSearch, reasoning: settingsStore.get().reasoning,
         onThinking: text => { thoughts.current += text; setThinking(thoughts.current); },
         onSwitch: ({ from, to, reason }) => { switched = { from, to, reason }; setNotice(`${from} ${reason}. Probando con ${to}…`); },
@@ -160,13 +166,13 @@ export function AccountChat() {
         // Si ya se salió del chat temporal, la respuesta se descarta.
         if (origin.session === session.current) {
           const stamp = `${Date.now()}`;
-          setTemporary(current => [...current, { id: `u-${stamp}`, role: 'user', content: text }, { id: `a-${stamp}`, role: 'assistant', content: partial.current, thinking: thoughts.current }]);
+          setTemporary(current => [...current, { id: `u-${stamp}`, role: 'user', content: text }, { id: `a-${stamp}`, role: 'assistant', content: partial.current, thinking: thoughts.current, thinkingSeconds: thoughtFor.current }]);
         }
         setStreamingText('');
         return;
       }
       const id = result.conversationId;
-      saveThoughts(id, partial.current, thoughts.current);
+      saveThoughts(id, partial.current, thoughts.current, thoughtFor.current);
       // No se avisa si el usuario detuvo la respuesta.
       if (!abort.current?.signal.aborted && shouldNotify(settingsStore.get(), activeRef.current === origin?.chatId)) {
         void notifyReplyReady({ chatId: id, prompt: plainText(text), onOpen: () => void navigate({ to: '/c/$chatId', params: { chatId: id } }) });
@@ -238,7 +244,7 @@ export function AccountChat() {
   // La respuesta en curso solo se dibuja en el chat que la pidió.
   const here = !!generating && generating.chatId === active;
   return <ChatInterface generating={send.isPending ? generating : null} {...(send.isPending && here ? { onStop: () => abort.current?.abort() } : {})} email={profile.data?.email ?? ''} avatarUrl={profile.data?.avatarUrl ?? null} onAvatarChange={file => avatar.mutate(file)} onAvatarRemove={() => avatar.mutate(null)} photoBusy={avatar.isPending} photoError={avatar.error?.message ?? ''} displayName={account.data.profile.display_name} workspaceName={account.data.workspace.name}
-    chats={chats.data?.pages.flat() ?? []} incognito={incognito} messages={incognito && !active ? temporary : messages.data?.pages.flat() ?? []} activeId={active} {...(chatMeta.data?.title ? { activeTitle: chatMeta.data.title } : {})} streamingText={here ? streamingText : ''} thinking={here && send.isPending ? thinking : ''} notice={here || !generating ? notice : ''} suggestions={suggestions.data?.suggestions ?? []} {...(send.isPending && here && send.variables ? { pendingText: send.variables } : {})}
+    chats={chats.data?.pages.flat() ?? []} incognito={incognito} messages={incognito && !active ? temporary : messages.data?.pages.flat() ?? []} activeId={active} {...(chatMeta.data?.title ? { activeTitle: chatMeta.data.title } : {})} streamingText={here ? streamingText : ''} thinking={here && send.isPending ? thinking : ''} thinkingSeconds={thinkingSeconds} notice={here || !generating ? notice : ''} suggestions={suggestions.data?.suggestions ?? []} {...(send.isPending && here && send.variables ? { pendingText: send.variables } : {})}
     onSelect={id => void navigate({ to: '/c/$chatId', params: { chatId: id } })} onNew={() => { void navigate({ to: '/' }); if (incognito) { abort.current?.abort(); resetTemporary(); } setStreamingText(''); setNotice(''); if (!send.isPending) send.reset(); }} onSend={text => send.mutateAsync(text).then(() => undefined)} onSignOut={() => void signOut()} onDetectModels={apiKey => detectFn({ data: { apiKey } })} onListModelOptions={id => modelOptionsFn({ data: { id } })}
     pending={send.isPending || (active !== null && messages.isPending)}
     error={validation || (send.error?.name === 'AbortError' ? '' : send.error?.message) || chats.error?.message || messages.error?.message || ''}

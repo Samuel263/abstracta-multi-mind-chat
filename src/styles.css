@@ -830,7 +830,7 @@
 .acc-item[data-highlighted]{background:var(--hov)}
 .acc-item[data-highlighted]:active{background:var(--hov-press)}
 .acc-sep{height:1px;margin:6px -6px;background:var(--hov)}
-.thoughts{margin:0 0 10px;color:var(--muted)}.thoughts summary{cursor:pointer;width:fit-content;font-weight:600;font-size:13px}.thoughts .md{margin-top:6px;padding-left:12px;border-left:2px solid var(--hov);font-size:.93em;max-height:320px;overflow-y:auto}
+.thoughts{margin:0 0 10px;color:var(--muted);font-size:14px}.thoughts summary{display:flex;align-items:center;gap:6px;width:fit-content;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent}.thoughts summary::-webkit-details-marker{display:none}.thoughts summary:hover{color:var(--text)}.thoughts summary svg{transition:transform .16s ease}.thoughts[open] summary svg{transform:rotate(180deg)}.thoughts .md{margin-top:6px;padding-left:12px;border-left:2px solid var(--hov);font-size:.93em;max-height:320px;overflow-y:auto}
 
 /* ───────── Panel de ajustes ───────── */
 .sp{position:fixed;z-index:81;left:50%;top:50%;translate:-50% -50%;display:flex;width:min(1000px,calc(100vw - 32px));height:min(620px,calc(100dvh - 32px));overflow:hidden;border:1px solid var(--panel-border);border-radius:22px;background:var(--panel);color:var(--text);box-shadow:0 24px 80px rgba(0,0,0,.4);font-family:var(--app-font,Inter,"Segoe UI",system-ui,sans-serif);font-size:13.5px;letter-spacing:-.2px}
