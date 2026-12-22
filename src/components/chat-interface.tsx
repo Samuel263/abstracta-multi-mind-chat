@@ -17,6 +17,7 @@ import { settingsStore } from "@/lib/settings-store";
 import { notificationState, requestNotificationPermission } from "@/lib/notifications";
 import { AppTooltip } from "./app-tooltip";
 import { SidebarCards } from "./sidebar-cards";
+import { SearchStatus } from "./search-status";
 import { UserMessage } from "./user-message";
 import { useAttachments } from "./use-attachments";
 import { useVision } from "./use-vision";
@@ -42,6 +43,8 @@ interface ChatProps {
   /** Pensamientos de la respuesta en curso. */
   thinking?: string;
   thinkingSeconds?: number;
+  /** Consulta web en curso (`''` si no se conoce); `null` cuando no está buscando. */
+  searching?: string | null;
   /** Sugerencias reales del chat abierto: el título se ve en el chip y el prompt se envía al hacer clic. */
   suggestions?: ChatSuggestion[];
   /** Chat temporal: no se guarda nada en la cuenta. */
@@ -248,7 +251,7 @@ function MainPanel(props: ChatProps & { homeResetKey: number }) {
     const box = scrollRef.current;
     if (box && follow.current) box.scrollTop = box.scrollHeight;
     trackScroll();
-  }, [props.messages?.length, props.pendingText, props.streamingText, props.thinking, props.pending, props.activeId, props.notice]);
+  }, [props.messages?.length, props.pendingText, props.streamingText, props.thinking, props.searching, props.pending, props.activeId, props.notice]);
   function scrollToEnd() {
     const box = scrollRef.current;
     if (!box) return;
@@ -271,7 +274,8 @@ function MainPanel(props: ChatProps & { homeResetKey: number }) {
       {props.notice && <div role="status" className="msg fallback-notice"><div className="real">{props.notice}</div></div>}
       {props.thinking && <div className="msg"><div className="real"><Thoughts text={props.thinking} live={!props.streamingText} seconds={props.thinkingSeconds} /></div></div>}
       {props.streamingText && <StreamingMessage text={props.streamingText} />}
-      {props.pending && !props.streamingText && !props.thinking && <div role="status" className="msg"><div className="real thoughts">Pensando…</div></div>}
+      {props.searching != null && <SearchStatus query={props.searching} />}
+      {props.pending && props.searching == null && !props.streamingText && !props.thinking && <div role="status" className="msg"><div className="real thoughts">Pensando…</div></div>}
       {props.hasMoreMessages && <button className="auth-text-button" onClick={props.onMoreMessages}>Más mensajes</button>}
     </div></div>
     <button className={`to-end${awayFromEnd ? ' show' : ''}${suggestions.length ? ' has-chips' : ''}`} aria-hidden={!awayFromEnd} tabIndex={awayFromEnd ? 0 : -1} type="button" aria-label="Ir al final del chat" onClick={scrollToEnd}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v14" /><path d="m6 13 6 6 6-6" /></svg></button>

@@ -21,13 +21,14 @@ const streamEventSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('delta'), text: z.string() }),
   z.object({ type: z.literal('reset') }),
   z.object({ type: z.literal('thinking'), text: z.string() }),
+  z.object({ type: z.literal('search'), query: z.string().max(200).nullable() }),
   z.object({ type: z.literal('switch'), from: z.string().max(60), to: z.string().max(60), reason: z.string().max(100) }),
   z.object({ type: z.literal('done'), conversationId: z.string().uuid() }),
   z.object({ type: z.literal('error'), message: z.string().min(1).max(500) }),
 ]);
 
 /** Lee NDJSON para no depender de la reconexión automática de EventSource en un POST autenticado. */
-export interface FailoverHandlers { onReset?: () => void; onThinking?: (text: string) => void; onSwitch?: (info: { from: string; to: string; reason: string }) => void }
+export interface FailoverHandlers { onReset?: () => void; onThinking?: (text: string) => void; onSearch?: (query: string | null) => void; onSwitch?: (info: { from: string; to: string; reason: string }) => void }
 
 export async function readChatStream(response: Response, onDelta: (text: string) => void, handlers: FailoverHandlers = {}): Promise<string> {
   if (!response.body) throw new Error('No se pudo abrir la respuesta en streaming.');
@@ -44,6 +45,7 @@ export async function readChatStream(response: Response, onDelta: (text: string)
     if (event.type === 'delta') onDelta(event.text);
     else if (event.type === 'reset') handlers.onReset?.();
     else if (event.type === 'thinking') handlers.onThinking?.(event.text);
+    else if (event.type === 'search') handlers.onSearch?.(event.query);
     else if (event.type === 'switch') handlers.onSwitch?.({ from: event.from, to: event.to, reason: event.reason });
     else if (event.type === 'done') conversationId = event.conversationId;
     else throw new Error(event.message);
@@ -77,5 +79,5 @@ export async function streamModelMessage(input: z.infer<typeof chatStreamInputSc
     const body = await response.json().catch(() => undefined) as { error?: unknown } | undefined;
     throw new Error(typeof body?.error === 'string' ? body.error : 'No se pudo iniciar la respuesta. Inténtalo nuevamente.');
   }
-  return { conversationId: await readChatStream(response, input.onDelta, { ...(input.onReset ? { onReset: input.onReset } : {}), ...(input.onThinking ? { onThinking: input.onThinking } : {}), ...(input.onSwitch ? { onSwitch: input.onSwitch } : {}) }) };
+  return { conversationId: await readChatStream(response, input.onDelta, { ...(input.onReset ? { onReset: input.onReset } : {}), ...(input.onThinking ? { onThinking: input.onThinking } : {}), ...(input.onSearch ? { onSearch: input.onSearch } : {}), ...(input.onSwitch ? { onSwitch: input.onSwitch } : {}) }) };
 }

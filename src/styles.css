@@ -1086,3 +1086,12 @@
 .app-toast-close:hover{background:var(--sw-hover-bg);color:var(--text)}
 /* El contenedor de avisos no debe ocupar una celda de la rejilla. */
 .app>section[aria-live]{position:absolute}
+
+/* Estado "Buscando…" mientras la IA consulta la web. */
+.search-status{position:relative;width:fit-content;max-width:100%;color:var(--muted);font-size:14px;line-height:20px}
+.search-row{display:flex;align-items:center;gap:8px;min-width:0}
+.search-row>svg{flex:none}
+.search-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.search-wave{position:absolute;inset:0;pointer-events:none;user-select:none;color:color-mix(in srgb,var(--muted),#000 55%);-webkit-mask:linear-gradient(100deg,transparent 35%,#000 50%,transparent 65%) 100% 0/300% 100% no-repeat;mask:linear-gradient(100deg,transparent 35%,#000 50%,transparent 65%) 100% 0/300% 100% no-repeat;animation:searchWave 1.8s linear infinite}
+@keyframes searchWave{from{-webkit-mask-position:100% 0;mask-position:100% 0}to{-webkit-mask-position:0 0;mask-position:0 0}}
+@media (prefers-reduced-motion:reduce){.search-wave{display:none}}

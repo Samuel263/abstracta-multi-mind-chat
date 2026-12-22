@@ -143,6 +143,8 @@ export interface ChatCompletionInput {
   /** Se aplican solo si el modelo las admite. */
   web?: boolean | undefined; reasoning?: boolean | undefined;
   onThinking?: ((text: string) => void) | undefined;
+  /** Búsqueda web en curso: la consulta (`''` si el proveedor no la informa) o `null` al terminar. */
+  onSearch?: ((query: string | null) => void) | undefined;
 }
 
 /** Parámetros extra de búsqueda web y razonamiento para este modelo. */
@@ -217,6 +219,30 @@ export async function streamChat(input: ChatCompletionInput, onDelta: (text: str
   const payload = anthropic
     ? { model: modelId, max_tokens: 4096, messages: wireTurns(alternateTurns(input.messages), true), stream: true, ...extra }
     : { model: modelId, messages: wireTurns(input.messages, false), stream: true, ...extra };
+  // OpenRouter busca en su servidor antes de enviar nada y no avisa: se muestra mientras se espera.
+  let waiting = provider === 'openrouter' && !!extra['tools'];
+  if (waiting) input.onSearch?.('');
+  const arrived = () => { if (waiting) { waiting = false; input.onSearch?.(null); } };
+  const watched: ChatCompletionInput = { ...input, onThinking: text => { arrived(); input.onThinking?.(text); } };
+  // Anthropic sí informa cada búsqueda: la consulta llega a trozos dentro de su bloque.
+  let search: { index: unknown; json: string } | null = null;
+  function trackSearch(body: unknown) {
+    if (!anthropic) return;
+    const event = body as { type?: string; index?: unknown; content_block?: { type?: string; name?: string }; delta?: { partial_json?: unknown } };
+    if (event.type === 'content_block_start') {
+      if (event.content_block?.type === 'server_tool_use' && event.content_block.name === 'web_search') { search = { index: event.index, json: '' }; input.onSearch?.(''); }
+      else if (event.content_block?.type === 'web_search_tool_result') input.onSearch?.(null);
+    } else if (search && event.index === search.index) {
+      if (typeof event.delta?.partial_json === 'string') search.json += event.delta.partial_json;
+      if (event.type === 'content_block_stop') {
+        try {
+          const query = (JSON.parse(search.json) as { query?: unknown }).query;
+          if (typeof query === 'string') input.onSearch?.(query.slice(0, 200));
+        } catch { /* Sin consulta legible: queda el texto genérico. */ }
+        search = null;
+      }
+    }
+  }
   let response: Response;
   try { response = await f(url, { method: 'POST', headers, body: JSON.stringify(payload), signal: AbortSignal.timeout(input.web || input.reasoning ? FEATURE_TIMEOUT_MS : CHAT_TIMEOUT_MS) }); }
   catch { throw new ProviderError('No pudimos conectar con el proveedor. Revisa tu conexión e inténtalo de nuevo.', 'network'); }
@@ -253,7 +279,9 @@ export async function streamChat(input: ChatCompletionInput, onDelta: (text: str
     let body: unknown;
     try { body = JSON.parse(data); } catch { return true; }
     const delta = streamDelta(provider, body, apiKey);
-    readExtras(input, body, sources);
+    trackSearch(body);
+    readExtras(watched, body, sources);
+    if (delta || sources.size) arrived();
     if (delta) { reply += delta; onDelta(delta); }
     return true;
   }

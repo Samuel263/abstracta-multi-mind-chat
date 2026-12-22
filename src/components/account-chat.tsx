@@ -42,6 +42,7 @@ export function AccountChat() {
   const [streamingText, setStreamingText] = useState('');
   const [notice, setNotice] = useState('');
   const [thinking, setThinking] = useState('');
+  const [searching, setSearching] = useState<string | null>(null);
   const thoughts = useRef('');
   const [thinkingSeconds, setThinkingSeconds] = useState(0);
   const startedAt = useRef(0);
@@ -110,7 +111,7 @@ export function AccountChat() {
     onMutate: (text: string) => {
       abort.current = new AbortController();
       partial.current = '';
-      thoughts.current = ''; setThinking('');
+      thoughts.current = ''; setThinking(''); setSearching(null);
       startedAt.current = Date.now(); thoughtFor.current = 0; setThinkingSeconds(0);
       setGenerating({ chatId: active, text });
       setStreamingText(''); setNotice('');
@@ -138,10 +139,12 @@ export function AccountChat() {
         ...(isTemporary ? { temporary: true, history: limitImages(temporary.slice(-40), 8, 1_000_000).map(({ role, content }) => ({ role: role as 'user' | 'assistant', content })) } : {}),
         vision: await detectVision(model.provider, model.modelId),
         conversationId: active, text: content, modelId: model.id, failover: settingsStore.get().autoFailover, skipFallback: settingsStore.get().fallbackDisabled, accessToken: data.session.access_token,
+        onSearch: setSearching,
         onDelta: delta => {
+          setSearching(null);
           if (thoughts.current && !thoughtFor.current) { thoughtFor.current = Math.max(1, Math.round((Date.now() - startedAt.current) / 1000)); setThinkingSeconds(thoughtFor.current); }
           partial.current += delta; setStreamingText(current => current + delta); },
-        onReset: () => { partial.current = ''; thoughts.current = ''; thoughtFor.current = 0; setThinkingSeconds(0); setStreamingText(''); setThinking(''); },
+        onReset: () => { setSearching(null); partial.current = ''; thoughts.current = ''; thoughtFor.current = 0; setThinkingSeconds(0); setStreamingText(''); setThinking(''); },
         web: settingsStore.get().webSearch, reasoning: settingsStore.get().reasoning,
         onThinking: text => { thoughts.current += text; setThinking(thoughts.current); },
         onSwitch: ({ from, to, reason }) => { switched = { from, to, reason }; setNotice(`${from} ${reason}. Probando con ${to}…`); },
@@ -160,7 +163,7 @@ export function AccountChat() {
       // Si se detuvo cuando el servidor ya estaba guardando, esto muestra lo que de verdad quedó.
       if (abort.current?.signal.aborted) for (const key of ['chats', 'messages', 'suggestions']) void cache.invalidateQueries({ queryKey: [key] });
     },
-    onSettled: () => setGenerating(null),
+    onSettled: () => { setGenerating(null); setSearching(null); },
     onSuccess: async (result, text, origin) => {
       if (origin?.temporary) {
         // Si ya se salió del chat temporal, la respuesta se descarta.
@@ -244,7 +247,7 @@ export function AccountChat() {
   // La respuesta en curso solo se dibuja en el chat que la pidió.
   const here = !!generating && generating.chatId === active;
   return <ChatInterface generating={send.isPending ? generating : null} {...(send.isPending && here ? { onStop: () => abort.current?.abort() } : {})} email={profile.data?.email ?? ''} avatarUrl={profile.data?.avatarUrl ?? null} onAvatarChange={file => avatar.mutate(file)} onAvatarRemove={() => avatar.mutate(null)} photoBusy={avatar.isPending} photoError={avatar.error?.message ?? ''} displayName={account.data.profile.display_name} workspaceName={account.data.workspace.name}
-    chats={chats.data?.pages.flat() ?? []} incognito={incognito} messages={incognito && !active ? temporary : messages.data?.pages.flat() ?? []} activeId={active} {...(chatMeta.data?.title ? { activeTitle: chatMeta.data.title } : {})} streamingText={here ? streamingText : ''} thinking={here && send.isPending ? thinking : ''} thinkingSeconds={thinkingSeconds} notice={here || !generating ? notice : ''} suggestions={suggestions.data?.suggestions ?? []} {...(send.isPending && here && send.variables ? { pendingText: send.variables } : {})}
+    chats={chats.data?.pages.flat() ?? []} incognito={incognito} messages={incognito && !active ? temporary : messages.data?.pages.flat() ?? []} activeId={active} {...(chatMeta.data?.title ? { activeTitle: chatMeta.data.title } : {})} streamingText={here ? streamingText : ''} thinking={here && send.isPending ? thinking : ''} thinkingSeconds={thinkingSeconds} searching={here && send.isPending ? searching : null} notice={here || !generating ? notice : ''} suggestions={suggestions.data?.suggestions ?? []} {...(send.isPending && here && send.variables ? { pendingText: send.variables } : {})}
     onSelect={id => void navigate({ to: '/c/$chatId', params: { chatId: id } })} onNew={() => { void navigate({ to: '/' }); if (incognito) { abort.current?.abort(); resetTemporary(); } setStreamingText(''); setNotice(''); if (!send.isPending) send.reset(); }} onSend={text => send.mutateAsync(text).then(() => undefined)} onSignOut={() => void signOut()} onDetectModels={apiKey => detectFn({ data: { apiKey } })} onListModelOptions={id => modelOptionsFn({ data: { id } })}
     pending={send.isPending || (active !== null && messages.isPending)}
     error={validation || (send.error?.name === 'AbortError' ? '' : send.error?.message) || chats.error?.message || messages.error?.message || ''}
