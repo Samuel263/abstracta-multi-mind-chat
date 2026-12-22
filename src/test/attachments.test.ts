@@ -12,7 +12,7 @@ describe('imágenes adjuntas', () => {
   });
   it('envía el formato de cada proveedor', () => {
     const turns = [{ role: 'user' as const, content: composeContent('mira', [image]) }];
-    expect(wireTurns(turns, false)[0]?.content).toEqual([{ type: 'image_url', image_url: { url: image } }, { type: 'text', text: 'mira' }]);
+    expect(wireTurns(turns, false)[0]?.content).toEqual([{ type: 'text', text: 'mira' }, { type: 'image_url', image_url: { url: image } }]);
     expect(wireTurns(turns, true)[0]?.content).toEqual([{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: 'AAAA' } }, { type: 'text', text: 'mira' }]);
   });
   it('descarta las imágenes antiguas que no caben', () => {

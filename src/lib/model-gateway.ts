@@ -23,7 +23,11 @@ function describeFailure(status: number, body: unknown, key: string) {
   const raw = typeof nested === 'string' ? nested
     : nested && typeof nested === 'object' && typeof (nested as Record<string, unknown>)['message'] === 'string' ? String((nested as Record<string, unknown>)['message'])
     : typeof record['message'] === 'string' ? String(record['message']) : '';
-  const detail = scrub(raw, key).slice(0, 300);
+  // OpenRouter responde "Provider returned error"; el motivo real viene en `metadata`.
+  const meta = nested && typeof nested === 'object' ? (nested as { metadata?: { raw?: unknown; provider_name?: unknown } }).metadata : undefined;
+  const cause = meta?.raw === undefined ? '' : typeof meta.raw === 'string' ? meta.raw : JSON.stringify(meta.raw);
+  const source = typeof meta?.provider_name === 'string' ? `${meta.provider_name}: ` : '';
+  const detail = scrub(cause ? `${source}${cause}` : raw, key).slice(0, 220);
   return detail ? `El proveedor respondió con un error (${status}): ${detail}` : `El proveedor respondió con un error (${status}).`;
 }
 
@@ -105,7 +109,7 @@ export function wireTurns(turns: ChatTurn[], anthropic: boolean) {
       const [head = '', data = ''] = url.split(',');
       return { type: 'image', source: { type: 'base64', media_type: head.slice(5, head.indexOf(';')), data } };
     });
-    return { role: turn.role, content: text ? [...parts, { type: 'text', text }] : parts };
+    return { role: turn.role, content: !text ? parts : anthropic ? [...parts, { type: 'text', text }] : [{ type: 'text', text }, ...parts] };
   });
 }
 
