@@ -2,14 +2,13 @@
  * Logo principal de la pantalla "New Conversation": un solo canvas WebGL2 con varios materiales
  * animados. Cada vez que se abre una conversación nueva se elige uno al azar (distinto del anterior).
  *
- * Los materiales de silueta (calor, remolino, nebulosa, hielo, papel de aluminio, vóxeles, malla)
+ * Los materiales de silueta (calor, remolino, nebulosa, hielo, vóxeles, malla)
  * son adaptaciones de Paper Shaders (Apache-2.0) y Shaders.com (MIT); el metal líquido es el
  * material original de la app, portado a GLSL ES 3.00.
  */
 import { preloadLogoField } from "./logo-shader";
 import { inflate } from "./logo-surface";
 import {
-  FRAG_FOIL,
   FRAG_HEAT,
   FRAG_ICE,
   FRAG_MESH,
@@ -137,12 +136,6 @@ const SPECS: Spec[] = [
     frag: FRAG_ICE,
     surface: 0.3,
     make: () => pack([0.3, 5, 0.8, 0.6, 1, 0.5, 0.6, 300, 0.3], [["#0597fc", 0]]),
-  },
-  {
-    name: "foil",
-    frag: FRAG_FOIL,
-    surface: 0.08,
-    make: (r) => pack([Math.floor(r() * 360), 1.5, 0.75, 0.5, 0.25, 0.5, 1, 0.55, 1]),
   },
   {
     name: "voxel",
