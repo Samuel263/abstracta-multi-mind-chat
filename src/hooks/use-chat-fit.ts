@@ -9,8 +9,6 @@ export function useChatFit(total: number, hasMore: boolean, fallback = 5) {
   const [fit, setFit] = useState(fallback);
   // Píxeles que sobran al no caber otra fila: se reparten entre las filas para que "Ver más" quede junto a las tarjetas.
   const [spread, setSpread] = useState(0);
-  const applied = useRef(0);
-  applied.current = spread;
   const measure = useRef(() => {});
   measure.current = () => {
     const box = list.current;
@@ -19,9 +17,9 @@ export function useChatFit(total: number, hasMore: boolean, fallback = 5) {
     const cards = box.parentElement?.querySelector<HTMLElement>('.sb-cards');
     const stacked = cards ? parseFloat(getComputedStyle(cards).getPropertyValue('--stacked')) || cards.offsetHeight : 0;
     const available = box.clientHeight + (cards ? cards.offsetHeight - stacked : 0) - heading.offsetTop - heading.offsetHeight;
-    // El paso real entre filas incluye su margen (31 px de alto + 3 px).
-    const [first, second] = box.querySelectorAll<HTMLElement>('.chats-item');
-    const row = (first && second ? Math.round(second.offsetTop - first.offsetTop - applied.current) : 0) || 34;
+    // Alto de una fila sin el margen repartido: medir la separación entre filas depende de --spread
+    // (que "Ver más" pone en 0) y provocaba un bucle de renders.
+    const row = box.querySelector<HTMLElement>('.chats-item')?.offsetHeight || 31;
     const all = Math.floor(available / row);
     // Si no entran todos, una fila se reserva para "Ver más".
     const truncated = total > all || hasMore;
