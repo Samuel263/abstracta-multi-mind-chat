@@ -1,24 +1,13 @@
 /**
- * Logo principal de la pantalla "New Conversation": un solo canvas WebGL2 con varios materiales
- * animados. Cada vez que se abre una conversación nueva se elige uno al azar (distinto del anterior).
- *
- * Los materiales de silueta (calor, remolino, nebulosa, hielo, vóxeles, malla)
- * son adaptaciones de Paper Shaders (Apache-2.0) y Shaders.com (MIT); el metal líquido es el
- * material original de la app, portado a GLSL ES 3.00.
+ * Logo principal de la pantalla "New Conversation": un canvas WebGL2 con dos materiales animados.
+ * Metal líquido por defecto (material original de la app, portado a GLSL ES 3.00) y escarcha con
+ * Seasonal touches (adaptada de Paper Shaders, Apache-2.0, y Shaders.com, MIT).
  */
 import { preloadLogoField } from "./logo-shader";
 import { inflate } from "./logo-surface";
-import {
-  FRAG_HEAT,
-  FRAG_ICE,
-  FRAG_MESH,
-  FRAG_NEBULA,
-  FRAG_SWIRL,
-  FRAG_VOXEL,
-} from "./logo-materials-shaders";
+import { FRAG_ICE } from "./logo-materials-shaders";
 
 type Field = Awaited<ReturnType<typeof preloadLogoField>>;
-type Rand = () => number;
 
 const VERTEX = `#version 300 es
 in vec2 aPosition;
@@ -86,9 +75,6 @@ const pack = (nums: number[], colors: Array<[string, number]> = []): Packed => {
   for (const [value, slot] of colors) palette.set(toRgba(value), slot * 4);
   return { floats, palette };
 };
-const ramp = (list: string[], nums: number[], extra: Array<[string, number]> = []): Packed =>
-  pack([list.length, ...nums], [...list.map((c, i): [string, number] => [c, i]), ...extra]);
-
 interface Spec {
   name: string;
   frag: string;
@@ -96,41 +82,10 @@ interface Spec {
   surface: number;
   /** Necesita la textura de superficie inflada (uSurf). */
   surf?: boolean;
-  make: (r: Rand) => Packed;
+  make: () => Packed;
 }
 
 const SPECS: Spec[] = [
-  {
-    name: "heat",
-    frag: FRAG_HEAT,
-    surface: 0.04,
-    make: () =>
-      ramp(
-        ["#11206a", "#1f3ba2", "#2f63e7", "#6bd7ff", "#ffe679", "#ff991e", "#ff4c00"],
-        [0.5, 0, 0.5, 0, 0, 1],
-        [["#000000", 10]],
-      ),
-  },
-  {
-    name: "swirl",
-    frag: FRAG_SWIRL,
-    surface: 0.04,
-    make: () => ramp(["#333333", "#e7e6df"], [1, 0, 0.8, 0.6, 0, 0, 0.8, 1], [["#fafaf5", 6]]),
-  },
-  {
-    name: "nebula",
-    frag: FRAG_NEBULA,
-    surface: 0.7,
-    make: (r) =>
-      pack(
-        [1, 0.3, 0.55, 0.6, 0.45, 0.07, 1, 0.7, Math.floor(r() * 100), 0.3],
-        [
-          ["#ff5e7a", 0],
-          ["#3a5bdb", 1],
-          ["#ffd9b0", 2],
-        ],
-      ),
-  },
   {
     name: "ice",
     frag: FRAG_ICE,
@@ -145,26 +100,6 @@ const SPECS: Spec[] = [
       );
     },
   },
-  {
-    name: "voxel",
-    frag: FRAG_VOXEL,
-    surface: 0.05,
-    make: () =>
-      pack(
-        [1, 0.075, 0.3, 0.6, 0.35, 225, 0.85, 0.2, 0.25, 0.35],
-        [
-          ["#6ea8ff", 0],
-          ["#1d2b4f", 1],
-        ],
-      ),
-  },
-  {
-    name: "mesh",
-    frag: FRAG_MESH,
-    surface: 0.2,
-    surf: true,
-    make: () => ramp(["#1275d8", "#e19136"], [50, 1, 1, 1]),
-  },
 ];
 
 interface Prog {
@@ -173,11 +108,8 @@ interface Prog {
 }
 
 export interface HomeLogo {
-  /**
-   * Elige al azar otro material (distinto del actual) entre los que ya están listos.
-   * Con `preferred` usa siempre ese; mientras se compila, `current` queda vacío.
-   */
-  shuffle(preferred?: string): string;
+  /** Muestra el material pedido; mientras se compila, `current` queda vacío. */
+  show(name: "metal" | "ice"): string;
   readonly current: string;
   /** Posición del puntero (-1..1) para el brillo del metal. */
   setPointer(x: number, y: number): void;
@@ -419,7 +351,7 @@ export function createHomeLogo(canvas: HTMLCanvasElement, pathD: string): HomeLo
   let wanted: string | null = null;
   const select = (name: string) => {
     current = name;
-    packed = specs.get(name)?.make(Math.random) ?? null;
+    packed = specs.get(name)?.make() ?? null;
   };
   /** Si el material pedido no se puede crear, se muestra el metal. */
   const fallback = () => {
@@ -431,18 +363,10 @@ export function createHomeLogo(canvas: HTMLCanvasElement, pathD: string): HomeLo
     get current() {
       return current;
     },
-    shuffle(preferred) {
-      wanted = preferred ?? null;
-      if (preferred) {
-        if (ready.has(preferred)) select(preferred);
-        else current = "";
-        return current;
-      }
-      const options = [...ready].filter((n) => n !== current);
-      if (options.length) {
-        current = options[Math.floor(Math.random() * options.length)]!;
-        packed = specs.get(current)?.make(Math.random) ?? null;
-      }
+    show(name) {
+      wanted = name;
+      if (ready.has(name)) select(name);
+      else current = "";
       return current;
     },
     setPointer(x, y) {
@@ -474,7 +398,7 @@ export function createHomeLogo(canvas: HTMLCanvasElement, pathD: string): HomeLo
       } else {
         const spec = specs.get(current);
         if (!spec || !field) return;
-        packed ??= spec.make(Math.random);
+        packed ??= spec.make();
         const fieldUnit = Math.min(field.width, field.height) / 2;
         gl.activeTexture(gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_2D, fieldTex);
