@@ -17,4 +17,15 @@ describe('Estado de búsqueda web', () => {
     await streamChat({ provider: 'anthropic', modelId: 'claude-opus-4-6', apiKey: 'sk-ant-test', messages: [{ role: 'user', content: 'x' }], web: true, onSearch: query => seen.push(query) }, () => undefined, fake);
     expect(seen).toEqual(['', 'río Mapocho', null]);
   });
+  it('informa la consulta que OpenRouter manda en reasoning_details', async () => {
+    const seen: (string | null)[] = [];
+    const fake = (async (url: string) => String(url).endsWith('/models')
+      ? Response.json({ data: [{ id: 'test/model', supported_parameters: ['tools'] }] })
+      : sse([
+        { choices: [{ delta: { reasoning_details: [{ type: 'reasoning.server_tool_call', tool_name: 'openrouter:web_search', arguments: '{"query":"río Mapocho"}' }] } }] },
+        { choices: [{ delta: { content: 'Listo' } }] },
+      ])) as unknown as typeof fetch;
+    await streamChat({ provider: 'openrouter', modelId: 'test/model', apiKey: 'sk-or-test', messages: [{ role: 'user', content: 'x' }], web: true, onSearch: query => seen.push(query) }, () => undefined, fake);
+    expect(seen).toEqual(['', 'río Mapocho', null]);
+  });
 });

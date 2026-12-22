@@ -207,6 +207,17 @@ function streamDelta(provider: ProviderId, body: unknown, apiKey: string): strin
   return textOf(choices?.[0]?.delta?.content);
 }
 
+/** Consulta de un registro `reasoning.server_tool_call` de búsqueda web de OpenRouter. */
+function serverSearchQuery(detail: unknown): string {
+  const record = (detail ?? {}) as { type?: unknown; tool_name?: unknown; arguments?: unknown };
+  if (!String(record.type).includes('server_tool_call') || !String(record.tool_name).includes('web_search')) return '';
+  try {
+    const args = typeof record.arguments === 'string' ? JSON.parse(record.arguments) as unknown : record.arguments;
+    const query = (args as { query?: unknown } | null)?.query;
+    return typeof query === 'string' ? query.slice(0, 200) : '';
+  } catch { return ''; }
+}
+
 /** Transmite SSE de OpenAI/Anthropic y conserva cada espacio entre fragmentos. */
 export async function streamChat(input: ChatCompletionInput, onDelta: (text: string) => void, f: Fetch = fetch): Promise<string> {
   const { provider, modelId, apiKey } = input;
@@ -219,7 +230,7 @@ export async function streamChat(input: ChatCompletionInput, onDelta: (text: str
   const payload = anthropic
     ? { model: modelId, max_tokens: 4096, messages: wireTurns(alternateTurns(input.messages), true), stream: true, ...extra }
     : { model: modelId, messages: wireTurns(input.messages, false), stream: true, ...extra };
-  // OpenRouter busca en su servidor antes de enviar nada y no avisa: se muestra mientras se espera.
+  // OpenRouter: aviso genérico mientras no llega nada; la consulta viene en `reasoning_details`.
   let waiting = provider === 'openrouter' && !!extra['tools'];
   if (waiting) input.onSearch?.('');
   const arrived = () => { if (waiting) { waiting = false; input.onSearch?.(null); } };
@@ -227,6 +238,14 @@ export async function streamChat(input: ChatCompletionInput, onDelta: (text: str
   // Anthropic sí informa cada búsqueda: la consulta llega a trozos dentro de su bloque.
   let search: { index: unknown; json: string } | null = null;
   function trackSearch(body: unknown) {
+    if (provider === 'openrouter') {
+      const details = (body as { choices?: { delta?: { reasoning_details?: unknown } }[] }).choices?.[0]?.delta?.reasoning_details;
+      for (const detail of Array.isArray(details) ? details : []) {
+        const query = serverSearchQuery(detail);
+        // Se apaga con el siguiente texto o pensamiento.
+        if (query) { waiting = true; input.onSearch?.(query); }
+      }
+    }
     if (!anthropic) return;
     const event = body as { type?: string; index?: unknown; content_block?: { type?: string; name?: string }; delta?: { partial_json?: unknown } };
     if (event.type === 'content_block_start') {
@@ -279,9 +298,10 @@ export async function streamChat(input: ChatCompletionInput, onDelta: (text: str
     let body: unknown;
     try { body = JSON.parse(data); } catch { return true; }
     const delta = streamDelta(provider, body, apiKey);
-    trackSearch(body);
+    const known = sources.size;
     readExtras(watched, body, sources);
-    if (delta || sources.size) arrived();
+    if (delta || sources.size > known) arrived();
+    trackSearch(body);
     if (delta) { reply += delta; onDelta(delta); }
     return true;
   }
