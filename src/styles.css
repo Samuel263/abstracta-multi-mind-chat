@@ -246,7 +246,7 @@
   .composer::after{content:"";position:absolute;inset:0;background:var(--hov);opacity:0;transition:opacity .2s ease;pointer-events:none}
   .cw:hover .composer::after{opacity:.55}
   .ph{cursor:text}
-  .hit{position:absolute;width:28px;height:28px;border-radius:50%;display:grid;grid-template:34px/76px;place-items:center}
+  .hit{position:absolute;width:28px;height:28px;border-radius:50%;display:grid;place-items:center}
   .hit:hover{background:var(--hov);color:var(--text)!important}
   .model,.auto{isolation:isolate}
   .model::before,.auto::before{content:"";position:absolute;inset:0 -7px;border-radius:14px;z-index:-1;background:transparent;transition:background-color .16s ease}
