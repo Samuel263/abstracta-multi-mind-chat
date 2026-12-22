@@ -10,6 +10,8 @@ export const chatStreamInputSchema = z.object({
   skipFallback: z.array(z.string().uuid()).max(200).optional(),
   // Modo incógnito: no se guarda nada y el historial lo manda el navegador.
   temporary: z.boolean().optional(),
+  web: z.boolean().optional(),
+  reasoning: z.boolean().optional(),
   // false: el modelo no lee imágenes y las del historial no se le envían.
   vision: z.boolean().optional(),
   history: z.array(z.object({ role: z.enum(['user', 'assistant']), content: z.string().min(1).max(3_100_000) })).max(40).optional(),
@@ -18,13 +20,14 @@ export const chatStreamInputSchema = z.object({
 const streamEventSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('delta'), text: z.string() }),
   z.object({ type: z.literal('reset') }),
+  z.object({ type: z.literal('thinking'), text: z.string() }),
   z.object({ type: z.literal('switch'), from: z.string().max(60), to: z.string().max(60), reason: z.string().max(100) }),
   z.object({ type: z.literal('done'), conversationId: z.string().uuid() }),
   z.object({ type: z.literal('error'), message: z.string().min(1).max(500) }),
 ]);
 
 /** Lee NDJSON para no depender de la reconexión automática de EventSource en un POST autenticado. */
-export interface FailoverHandlers { onReset?: () => void; onSwitch?: (info: { from: string; to: string; reason: string }) => void }
+export interface FailoverHandlers { onReset?: () => void; onThinking?: (text: string) => void; onSwitch?: (info: { from: string; to: string; reason: string }) => void }
 
 export async function readChatStream(response: Response, onDelta: (text: string) => void, handlers: FailoverHandlers = {}): Promise<string> {
   if (!response.body) throw new Error('No se pudo abrir la respuesta en streaming.');
@@ -40,6 +43,7 @@ export async function readChatStream(response: Response, onDelta: (text: string)
     catch { throw new Error('No se pudo interpretar la respuesta en streaming.'); }
     if (event.type === 'delta') onDelta(event.text);
     else if (event.type === 'reset') handlers.onReset?.();
+    else if (event.type === 'thinking') handlers.onThinking?.(event.text);
     else if (event.type === 'switch') handlers.onSwitch?.({ from: event.from, to: event.to, reason: event.reason });
     else if (event.type === 'done') conversationId = event.conversationId;
     else throw new Error(event.message);
@@ -67,11 +71,11 @@ export async function streamModelMessage(input: z.infer<typeof chatStreamInputSc
     method: 'POST',
     ...(input.signal ? { signal: input.signal } : {}),
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${input.accessToken}` },
-    body: JSON.stringify({ conversationId: input.conversationId, text: input.text, modelId: input.modelId, ...(input.failover === undefined ? {} : { failover: input.failover }), ...(input.skipFallback?.length ? { skipFallback: input.skipFallback } : {}), ...(input.vision === false ? { vision: false } : {}), ...(input.temporary ? { temporary: true, history: input.history ?? [] } : {}) }),
+    body: JSON.stringify({ conversationId: input.conversationId, text: input.text, modelId: input.modelId, ...(input.failover === undefined ? {} : { failover: input.failover }), ...(input.skipFallback?.length ? { skipFallback: input.skipFallback } : {}), ...(input.vision === false ? { vision: false } : {}), ...(input.web ? { web: true } : {}), ...(input.reasoning ? { reasoning: true } : {}), ...(input.temporary ? { temporary: true, history: input.history ?? [] } : {}) }),
   });
   if (!response.ok) {
     const body = await response.json().catch(() => undefined) as { error?: unknown } | undefined;
     throw new Error(typeof body?.error === 'string' ? body.error : 'No se pudo iniciar la respuesta. Inténtalo nuevamente.');
   }
-  return { conversationId: await readChatStream(response, input.onDelta, { ...(input.onReset ? { onReset: input.onReset } : {}), ...(input.onSwitch ? { onSwitch: input.onSwitch } : {}) }) };
+  return { conversationId: await readChatStream(response, input.onDelta, { ...(input.onReset ? { onReset: input.onReset } : {}), ...(input.onThinking ? { onThinking: input.onThinking } : {}), ...(input.onSwitch ? { onSwitch: input.onSwitch } : {}) }) };
 }

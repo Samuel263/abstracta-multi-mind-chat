@@ -21,6 +21,7 @@ import { ChatInterface } from './chat-interface';
 import { composeContent, limitImages, parseContent, plainText } from '@/lib/attachments';
 import { storeAttachment } from '@/lib/attachments-client';
 import { detectVision } from '@/lib/model-vision';
+import { clearThoughts, saveThoughts } from '@/lib/thoughts';
 
 const MESSAGE_PAGE = 100;
 
@@ -40,6 +41,8 @@ export function AccountChat() {
   const [validation, setValidation] = useState('');
   const [streamingText, setStreamingText] = useState('');
   const [notice, setNotice] = useState('');
+  const [thinking, setThinking] = useState('');
+  const thoughts = useRef('');
   // Incógnito: la conversación vive solo en memoria y se pierde al salir.
   const [incognito, setIncognito] = useState(false);
   const [temporary, setTemporary] = useState<ChatMessage[]>([]);
@@ -104,6 +107,7 @@ export function AccountChat() {
     onMutate: (text: string) => {
       abort.current = new AbortController();
       partial.current = '';
+      thoughts.current = ''; setThinking('');
       setGenerating({ chatId: active, text });
       setStreamingText(''); setNotice('');
       // Las sugerencias anteriores ya no aplican a la conversación que va a cambiar.
@@ -131,7 +135,9 @@ export function AccountChat() {
         vision: await detectVision(model.provider, model.modelId),
         conversationId: active, text: content, modelId: model.id, failover: settingsStore.get().autoFailover, skipFallback: settingsStore.get().fallbackDisabled, accessToken: data.session.access_token,
         onDelta: delta => { partial.current += delta; setStreamingText(current => current + delta); },
-        onReset: () => { partial.current = ''; setStreamingText(''); },
+        onReset: () => { partial.current = ''; thoughts.current = ''; setStreamingText(''); setThinking(''); },
+        web: settingsStore.get().webSearch, reasoning: settingsStore.get().reasoning,
+        onThinking: text => { thoughts.current += text; setThinking(thoughts.current); },
         onSwitch: ({ from, to, reason }) => { switched = { from, to, reason }; setNotice(`${from} ${reason}. Probando con ${to}…`); },
       }).then(result => { if (switched) setNotice(`Esta respuesta vino de ${switched.to}: ${switched.from} ${switched.reason}.`); else setNotice(''); return { ...result, modelId: model.id, isNewChat }; })
         .catch(async (failure: unknown) => {
@@ -154,12 +160,13 @@ export function AccountChat() {
         // Si ya se salió del chat temporal, la respuesta se descarta.
         if (origin.session === session.current) {
           const stamp = `${Date.now()}`;
-          setTemporary(current => [...current, { id: `u-${stamp}`, role: 'user', content: text }, { id: `a-${stamp}`, role: 'assistant', content: partial.current }]);
+          setTemporary(current => [...current, { id: `u-${stamp}`, role: 'user', content: text }, { id: `a-${stamp}`, role: 'assistant', content: partial.current, thinking: thoughts.current }]);
         }
         setStreamingText('');
         return;
       }
       const id = result.conversationId;
+      saveThoughts(id, partial.current, thoughts.current);
       // No se avisa si el usuario detuvo la respuesta.
       if (!abort.current?.signal.aborted && shouldNotify(settingsStore.get(), activeRef.current === origin?.chatId)) {
         void notifyReplyReady({ chatId: id, prompt: plainText(text), onOpen: () => void navigate({ to: '/c/$chatId', params: { chatId: id } }) });
@@ -197,7 +204,7 @@ export function AccountChat() {
   });
   function resetTemporary() {
     session.current += 1;
-    setTemporary([]); setStreamingText(''); setNotice('');
+    setTemporary([]); setStreamingText(''); setThinking(''); setNotice('');
   }
   const sendRef = useRef(send);
   sendRef.current = send;
@@ -213,6 +220,7 @@ export function AccountChat() {
   }, []);
   async function signOut() {
     await cache.cancelQueries(); cache.clear();
+    clearThoughts();
     const { error } = await supabase.auth.signOut();
     if (error) { setValidation('No se pudo cerrar sesión. Inténtalo nuevamente.'); return; }
     modelStore.setOwner(null);
@@ -230,7 +238,7 @@ export function AccountChat() {
   // La respuesta en curso solo se dibuja en el chat que la pidió.
   const here = !!generating && generating.chatId === active;
   return <ChatInterface generating={send.isPending ? generating : null} {...(send.isPending && here ? { onStop: () => abort.current?.abort() } : {})} email={profile.data?.email ?? ''} avatarUrl={profile.data?.avatarUrl ?? null} onAvatarChange={file => avatar.mutate(file)} onAvatarRemove={() => avatar.mutate(null)} photoBusy={avatar.isPending} photoError={avatar.error?.message ?? ''} displayName={account.data.profile.display_name} workspaceName={account.data.workspace.name}
-    chats={chats.data?.pages.flat() ?? []} incognito={incognito} messages={incognito && !active ? temporary : messages.data?.pages.flat() ?? []} activeId={active} {...(chatMeta.data?.title ? { activeTitle: chatMeta.data.title } : {})} streamingText={here ? streamingText : ''} notice={here || !generating ? notice : ''} suggestions={suggestions.data?.suggestions ?? []} {...(send.isPending && here && send.variables ? { pendingText: send.variables } : {})}
+    chats={chats.data?.pages.flat() ?? []} incognito={incognito} messages={incognito && !active ? temporary : messages.data?.pages.flat() ?? []} activeId={active} {...(chatMeta.data?.title ? { activeTitle: chatMeta.data.title } : {})} streamingText={here ? streamingText : ''} thinking={here && send.isPending ? thinking : ''} notice={here || !generating ? notice : ''} suggestions={suggestions.data?.suggestions ?? []} {...(send.isPending && here && send.variables ? { pendingText: send.variables } : {})}
     onSelect={id => void navigate({ to: '/c/$chatId', params: { chatId: id } })} onNew={() => { void navigate({ to: '/' }); if (incognito) { abort.current?.abort(); resetTemporary(); } setStreamingText(''); setNotice(''); if (!send.isPending) send.reset(); }} onSend={text => send.mutateAsync(text).then(() => undefined)} onSignOut={() => void signOut()} onDetectModels={apiKey => detectFn({ data: { apiKey } })} onListModelOptions={id => modelOptionsFn({ data: { id } })}
     pending={send.isPending || (active !== null && messages.isPending)}
     error={validation || (send.error?.name === 'AbortError' ? '' : send.error?.message) || chats.error?.message || messages.error?.message || ''}

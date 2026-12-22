@@ -13,6 +13,7 @@ export interface FailoverEvents {
   onDelta: (text: string) => void;
   /** Se llama si el modelo que falló ya había emitido texto: el cliente debe descartarlo. */
   onReset: () => void;
+  onThinking?: (text: string) => void;
   onSwitch: (info: { from: string; to: string; reason: string }) => void;
   isCancelled?: () => boolean;
 }
@@ -52,7 +53,7 @@ function errorText(error: unknown) {
  * Nunca se mezclan textos de dos modelos: si el que falló ya había emitido algo, se avisa con `onReset`.
  */
 export async function streamWithFailover(
-  input: { primary: ModelCandidate; fallbacks: ModelCandidate[]; messages: ChatTurn[]; events: FailoverEvents },
+  input: { primary: ModelCandidate; fallbacks: ModelCandidate[]; messages: ChatTurn[]; events: FailoverEvents; web?: boolean | undefined; reasoning?: boolean | undefined },
   f: typeof fetch = fetch,
 ): Promise<{ reply: string; usedId: string; usedName: string }> {
   const { events } = input;
@@ -65,9 +66,10 @@ export async function streamWithFailover(
 
   for (let attempt = 0; current && attempt < MAX_ATTEMPTS; attempt += 1) {
     let emitted = false;
+    let thought = false;
     try {
       const credentials = await current.load();
-      const reply = (await streamChatWithFallback({ ...credentials, messages: input.messages }, text => { emitted = true; events.onDelta(text); }, f)).trim();
+      const reply = (await streamChatWithFallback({ ...credentials, messages: input.messages, web: input.web, reasoning: input.reasoning, onThinking: text => { if (events.isCancelled?.()) return; thought = true; events.onThinking?.(text); } }, text => { emitted = true; events.onDelta(text); }, f)).trim();
       if (!reply) throw new Error(EMPTY_REPLY);
       return { reply, usedId: current.id, usedName: current.name };
     } catch (error) {
@@ -75,7 +77,7 @@ export async function streamWithFailover(
       failedNames.push(current.name);
       tried.add(current.provider);
       if (error instanceof ProviderError && (error.kind === 'auth' || error.status === 402)) dead.add(current.provider);
-      if (emitted) events.onReset();
+      if (emitted || thought) events.onReset();
       if (events.isCancelled?.()) break;
       const next = nextCandidate(remaining, dead, tried);
       if (!next) break;

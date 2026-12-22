@@ -1,4 +1,5 @@
 import { parseContent } from './attachments';
+import { claudeVersion, modelFeatures } from './model-features';
 import { PROVIDERS, candidateProviders, normalizeModels, type ModelOption, type ProviderId } from './model-providers';
 
 /**
@@ -13,6 +14,7 @@ export interface ChatTurn { role: 'user' | 'assistant'; content: string }
 
 const LIST_TIMEOUT_MS = 15_000;
 const CHAT_TIMEOUT_MS = 120_000;
+const FEATURE_TIMEOUT_MS = 300_000;
 
 function scrub(text: string, key: string) { return key ? text.split(key).join('•••') : text; }
 
@@ -119,20 +121,71 @@ function textOf(content: unknown): string {
   return '';
 }
 
-export async function completeChat(input: { provider: ProviderId; modelId: string; apiKey: string; messages: ChatTurn[] }, f: Fetch = fetch): Promise<string> {
+export async function completeChat(input: ChatCompletionInput, f: Fetch = fetch): Promise<string> {
   const { provider, modelId, apiKey } = input;
   const info = PROVIDERS[provider];
   const headers = { 'Content-Type': 'application/json', ...authHeaders(provider, apiKey, false) };
-  if (info.chat === 'anthropic') {
-    const body = await call(f, `${info.base}/messages`, { method: 'POST', headers, body: JSON.stringify({ model: modelId, max_tokens: 4096, messages: wireTurns(alternateTurns(input.messages), true) }) }, apiKey, CHAT_TIMEOUT_MS, provider);
-    return textOf((body as { content?: unknown } | undefined)?.content).trim();
-  }
-  const body = await call(f, `${info.base}/chat/completions`, { method: 'POST', headers, body: JSON.stringify({ model: modelId, messages: wireTurns(input.messages, false) }) }, apiKey, CHAT_TIMEOUT_MS, provider);
-  const choices = (body as { choices?: { message?: { content?: unknown } }[] } | undefined)?.choices;
-  return textOf(choices?.[0]?.message?.content).trim();
+  const extra = await featureParams(input, f);
+  const timeout = input.web || input.reasoning ? FEATURE_TIMEOUT_MS : CHAT_TIMEOUT_MS;
+  const anthropic = info.chat === 'anthropic';
+  const payload = anthropic
+    ? { model: modelId, max_tokens: 4096, messages: wireTurns(alternateTurns(input.messages), true), ...extra }
+    : { model: modelId, messages: wireTurns(input.messages, false), ...extra };
+  const body = await call(f, `${info.base}/${anthropic ? 'messages' : 'chat/completions'}`, { method: 'POST', headers, body: JSON.stringify(payload) }, apiKey, timeout, provider);
+  const sources: Sources = new Map();
+  readExtras(input, body, sources);
+  const reply = completionText(provider, body);
+  return reply ? `${reply}${sourceList(sources)}` : reply;
 }
 
-export interface ChatCompletionInput { provider: ProviderId; modelId: string; apiKey: string; messages: ChatTurn[] }
+export interface ChatCompletionInput {
+  provider: ProviderId; modelId: string; apiKey: string; messages: ChatTurn[];
+  /** Se aplican solo si el modelo las admite. */
+  web?: boolean | undefined; reasoning?: boolean | undefined;
+  onThinking?: ((text: string) => void) | undefined;
+}
+
+/** Parámetros extra de búsqueda web y razonamiento para este modelo. */
+export async function featureParams(input: ChatCompletionInput, f: Fetch = fetch): Promise<Record<string, unknown>> {
+  if (!input.web && !input.reasoning) return {};
+  const can = await modelFeatures(input.provider, input.modelId, f);
+  const web = input.web && can.web, reasoning = input.reasoning && can.reasoning;
+  const params: Record<string, unknown> = {};
+  if (input.provider === 'anthropic') {
+    if (web) params['tools'] = [{ type: 'web_search_20250305', name: 'web_search', max_uses: 5 }];
+    if (reasoning) {
+      params['max_tokens'] = 16000;
+      params['thinking'] = claudeVersion(input.modelId) >= 4.6 ? { type: 'adaptive', display: 'summarized' } : { type: 'enabled', budget_tokens: 8000 };
+    }
+  } else if (input.provider === 'openrouter') {
+    if (web) params['tools'] = [{ type: 'openrouter:web_search' }];
+    if (reasoning) params['reasoning'] = { enabled: true };
+  }
+  return params;
+}
+
+type Sources = Map<string, string>;
+function addSource(sources: Sources, value: unknown) {
+  const item = value && typeof value === 'object' ? value as { url?: unknown; title?: unknown } : {};
+  if (typeof item.url !== 'string' || !/^https?:\/\/\S+$/.test(item.url)) return;
+  sources.set(item.url.replace(/\(/g, '%28').replace(/\)/g, '%29'), (typeof item.title === 'string' && item.title ? item.title : item.url).replace(/[\[\]\n]/g, ' '));
+}
+/** Reúne pensamientos y fuentes de un fragmento (`delta`) o de una respuesta completa (`message`). */
+function readExtras(input: ChatCompletionInput, body: unknown, sources: Sources) {
+  type Part = { type?: string; thinking?: unknown; citation?: unknown; citations?: unknown[]; reasoning?: unknown; reasoning_content?: unknown; annotations?: { url_citation?: unknown }[] };
+  const record = body as { delta?: Part; content?: Part[]; choices?: { delta?: Part; message?: Part }[] } | undefined;
+  const parts = input.provider === 'anthropic' ? [record?.delta, ...(Array.isArray(record?.content) ? record.content : [])] : [record?.choices?.[0]?.delta ?? record?.choices?.[0]?.message];
+  for (const part of parts) {
+    if (!part) continue;
+    const thought = part.thinking ?? part.reasoning ?? part.reasoning_content;
+    if (input.reasoning && typeof thought === 'string' && thought) input.onThinking?.(thought);
+    for (const citation of [part.citation, ...(part.citations ?? [])]) addSource(sources, citation);
+    for (const note of part.annotations ?? []) addSource(sources, note.url_citation);
+  }
+}
+function sourceList(sources: Sources) {
+  return sources.size ? `\n\n**Fuentes**\n${[...sources].slice(0, 8).map(([url, title]) => `- [${title}](${url})`).join('\n')}` : '';
+}
 
 function completionText(provider: ProviderId, body: unknown): string {
   if (provider === 'anthropic') return textOf((body as { content?: unknown } | undefined)?.content).trim();
@@ -159,11 +212,13 @@ export async function streamChat(input: ChatCompletionInput, onDelta: (text: str
   const headers = { 'Content-Type': 'application/json', ...authHeaders(provider, apiKey, false) };
   const anthropic = info.chat === 'anthropic';
   const url = anthropic ? `${info.base}/messages` : `${info.base}/chat/completions`;
+  const extra = await featureParams(input, f);
+  const sources: Sources = new Map();
   const payload = anthropic
-    ? { model: modelId, max_tokens: 4096, messages: wireTurns(alternateTurns(input.messages), true), stream: true }
-    : { model: modelId, messages: wireTurns(input.messages, false), stream: true };
+    ? { model: modelId, max_tokens: 4096, messages: wireTurns(alternateTurns(input.messages), true), stream: true, ...extra }
+    : { model: modelId, messages: wireTurns(input.messages, false), stream: true, ...extra };
   let response: Response;
-  try { response = await f(url, { method: 'POST', headers, body: JSON.stringify(payload), signal: AbortSignal.timeout(CHAT_TIMEOUT_MS) }); }
+  try { response = await f(url, { method: 'POST', headers, body: JSON.stringify(payload), signal: AbortSignal.timeout(input.web || input.reasoning ? FEATURE_TIMEOUT_MS : CHAT_TIMEOUT_MS) }); }
   catch { throw new ProviderError('No pudimos conectar con el proveedor. Revisa tu conexión e inténtalo de nuevo.', 'network'); }
 
   if (!response.ok) {
@@ -178,7 +233,9 @@ export async function streamChat(input: ChatCompletionInput, onDelta: (text: str
   // Algunos compatibles ignoran `stream` y contestan con un JSON normal.
   if (!response.headers.get('content-type')?.includes('text/event-stream')) {
     const body = await response.json();
-    const reply = completionText(provider, body);
+    readExtras(input, body, sources);
+    const text = completionText(provider, body);
+    const reply = text ? `${text}${sourceList(sources)}` : text;
     if (reply) onDelta(reply);
     return reply;
   }
@@ -196,6 +253,7 @@ export async function streamChat(input: ChatCompletionInput, onDelta: (text: str
     let body: unknown;
     try { body = JSON.parse(data); } catch { return true; }
     const delta = streamDelta(provider, body, apiKey);
+    readExtras(input, body, sources);
     if (delta) { reply += delta; onDelta(delta); }
     return true;
   }
@@ -204,11 +262,16 @@ export async function streamChat(input: ChatCompletionInput, onDelta: (text: str
     buffer += decoder.decode(value, { stream: !done });
     const lines = buffer.split('\n');
     buffer = lines.pop() ?? '';
-    for (const line of lines) if (!consume(line.replace(/\r$/, ''))) return reply.trim();
+    for (const line of lines) if (!consume(line.replace(/\r$/, ''))) return finish();
     if (done) break;
   }
   if (buffer) consume(buffer.replace(/\r$/, ''));
-  return reply.trim();
+  return finish();
+  function finish() {
+    const tail = reply.trim() ? sourceList(sources) : '';
+    if (tail) onDelta(tail);
+    return `${reply.trim()}${tail}`;
+  }
 }
 
 /** Si el proveedor rechaza el streaming antes de emitir texto, repite una sola vez en modo clásico. */

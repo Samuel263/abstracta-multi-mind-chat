@@ -5,6 +5,9 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { pickSuggestions } from "@/lib/home-suggestions";
 import { DotLoader } from "./dot-loader";
 import { MessageMarkdown } from "./message-markdown";
+import { ComposerMenu } from "./composer-menu";
+import { Thoughts } from "./thoughts";
+import { loadThoughts } from "@/lib/thoughts";
 import { AddModelDialog, type DetectResult } from "./add-model-dialog";
 import { EditModelDialog } from "./edit-model-dialog";
 import { SettingsDialog, useSettings } from "./settings-dialog";
@@ -36,6 +39,8 @@ interface ChatProps {
   onDetectModels?: (apiKey: string) => Promise<DetectResult>;
   onListModelOptions?: (id: string) => Promise<DetectResult>;
   notice?: string;
+  /** Pensamientos de la respuesta en curso. */
+  thinking?: string;
   /** Sugerencias reales del chat abierto: el título se ve en el chip y el prompt se envía al hacer clic. */
   suggestions?: ChatSuggestion[];
   /** Chat temporal: no se guarda nada en la cuenta. */
@@ -242,7 +247,7 @@ function MainPanel(props: ChatProps & { homeResetKey: number }) {
     const box = scrollRef.current;
     if (box && follow.current) box.scrollTop = box.scrollHeight;
     trackScroll();
-  }, [props.messages?.length, props.pendingText, props.streamingText, props.pending, props.activeId, props.notice]);
+  }, [props.messages?.length, props.pendingText, props.streamingText, props.thinking, props.pending, props.activeId, props.notice]);
   function scrollToEnd() {
     const box = scrollRef.current;
     if (!box) return;
@@ -260,11 +265,12 @@ function MainPanel(props: ChatProps & { homeResetKey: number }) {
       <h1 className="home-title" id="homeTitle"></h1>
     </div>
     <div className="scroll" id="scroll" ref={scrollRef} onScroll={trackScroll}><div className="col">
-      {(props.messages ?? []).map(message => <div key={message.id} className={message.role === 'user' ? 'bubble' : 'msg'}><div className="real">{message.role === 'user' ? <UserMessage content={message.content} /> : <MessageMarkdown text={message.content} />}</div></div>)}
+      {(props.messages ?? []).map(message => <div key={message.id} className={message.role === 'user' ? 'bubble' : 'msg'}><div className="real">{message.role === 'user' ? <UserMessage content={message.content} /> : <><Thoughts text={message.thinking || (props.activeId ? loadThoughts(props.activeId, message.content) : '')} /><MessageMarkdown text={message.content} /></>}</div></div>)}
       {props.pendingText && <div className="bubble"><div className="real"><UserMessage content={props.pendingText} /></div></div>}
       {props.notice && <div role="status" className="msg fallback-notice"><div className="real">{props.notice}</div></div>}
+      {props.thinking && <div className="msg"><div className="real"><Thoughts text={props.thinking} live={!props.streamingText} /></div></div>}
       {props.streamingText && <StreamingMessage text={props.streamingText} />}
-      {props.pending && !props.streamingText && <div role="status" className="msg"><div className="real">Pensando…</div></div>}
+      {props.pending && !props.streamingText && !props.thinking && <div role="status" className="msg"><div className="real">Pensando…</div></div>}
       {props.hasMoreMessages && <button className="auth-text-button" onClick={props.onMoreMessages}>Más mensajes</button>}
     </div></div>
     <button className={`to-end${awayFromEnd ? ' show' : ''}${suggestions.length ? ' has-chips' : ''}`} aria-hidden={!awayFromEnd} tabIndex={awayFromEnd ? 0 : -1} type="button" aria-label="Ir al final del chat" onClick={scrollToEnd}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v14" /><path d="m6 13 6 6 6-6" /></svg></button>
@@ -302,7 +308,9 @@ function MainPanel(props: ChatProps & { homeResetKey: number }) {
       </div>
 
       <textarea className="a ph message-input" aria-label="Mensaje" placeholder="Escribe un mensaje…" value={draft} maxLength={4000} onPaste={event => { const files = Array.from(event.clipboardData.files); if (files.length) { event.preventDefault(); void attachments.add(files); } }} onChange={e => setDraft(e.target.value)} onKeyDown={e => { if (e.key !== 'Enter' || e.nativeEvent.isComposing) return; const submit = settings.enterToSend ? !e.shiftKey : (e.ctrlKey || e.metaKey); if (submit) { e.preventDefault(); void send(); } }} />
-      <button type="button" aria-label="Adjuntar imágenes" aria-disabled={!vision.supported} title={noVision || undefined} onClick={() => { if (noVision) alerts.warning(noVision); else picker.current?.click(); }} className="a hit attach-btn" style={{"left": "12px", "top": "56px", "color": "var(--comp-plus)"} as CSSProperties}><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12.001 4.00101V20.001" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.9"></path><path d="M20.001 12.001L4.00098 12.001" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.9"></path></svg></button>
+      <ComposerMenu vision={vision.supported} onUpload={() => picker.current?.click()} onCapture={file => void attachments.add([file])}>
+        {active => <button type="button" aria-label="Abrir opciones" className="a hit attach-btn" style={{ left: '12px', top: '56px', color: active ? '#2f6df6' : 'var(--comp-plus)' }}><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12.001 4.00101V20.001" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.9"></path><path d="M20.001 12.001L4.00098 12.001" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.9"></path></svg></button>}
+      </ComposerMenu>
       <input ref={picker} type="file" accept={ACCEPTED_TYPES.join(',')} multiple hidden onChange={event => { void attachments.add(Array.from(event.target.files ?? [])); event.target.value = ''; }} />
 
       <div className="mmw" id="mmw">
