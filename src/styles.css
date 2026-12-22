@@ -214,8 +214,8 @@
 
 
   /* Hendidura del panel del workspace */
-  :root{--groove-line:rgba(0,0,0,.65);--groove-bg:rgba(0,0,0,.18);--groove-shade:rgba(0,0,0,.6);--groove-light:rgba(255,255,255,.065)}
-  :root[data-theme="light"]{--groove-line:rgba(0,0,0,.07);--groove-bg:rgba(0,0,0,.018);--groove-shade:rgba(0,0,0,.07);--groove-light:#fff}
+  :root{--groove-line:rgba(0,0,0,.4);--groove-bg:rgba(0,0,0,.08);--groove-shade:rgba(0,0,0,.3);--groove-light:rgba(255,255,255,.035)}
+  :root[data-theme="light"]{--groove-line:rgba(0,0,0,.045);--groove-bg:rgba(0,0,0,.01);--groove-shade:rgba(0,0,0,.04);--groove-light:rgba(255,255,255,.8)}
 
   /* ═════════ Hover ═════════ */
   :root{--hov:rgba(255,255,255,.075);--hov-press:rgba(255,255,255,.115);--hov-fill:rgba(0,0,0,.13);--hov-ring:rgba(255,255,255,.16);--sk-base:rgba(255,255,255,.055);--sk-hi:rgba(255,255,255,.15)}
