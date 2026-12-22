@@ -1,3 +1,4 @@
+import { parseContent } from './attachments';
 import { PROVIDERS, candidateProviders, normalizeModels, type ModelOption, type ProviderId } from './model-providers';
 
 /**
@@ -94,6 +95,20 @@ export function alternateTurns(turns: ChatTurn[]): ChatTurn[] {
   return merged;
 }
 
+/** Convierte las marcas de imagen de un turno al formato multimodal de cada API. */
+export function wireTurns(turns: ChatTurn[], anthropic: boolean) {
+  return turns.map(turn => {
+    const { text, images } = parseContent(turn.content);
+    if (turn.role !== 'user' || !images.length) return turn;
+    const parts = images.map(url => {
+      if (!anthropic) return { type: 'image_url', image_url: { url } };
+      const [head = '', data = ''] = url.split(',');
+      return { type: 'image', source: { type: 'base64', media_type: head.slice(5, head.indexOf(';')), data } };
+    });
+    return { role: turn.role, content: text ? [...parts, { type: 'text', text }] : parts };
+  });
+}
+
 function textOf(content: unknown): string {
   if (typeof content === 'string') return content;
   if (Array.isArray(content)) return content.map(part => part && typeof part === 'object' && typeof (part as Record<string, unknown>)['text'] === 'string' ? String((part as Record<string, unknown>)['text']) : '').join('');
@@ -105,10 +120,10 @@ export async function completeChat(input: { provider: ProviderId; modelId: strin
   const info = PROVIDERS[provider];
   const headers = { 'Content-Type': 'application/json', ...authHeaders(provider, apiKey, false) };
   if (info.chat === 'anthropic') {
-    const body = await call(f, `${info.base}/messages`, { method: 'POST', headers, body: JSON.stringify({ model: modelId, max_tokens: 4096, messages: alternateTurns(input.messages) }) }, apiKey, CHAT_TIMEOUT_MS, provider);
+    const body = await call(f, `${info.base}/messages`, { method: 'POST', headers, body: JSON.stringify({ model: modelId, max_tokens: 4096, messages: wireTurns(alternateTurns(input.messages), true) }) }, apiKey, CHAT_TIMEOUT_MS, provider);
     return textOf((body as { content?: unknown } | undefined)?.content).trim();
   }
-  const body = await call(f, `${info.base}/chat/completions`, { method: 'POST', headers, body: JSON.stringify({ model: modelId, messages: input.messages }) }, apiKey, CHAT_TIMEOUT_MS, provider);
+  const body = await call(f, `${info.base}/chat/completions`, { method: 'POST', headers, body: JSON.stringify({ model: modelId, messages: wireTurns(input.messages, false) }) }, apiKey, CHAT_TIMEOUT_MS, provider);
   const choices = (body as { choices?: { message?: { content?: unknown } }[] } | undefined)?.choices;
   return textOf(choices?.[0]?.message?.content).trim();
 }
@@ -141,8 +156,8 @@ export async function streamChat(input: ChatCompletionInput, onDelta: (text: str
   const anthropic = info.chat === 'anthropic';
   const url = anthropic ? `${info.base}/messages` : `${info.base}/chat/completions`;
   const payload = anthropic
-    ? { model: modelId, max_tokens: 4096, messages: alternateTurns(input.messages), stream: true }
-    : { model: modelId, messages: input.messages, stream: true };
+    ? { model: modelId, max_tokens: 4096, messages: wireTurns(alternateTurns(input.messages), true), stream: true }
+    : { model: modelId, messages: wireTurns(input.messages, false), stream: true };
   let response: Response;
   try { response = await f(url, { method: 'POST', headers, body: JSON.stringify(payload), signal: AbortSignal.timeout(CHAT_TIMEOUT_MS) }); }
   catch { throw new ProviderError('No pudimos conectar con el proveedor. Revisa tu conexión e inténtalo de nuevo.', 'network'); }

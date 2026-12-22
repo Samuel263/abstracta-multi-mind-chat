@@ -1,3 +1,4 @@
+import { plainText } from './attachments';
 const SNIPPET = 1200;
 export const MAX_TITLE = 50;
 
@@ -5,7 +6,7 @@ export const MAX_TITLE = 50;
 export function titlePrompt(turns: Array<{ role: string; content: string }>): string {
   const transcript = turns
     .slice(0, 2)
-    .map((turn) => `${turn.role === 'user' ? 'Usuario' : 'Asistente'}: ${turn.content.trim().slice(0, SNIPPET)}`)
+    .map((turn) => `${turn.role === 'user' ? 'Usuario' : 'Asistente'}: ${plainText(turn.content).trim().slice(0, SNIPPET)}`)
     .join('\n\n');
   return [
     'Ponle nombre a este chat. Escribe un título muy corto (2 a 5 palabras, máximo 40 caracteres) que resuma de qué trata, en el mismo idioma de la conversación.',

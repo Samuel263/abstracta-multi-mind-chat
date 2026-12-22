@@ -1,13 +1,15 @@
 import { z } from 'zod';
+import { parseContent } from './attachments';
 
 export const chatStreamInputSchema = z.object({
   conversationId: z.string().uuid().nullable(),
-  text: z.string().trim().min(1).max(4000),
+  // Texto del usuario más las marcas de sus imágenes.
+  text: z.string().trim().min(1).max(3_100_000).refine(value => parseContent(value).text.length <= 4000, 'El mensaje es demasiado largo.'),
   modelId: z.string().uuid(),
   failover: z.boolean().optional(),
   // Modo incógnito: no se guarda nada y el historial lo manda el navegador.
   temporary: z.boolean().optional(),
-  history: z.array(z.object({ role: z.enum(['user', 'assistant']), content: z.string().min(1).max(100_000) })).max(40).optional(),
+  history: z.array(z.object({ role: z.enum(['user', 'assistant']), content: z.string().min(1).max(3_100_000) })).max(40).optional(),
 });
 
 const streamEventSchema = z.discriminatedUnion('type', [

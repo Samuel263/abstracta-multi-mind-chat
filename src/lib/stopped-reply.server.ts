@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { saveModelChat } from './model-chat.server';
+import { plainText } from './attachments';
 
 type Row = { role: string; content: string };
 export interface StoppedReply { conversationId: string | null; text: string; reply: string }
@@ -18,7 +19,7 @@ export async function saveStoppedReply(db: SupabaseClient, owner: string, input:
     if (chat.error) throw new Error('No tienes acceso a este chat.');
   } else {
     const since = new Date(Date.now() - 10 * 60_000).toISOString();
-    const recent = await db.from('conversations').select('id').eq('owner_id', owner).eq('title', input.text.slice(0, 60)).gte('created_at', since);
+    const recent = await db.from('conversations').select('id').eq('owner_id', owner).eq('title', plainText(input.text).slice(0, 60)).gte('created_at', since);
     candidates = ((recent.data ?? []) as { id: string }[]).map(row => row.id);
   }
   for (const id of candidates) {

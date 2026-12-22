@@ -18,6 +18,8 @@ import { notifyReplyReady, shouldNotify } from '@/lib/notifications';
 import { loadUserSettings, saveUserSettings } from '@/lib/user-settings.functions';
 import { birthdaySchema, isChatId, needsBirthday, type ChatMessage, type ChatSummary } from '@/lib/chat-rules';
 import { ChatInterface } from './chat-interface';
+import { composeContent, limitImages, parseContent, plainText } from '@/lib/attachments';
+import { storeAttachment } from '@/lib/attachments-client';
 
 const MESSAGE_PAGE = 100;
 
@@ -118,10 +120,14 @@ export function AccountChat() {
       let switched: { from: string; to: string; reason: string } | null = null;
       const { data, error } = await supabase.auth.getSession();
       if (error || !data.session) throw new Error('Tu sesión expiró. Vuelve a iniciar sesión.');
+      // Fuera de incógnito las imágenes se suben al almacenamiento; en incógnito no salen de memoria.
+      let content = text;
+      const parsed = parseContent(text);
+      if (!isTemporary && parsed.images.length) content = composeContent(parsed.text, await Promise.all(parsed.images.map(image => storeAttachment(data.session.user.id, image))));
       return streamModelMessage({
         ...(signal ? { signal } : {}),
-        ...(isTemporary ? { temporary: true, history: temporary.slice(-40).map(({ role, content }) => ({ role: role as 'user' | 'assistant', content })) } : {}),
-        conversationId: active, text, modelId: model.id, failover: settingsStore.get().autoFailover, accessToken: data.session.access_token,
+        ...(isTemporary ? { temporary: true, history: limitImages(temporary.slice(-40), 8, 1_000_000).map(({ role, content }) => ({ role: role as 'user' | 'assistant', content })) } : {}),
+        conversationId: active, text: content, modelId: model.id, failover: settingsStore.get().autoFailover, accessToken: data.session.access_token,
         onDelta: delta => { partial.current += delta; setStreamingText(current => current + delta); },
         onReset: () => { partial.current = ''; setStreamingText(''); },
         onSwitch: ({ from, to, reason }) => { switched = { from, to, reason }; setNotice(`${from} ${reason}. Probando con ${to}…`); },
@@ -131,7 +137,7 @@ export function AccountChat() {
           if (!signal?.aborted || !partial.current.trim()) throw failure;
           setNotice('');
           if (isTemporary) return { conversationId: '', modelId: model.id, isNewChat };
-          const saved = await saveStoppedFn({ data: { conversationId: active, text, reply: partial.current } });
+          const saved = await saveStoppedFn({ data: { conversationId: active, text: content, reply: partial.current } });
           return { conversationId: saved.conversationId, modelId: model.id, isNewChat };
         });
     },
@@ -154,7 +160,7 @@ export function AccountChat() {
       const id = result.conversationId;
       // No se avisa si el usuario detuvo la respuesta.
       if (!abort.current?.signal.aborted && shouldNotify(settingsStore.get(), activeRef.current === origin?.chatId)) {
-        void notifyReplyReady({ chatId: id, prompt: text, onOpen: () => void navigate({ to: '/c/$chatId', params: { chatId: id } }) });
+        void notifyReplyReady({ chatId: id, prompt: plainText(text), onOpen: () => void navigate({ to: '/c/$chatId', params: { chatId: id } }) });
       }
       // En segundo plano: la IA propone los siguientes pasos, se guardan y aparecen como chips sin bloquear nada.
       // Primer mensaje de un chat nuevo: la IA le pone nombre y queda guardado (sustituye al provisional).

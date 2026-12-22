@@ -1056,3 +1056,16 @@
 
 /* Hendidura en el borde interno del cuadro principal (misma del panel del workspace). */
 .main::after{content:"";position:absolute;inset:0;z-index:20;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 1px var(--groove-line),inset 0 1px 3px 1px var(--groove-shade),inset 0 -1px 0 1px var(--groove-light)}
+
+/* ═════════ Imágenes adjuntas ═════════ */
+.attach-btn{border:0;padding:0;background:transparent;cursor:pointer;z-index:3}
+.attach-list{position:absolute;left:8px;bottom:calc(100% + 46px);z-index:4;display:flex;gap:8px}
+.attach-item{position:relative;width:60px;height:60px}
+.attach-item img{width:100%;height:100%;object-fit:cover;border-radius:10px;border:1px solid var(--comp-bd-1);background:var(--comp-bg)}
+.attach-item button{position:absolute;top:-6px;right:-6px;width:20px;height:20px;padding:0;border-radius:50%;border:1px solid var(--comp-bd-1);background:var(--panel);color:var(--text);cursor:pointer;display:grid;place-items:center;font-size:13px;line-height:1}
+.cw.has-attachments .chips{visibility:hidden}
+.drop-zone{position:absolute;inset:8px;z-index:30;display:grid;place-items:center;border:1.5px dashed var(--msg-ic);border-radius:12px;background:color-mix(in srgb,var(--panel) 88%,transparent);color:var(--text);font-size:14px;font-weight:500;pointer-events:none}
+.msg-images{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;margin-bottom:6px}
+.msg-images:last-child{margin-bottom:0}
+.msg-image{display:block;max-width:220px;max-height:220px;border-radius:10px;object-fit:cover}
+.msg-image-empty{width:120px;height:90px;background:var(--sk-base)}

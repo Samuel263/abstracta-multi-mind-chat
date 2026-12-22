@@ -14,6 +14,9 @@ import { settingsStore } from "@/lib/settings-store";
 import { notificationState, requestNotificationPermission } from "@/lib/notifications";
 import { AppTooltip } from "./app-tooltip";
 import { SidebarCards } from "./sidebar-cards";
+import { UserMessage } from "./user-message";
+import { useAttachments } from "./use-attachments";
+import { ACCEPTED_TYPES, composeContent, parseContent, plainText } from "@/lib/attachments";
 import { useChatFit } from "@/hooks/use-chat-fit";
 import { initDomTooltips } from "@/lib/dom-tooltip";
 
@@ -133,7 +136,7 @@ function Sidebar(props: ChatProps) {
     <div data-chats-heading className="section sk-row" style={{"--skw": "40px"} as CSSProperties}>
       <span>{"Chats"}</span>
     </div>
-    {props.generating && props.generating.chatId === null && <button type="button" className="chat chats-item sk-row" onClick={() => { props.onNew?.(); closeSidebarOnMobile(); }}><span>{props.generating.text.slice(0, 60)}</span><DotLoader /></button>}
+    {props.generating && props.generating.chatId === null && <button type="button" className="chat chats-item sk-row" onClick={() => { props.onNew?.(); closeSidebarOnMobile(); }}><span>{plainText(props.generating.text).slice(0, 60)}</span><DotLoader /></button>}
     {visibleChats.map(chat => <button key={chat.id} type="button" onPointerEnter={e => measureTitle(e.currentTarget)} onFocus={e => measureTitle(e.currentTarget)} className={`chat chats-item sk-row${props.activeId === chat.id ? ' active' : ''}`} onClick={() => { props.onSelect?.(chat.id); closeSidebarOnMobile(); }}><SlidingTitle text={chat.title} />{props.generating?.chatId === chat.id && <DotLoader />}</button>)}
     {!props.chats?.length && !props.generating && <p className="empty-list">Sin chats todavía</p>}
     {(hiddenChats || props.hasMoreChats) && <button type="button" className="sb-more" onClick={() => { if (showAll) props.onMoreChats?.(); else setShowAll(true); }}>Ver más</button>}
@@ -199,15 +202,19 @@ function MainPanel(props: ChatProps & { homeResetKey: number }) {
   }, [atHome]);
   // El difuminado del borde de los chips se calcula con su ancho: se recalcula cuando cambian las sugerencias.
   useEffect(() => { const id = requestAnimationFrame(() => window.dispatchEvent(new Event('resize'))); return () => cancelAnimationFrame(id); }, [suggestions]);
+  const attachments = useAttachments();
+  const picker = useRef<HTMLInputElement>(null);
   async function send(override?: string) {
-    const text = (override ?? draft).trim();
+    // Las sugerencias se envían solas: los adjuntos pendientes solo acompañan a lo que escribe el usuario.
+    const attached = override === undefined ? attachments.images : [];
+    const text = composeContent((override ?? draft).trim(), attached);
     if (!text || props.pending || sending.current || !props.onSend) return;
     // El mensaje sale del cuadro al instante; si falla, se devuelve para poder reintentar sin reescribir.
     // Una sugerencia se envía tal cual y no toca lo que el usuario esté escribiendo.
     const fromDraft = override === undefined;
-    sending.current = true; if (fromDraft) setDraft('');
+    sending.current = true; if (fromDraft) { setDraft(''); attachments.set([]); }
     try { await props.onSend(text); }
-    catch { if (fromDraft) setDraft(current => current || text); /* The owner renders the mutation error. */ }
+    catch { if (fromDraft) { const failed = parseContent(text); setDraft(current => current || failed.text); attachments.set(failed.images); } /* The owner renders the mutation error. */ }
     finally { sending.current = false; }
   }
   // Sigue lo último de la conversación solo si ya estabas al final: subir a leer no te arrastra abajo.
@@ -235,7 +242,8 @@ function MainPanel(props: ChatProps & { homeResetKey: number }) {
     // Mientras llega una respuesta se salta directo: una animación se quedaría corta.
     box.scrollTo({ top: box.scrollHeight, behavior: props.pending ? 'auto' : 'smooth' });
   }
-  return (<main className="main">
+  return (<main className="main" {...attachments.dropHandlers}>
+    {attachments.dragging && <div className="drop-zone">Suelta las imágenes aquí</div>}
     <div className="home">
       <div className="logo-wrap">
         <canvas id="homeLogoGL" width="360" height="312" aria-hidden="true"></canvas>
@@ -244,8 +252,8 @@ function MainPanel(props: ChatProps & { homeResetKey: number }) {
       <h1 className="home-title" id="homeTitle"></h1>
     </div>
     <div className="scroll" id="scroll" ref={scrollRef} onScroll={trackScroll}><div className="col">
-      {(props.messages ?? []).map(message => <div key={message.id} className={message.role === 'user' ? 'bubble' : 'msg'}><div className="real">{message.role === 'user' ? <div className="plain-text">{message.content}</div> : <MessageMarkdown text={message.content} />}</div></div>)}
-      {props.pendingText && <div className="bubble"><div className="real"><div className="plain-text">{props.pendingText}</div></div></div>}
+      {(props.messages ?? []).map(message => <div key={message.id} className={message.role === 'user' ? 'bubble' : 'msg'}><div className="real">{message.role === 'user' ? <UserMessage content={message.content} /> : <MessageMarkdown text={message.content} />}</div></div>)}
+      {props.pendingText && <div className="bubble"><div className="real"><UserMessage content={props.pendingText} /></div></div>}
       {props.notice && <div role="status" className="msg fallback-notice"><div className="real">{props.notice}</div></div>}
       {props.streamingText && <StreamingMessage text={props.streamingText} />}
       {props.pending && !props.streamingText && <div role="status" className="msg"><div className="real">Pensando…</div></div>}
@@ -253,7 +261,8 @@ function MainPanel(props: ChatProps & { homeResetKey: number }) {
     </div></div>
     <button className={`to-end${awayFromEnd ? ' show' : ''}${suggestions.length ? ' has-chips' : ''}${props.error ? ' has-error' : ''}`} aria-hidden={!awayFromEnd} tabIndex={awayFromEnd ? 0 : -1} type="button" aria-label="Ir al final del chat" onClick={scrollToEnd}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v14" /><path d="m6 13 6 6 6-6" /></svg></button>
 
-    <div className="cw">
+    <div className={`cw${attachments.images.length ? ' has-attachments' : ''}`}>
+      {attachments.images.length > 0 && <div className="attach-list">{attachments.images.map((source, index) => <div key={index} className="attach-item"><img src={source} alt="Imagen adjunta" /><button type="button" aria-label="Quitar imagen" onClick={() => attachments.remove(index)}>×</button></div>)}</div>}
       <div className="chips" id="chips">{suggestions.map(item => <AppTooltip key={item.title} content={item.prompt}><button className="chip" type="button" disabled={props.pending} onClick={() => void send(item.prompt)}>{item.title}</button></AppTooltip>)}</div>
       <div className="sugs" id="sugs">
         {starters.map(item => <AppTooltip key={item.title} content={item.prompt} side="right" delay={500}><button className="sug" type="button" disabled={props.pending} onClick={() => void send(item.prompt)}><HugeiconsIcon icon={item.icon} size={16} strokeWidth={1.8} color={item.color} aria-hidden="true" /><span>{item.title}</span></button></AppTooltip>)}
@@ -264,7 +273,7 @@ function MainPanel(props: ChatProps & { homeResetKey: number }) {
       </div>
       {props.onStop
         ? <AppTooltip content="Detener generación" delay={500}><button className="a stop-gen" type="button" aria-label="Detener generación" onClick={props.onStop}><i /></button></AppTooltip>
-        : <AppTooltip content="Enviar mensaje" delay={500}><button className={`a send demo-send${draft.trim() && !props.pending ? ' ready' : ''}`} type="button" aria-label="Enviar mensaje" disabled={!draft.trim() || props.pending} onClick={() => void send()}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></button></AppTooltip>}
+        : <AppTooltip content="Enviar mensaje" delay={500}><button className={`a send demo-send${(draft.trim() || attachments.images.length) && !props.pending ? ' ready' : ''}`} type="button" aria-label="Enviar mensaje" disabled={(!draft.trim() && !attachments.images.length) || props.pending} onClick={() => void send()}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></button></AppTooltip>}
       <div className="notice" id="notice">
         <svg className="nic nic-b" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"></path><path d="M15 8h6"></path><path d="M18 5v6"></path><path d="M20.002 14.464a9 9 0 0 0 .738.863A1 1 0 0 1 20 17H4a1 1 0 0 1-.74-1.673C4.59 13.956 6 12.499 6 8a6 6 0 0 1 8.75-5.332"></path></svg>
         <span className="nt"><span className="nt-l">{"Recibe una notificación cuando Abstract termine"}</span><span className="nt-s">{"Avisarme al terminar"}</span></span>
@@ -284,9 +293,10 @@ function MainPanel(props: ChatProps & { homeResetKey: number }) {
         <i className="sk" style={{"right": "12px", "top": "56px", "width": "28px", "height": "28px", "borderRadius": "50%"} as CSSProperties}></i>
       </div>
 
-      <textarea className="a ph message-input" aria-label="Mensaje" placeholder="Escribe un mensaje…" value={draft} maxLength={4000} onChange={e => setDraft(e.target.value)} onKeyDown={e => { if (e.key !== 'Enter' || e.nativeEvent.isComposing) return; const submit = settings.enterToSend ? !e.shiftKey : (e.ctrlKey || e.metaKey); if (submit) { e.preventDefault(); void send(); } }} />
-      {props.error && <div className="chat-error" role="alert">{props.error}</div>}
-      <div className="a hit" style={{"left": "12px", "top": "56px", "color": "var(--comp-plus)"} as CSSProperties}><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12.001 4.00101V20.001" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.9"></path><path d="M20.001 12.001L4.00098 12.001" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.9"></path></svg></div>
+      <textarea className="a ph message-input" aria-label="Mensaje" placeholder="Escribe un mensaje…" value={draft} maxLength={4000} onPaste={event => { const files = Array.from(event.clipboardData.files); if (files.length) { event.preventDefault(); void attachments.add(files); } }} onChange={e => setDraft(e.target.value)} onKeyDown={e => { if (e.key !== 'Enter' || e.nativeEvent.isComposing) return; const submit = settings.enterToSend ? !e.shiftKey : (e.ctrlKey || e.metaKey); if (submit) { e.preventDefault(); void send(); } }} />
+      {(attachments.error || props.error) && <div className="chat-error" role="alert">{attachments.error || props.error}</div>}
+      <button type="button" aria-label="Adjuntar imágenes" onClick={() => picker.current?.click()} className="a hit attach-btn" style={{"left": "12px", "top": "56px", "color": "var(--comp-plus)"} as CSSProperties}><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12.001 4.00101V20.001" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.9"></path><path d="M20.001 12.001L4.00098 12.001" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.9"></path></svg></button>
+      <input ref={picker} type="file" accept={ACCEPTED_TYPES.join(',')} multiple hidden onChange={event => { void attachments.add(Array.from(event.target.files ?? [])); event.target.value = ''; }} />
 
       <div className="mmw" id="mmw">
         <div className="ms" id="ms">

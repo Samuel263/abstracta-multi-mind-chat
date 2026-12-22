@@ -1,3 +1,4 @@
+import { plainText } from './attachments';
 import { z } from 'zod';
 
 /** Sugerencia de siguiente paso: `title` es lo que se ve en el chip y `prompt` lo que se envía a la IA al hacer clic. */
@@ -55,7 +56,7 @@ export function parseSuggestions(text: string): ChatSuggestion[] {
 /** Instrucción que se le manda a la IA con el final de la conversación. */
 export function suggestionsPrompt(turns: Array<{ role: string; content: string }>): string {
   const transcript = turns.slice(-TURNS)
-    .map(turn => `${turn.role === 'user' ? 'Usuario' : 'Asistente'}: ${turn.content.trim().slice(0, SNIPPET)}`)
+    .map(turn => `${turn.role === 'user' ? 'Usuario' : 'Asistente'}: ${plainText(turn.content).trim().slice(0, SNIPPET)}`)
     .join('\n\n');
   return [
     'Eres el generador de sugerencias de un chat. Lee el final de la conversación y propón 3 siguientes pasos que el usuario podría pedir a continuación.',

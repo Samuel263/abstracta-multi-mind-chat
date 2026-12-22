@@ -5,7 +5,7 @@ import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 
 const input = z.object({
   conversationId: z.string().uuid().nullable(),
-  text: z.string().trim().min(1).max(4000),
+  text: z.string().trim().min(1).max(3_100_000),
   reply: z.string().trim().min(1).max(200_000),
 });
 
