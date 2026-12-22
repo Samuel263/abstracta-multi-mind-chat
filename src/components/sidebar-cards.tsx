@@ -14,7 +14,7 @@ function hasWebgl2(): boolean {
   return webgl2;
 }
 
-/** Letras 3D monocromas. */
+/** Letras 3D de platino. */
 function Plus3D() {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
@@ -31,7 +31,7 @@ function Plus3D() {
       if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
       const begin = performance.now();
       let last = 0;
-      // Las vetas se mueven siempre (a ~30 fps); la ola entra cada cierto tiempo.
+      // Los reflejos se mueven siempre (a ~30 fps); la ola entra cada cierto tiempo.
       const step = (now: number) => {
         frame = requestAnimationFrame(step);
         if (now - last < 32) return;

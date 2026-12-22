@@ -1,6 +1,5 @@
-/** "omega" en 3D real: cinco piezas extruidas en blanco que, cada cierto tiempo, hacen la ola girando en cadena. */
-import { DirectionalLight, ExtrudeGeometry, Group, Mesh, MeshStandardMaterial, PerspectiveCamera, PMREMGenerator, Scene, ShapePath, WebGLRenderer } from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+/** "omega" en 3D real: cinco piezas extruidas en platino que, cada cierto tiempo, hacen la ola girando en cadena. */
+import { ExtrudeGeometry, Group, Mesh, PerspectiveCamera, Scene, ShaderMaterial, ShapePath, WebGLRenderer } from 'three';
 import { PLUS_GLYPHS } from './plus-glyphs';
 
 export const WAVE_EVERY_MS = 4500;
@@ -30,26 +29,60 @@ function shapesFrom(path: string) {
   return outline.toShapes();
 }
 
-/** Blanco neutro con vetas suaves; el modo oscuro lo invierte a negro desde CSS. */
-function monoMaterial(time: { value: number }) {
-  const material = new MeshStandardMaterial({ color: '#ffffff', metalness: 0.35, roughness: 0.34, envMapIntensity: 0.55 });
-  material.onBeforeCompile = shader => {
-    shader.uniforms['uTime'] = time;
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vTone;')
-      .replace('#include <project_vertex>', '#include <project_vertex>\nvTone = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vTone;\nuniform float uTime;')
-      .replace('#include <color_fragment>', `#include <color_fragment>
-        float height = clamp(vTone.y / 800.0 + 0.5, 0.0, 1.0);
-        float flow = sin(vTone.x * 0.006 + sin(vTone.y * 0.009 + uTime * 0.9) * 1.6 - uTime * 1.3);
-        vec3 tone = mix(vec3(0.34), vec3(0.72), smoothstep(0.0, 0.55, height));
-        tone = mix(tone, vec3(1.0), smoothstep(0.55, 1.0, height));
-        diffuseColor.rgb = tone * (0.95 + 0.08 * flow);`)
-      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        totalEmissiveRadiance += diffuseColor.rgb * 0.3;`);
-  };
-  return material;
+/**
+ * Platino pulido: refleja un estudio de franjas claras y oscuras (de ahí sale el aspecto de metal),
+ * con cepillado fino, cantos brillantes y un barrido de luz lento.
+ */
+function platinumMaterial(time: { value: number }) {
+  return new ShaderMaterial({
+    uniforms: { uTime: time },
+    vertexShader: `
+      varying vec3 vPos;
+      varying vec3 vNormal;
+      void main() {
+        vec4 world = modelMatrix * vec4(position, 1.0);
+        vPos = world.xyz;
+        vNormal = normalize(mat3(modelMatrix) * normal);
+        gl_Position = projectionMatrix * viewMatrix * world;
+      }`,
+    fragmentShader: `
+      uniform float uTime;
+      varying vec3 vPos;
+      varying vec3 vNormal;
+
+      float hash(float n) { return fract(sin(n) * 43758.5453); }
+      float grain(float x) { float i = floor(x), f = fract(x); return mix(hash(i), hash(i + 1.0), f * f * (3.0 - 2.0 * f)); }
+
+      void main() {
+        vec3 n = normalize(vNormal);
+        vec3 v = normalize(cameraPosition - vPos);
+        vec3 r = reflect(-v, n);
+
+        // Altura reflejada: la posición curva las franjas para que las caras planas no se vean lisas.
+        float h = r.y * 1.1 + vPos.y / 620.0 + sin(vPos.x / 520.0 + uTime * 0.5) * 0.16;
+        vec3 col = mix(vec3(0.30, 0.31, 0.34), vec3(0.58, 0.59, 0.61), smoothstep(-0.75, -0.2, h));
+        col = mix(col, vec3(0.93, 0.93, 0.92), smoothstep(-0.12, 0.10, h));
+        col = mix(col, vec3(0.50, 0.51, 0.54), smoothstep(0.16, 0.30, h)); // horizonte
+        col = mix(col, vec3(0.80, 0.80, 0.80), smoothstep(0.34, 0.72, h));
+        col = mix(col, vec3(0.98, 0.97, 0.95), smoothstep(0.78, 1.05, h));
+
+        // Cepillado horizontal.
+        col *= 0.95 + 0.10 * grain(vPos.y * 0.085);
+
+        // Cantos: el bisel atrapa la luz.
+        float bevel = 1.0 - smoothstep(0.55, 0.98, abs(n.z));
+        float key = pow(max(dot(r, normalize(vec3(-0.45, 0.65, 0.6))), 0.0), 14.0);
+        col = mix(col, col * (0.72 + 0.55 * smoothstep(-0.4, 0.8, n.y)), bevel);
+        col += key * vec3(0.42, 0.41, 0.39);
+
+        // Barrido de luz diagonal.
+        float sweep = mod(uTime * 0.32, 1.9) * 2600.0 - 2100.0;
+        float d = (vPos.x + vPos.y * 0.6 - sweep) / 150.0;
+        col += exp(-d * d) * vec3(0.34, 0.34, 0.36);
+
+        gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+      }`,
+  });
 }
 
 export function createPlus3D(canvas: HTMLCanvasElement, width: number, height: number) {
@@ -58,18 +91,12 @@ export function createPlus3D(canvas: HTMLCanvasElement, width: number, height: n
   renderer.setSize(width, height, false);
 
   const scene = new Scene();
-  const pmrem = new PMREMGenerator(renderer);
-  const environment = pmrem.fromScene(new RoomEnvironment(), 0.04);
-  scene.environment = environment.texture;
-  const sun = new DirectionalLight('#ffffff', 1.4);
-  sun.position.set(-2, 3, 4);
-  scene.add(sun);
 
   const time = { value: 0 };
   const word = new Group();
   const gap = 75;
   const total = PLUS_GLYPHS.reduce((sum, glyph) => sum + glyph.advance + gap, -gap);
-  const material = monoMaterial(time);
+  const material = platinumMaterial(time);
   let cursor = -total / 2;
   const geometries: ExtrudeGeometry[] = [];
   // Se centra la altura de la x, no cada letra, para que la «g» cuelgue bajo la línea base.
@@ -99,7 +126,7 @@ export function createPlus3D(canvas: HTMLCanvasElement, width: number, height: n
   camera.lookAt(0, 0, 0);
 
   return {
-    /** `seconds` es el avance de la ola; `clock`, el tiempo que anima las vetas. */
+    /** `seconds` es el avance de la ola; `clock`, el tiempo que anima los reflejos. */
     render(seconds: number, clock = 0) {
       time.value = clock;
       letters.forEach((letter, index) => {
@@ -112,8 +139,6 @@ export function createPlus3D(canvas: HTMLCanvasElement, width: number, height: n
     dispose() {
       geometries.forEach(geometry => geometry.dispose());
       material.dispose();
-      environment.dispose();
-      pmrem.dispose();
       renderer.dispose();
     },
   };
