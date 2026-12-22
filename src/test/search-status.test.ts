@@ -26,7 +26,7 @@ describe('Estado de búsqueda web', () => {
         { choices: [{ delta: { content: 'Listo' } }] },
       ])) as unknown as typeof fetch;
     await streamChat({ provider: 'openrouter', modelId: 'test/model', apiKey: 'sk-or-test', messages: [{ role: 'user', content: 'x' }], web: true, onSearch: query => seen.push(query) }, () => undefined, fake);
-    expect(seen).toEqual(['', 'río Mapocho', null]);
+    expect(seen).toEqual(['río Mapocho', null]);
   });
   it('usa la Responses API de OpenRouter para mostrar la consulta mientras busca', async () => {
     const seen: (string | null)[] = [];
@@ -43,7 +43,7 @@ describe('Estado de búsqueda web', () => {
     }) as unknown as typeof fetch;
     const reply = await streamChat({ provider: 'openrouter', modelId: 'test/model', apiKey: 'sk-or-test', messages: [{ role: 'user', content: 'x' }], web: true, onSearch: query => seen.push(query) }, () => undefined, fake);
     expect(reply).toBe('Listo');
-    expect(seen).toEqual(['', '', 'noticias Brasil', null]);
+    expect(seen).toEqual(['', 'noticias Brasil', null]);
     expect(urls.at(-1)).toMatch(/\/responses$/);
   });
 });

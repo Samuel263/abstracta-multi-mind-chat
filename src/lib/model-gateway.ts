@@ -249,7 +249,8 @@ async function streamOpenRouterSearch(input: ChatCompletionInput, extra: Record<
   let reply = '', started = false, finalText = '';
   // Hay dos nombres posibles para cada tipo de fragmento: se usa el primero que aparezca para no duplicar.
   let textEvent = '', thoughtEvent = '';
-  const clear = () => input.onSearch?.(null);
+  let visible = false;
+  const clear = () => { if (visible) { visible = false; input.onSearch?.(null); } };
   function consume(line: string) {
     if (!line.startsWith('data:')) return;
     let event: { type?: string; delta?: unknown; item?: ResponsesItem; annotation?: unknown };
@@ -265,6 +266,7 @@ async function streamOpenRouterSearch(input: ChatCompletionInput, extra: Record<
       if (item?.type?.includes('web_search')) {
         started = true;
         const query = item.action?.query;
+        visible = true;
         input.onSearch?.(typeof query === 'string' ? query.slice(0, 200) : '');
       } else if (item?.type === 'message' && type === 'response.output_item.done') {
         for (const part of item.content ?? []) {
@@ -314,9 +316,8 @@ export async function streamChat(input: ChatCompletionInput, onDelta: (text: str
   const payload = anthropic
     ? { model: modelId, max_tokens: 4096, messages: wireTurns(alternateTurns(input.messages), true), stream: true, ...extra }
     : { model: modelId, messages: wireTurns(input.messages, false), stream: true, ...extra };
-  // OpenRouter: aviso genérico mientras no llega nada; la consulta viene en `reasoning_details`.
-  let waiting = provider === 'openrouter' && !!extra['tools'];
-  if (waiting) input.onSearch?.('');
+  // Solo se avisa de una búsqueda cuando el proveedor la informa; `waiting` indica que hay un aviso visible.
+  let waiting = false;
   const arrived = () => { if (waiting) { waiting = false; input.onSearch?.(null); } };
   const watched: ChatCompletionInput = { ...input, onThinking: text => { arrived(); input.onThinking?.(text); } };
   if (provider === 'openrouter' && extra['tools']) {
