@@ -191,8 +191,8 @@ function MainPanel(props: ChatProps & { homeResetKey: number }) {
   const { settings } = useSettings();
   const [permission, setPermission] = useState(notificationState);
   const notifying = settings.notifyOnComplete && permission === 'granted';
-  // Con las notificaciones ya activas el aviso sobra: se cierra con su propia animación.
-  useEffect(() => { if (notifying) document.getElementById('noticeX')?.click(); }, [notifying]);
+  // Se vuelve a leer el permiso si se activan desde Ajustes.
+  useEffect(() => { setPermission(notificationState()); }, [settings.notifyOnComplete]);
   async function enableNotifications() {
     const result = await requestNotificationPermission();
     setPermission(result);
@@ -276,7 +276,7 @@ function MainPanel(props: ChatProps & { homeResetKey: number }) {
     </div></div>
     <button className={`to-end${awayFromEnd ? ' show' : ''}${suggestions.length ? ' has-chips' : ''}`} aria-hidden={!awayFromEnd} tabIndex={awayFromEnd ? 0 : -1} type="button" aria-label="Ir al final del chat" onClick={scrollToEnd}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v14" /><path d="m6 13 6 6 6-6" /></svg></button>
 
-    <div className={`cw${attachments.images.length ? ' has-attachments' : ''}`}>
+    <div className={`cw${attachments.images.length ? ' has-attachments' : ''}`} data-notify={notifying ? 'on' : undefined}>
       {attachments.images.length > 0 && <div className="attach-list">{attachments.images.map((source, index) => <div key={index} className="attach-item"><img src={source} alt="Imagen adjunta" /><button type="button" aria-label="Quitar imagen" onClick={() => attachments.remove(index)}>×</button></div>)}</div>}
       <div className="chips" id="chips">{suggestions.map(item => <AppTooltip key={item.title} content={item.prompt}><button className="chip" type="button" disabled={props.pending} onClick={() => void send(item.prompt)}>{item.title}</button></AppTooltip>)}</div>
       <div className="sugs" id="sugs">
@@ -289,7 +289,7 @@ function MainPanel(props: ChatProps & { homeResetKey: number }) {
       {props.onStop
         ? <AppTooltip content="Detener generación" delay={500}><button className="a stop-gen" type="button" aria-label="Detener generación" onClick={props.onStop}><i /></button></AppTooltip>
         : <AppTooltip content="Enviar mensaje" delay={500}><button className={`a send demo-send${(draft.trim() || attachments.images.length) && !props.pending ? ' ready' : ''}`} type="button" aria-label="Enviar mensaje" disabled={(!draft.trim() && !attachments.images.length) || props.pending} onClick={() => void send()}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></button></AppTooltip>}
-      <div className="notice" id="notice">
+      <div className="notice" id="notice" style={notifying ? { display: 'none' } : undefined}>
         <svg className="nic nic-b" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"></path><path d="M15 8h6"></path><path d="M18 5v6"></path><path d="M20.002 14.464a9 9 0 0 0 .738.863A1 1 0 0 1 20 17H4a1 1 0 0 1-.74-1.673C4.59 13.956 6 12.499 6 8a6 6 0 0 1 8.75-5.332"></path></svg>
         <span className="nt"><span className="nt-l">{"Recibe una notificación cuando Abstract termine"}</span><span className="nt-s">{"Avisarme al terminar"}</span></span>
         <svg className="nic nic-i" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>

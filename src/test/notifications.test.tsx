@@ -48,4 +48,11 @@ describe('Notificaciones', () => {
     expect(settingsStore.get().notifyOnComplete).toBe(true);
     expect(document.getElementById('notice')?.style.display).toBe('none');
   });
+  it('el aviso no aparece si las notificaciones ya están activas', () => {
+    stubNotification('granted');
+    settingsStore.update({ notifyOnComplete: true });
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    render(<ChatInterface />);
+    expect(document.getElementById('notice')?.style.display).toBe('none');
+  });
 });
