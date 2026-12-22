@@ -24,7 +24,7 @@ function useModelFeatures() {
   return key && found?.key === key ? found.features : NONE;
 }
 
-interface Props { vision: boolean; onUpload: () => void; onCapture: (file: File) => void; children: (active: boolean) => ReactNode }
+interface Props { vision: boolean; onUpload: () => void; onCapture: (file: File) => void; children: ReactNode }
 
 /** Menú del botón +: solo muestra lo que el modelo elegido sabe hacer. */
 export function ComposerMenu({ vision, onUpload, onCapture, children }: Props) {
@@ -52,7 +52,7 @@ export function ComposerMenu({ vision, onUpload, onCapture, children }: Props) {
 
   return (
     <Menu.Root modal={false}>
-      <Menu.Trigger asChild>{children((features.web && settings.webSearch) || (features.reasoning && settings.reasoning))}</Menu.Trigger>
+      <Menu.Trigger asChild>{children}</Menu.Trigger>
       <Menu.Portal>
         <Menu.Content className="acc-menu" side="top" align="start" sideOffset={8} collisionPadding={12}>
           {vision && <Menu.Item className="acc-item" onSelect={onUpload}><Upload size={15} aria-hidden="true" /><span>Subir</span><kbd>Ctrl+U</kbd></Menu.Item>}

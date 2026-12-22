@@ -1062,7 +1062,7 @@
 .main::after{content:"";position:absolute;inset:0;z-index:20;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 1px var(--groove-line),inset 0 1px 3px 1px var(--groove-shade),inset 0 -1px 0 1px var(--groove-light)}
 
 /* ═════════ Imágenes adjuntas ═════════ */
-.attach-btn{border:0;padding:0;background:transparent;cursor:pointer;z-index:3}
+.attach-btn{border:0;padding:0;background:transparent;cursor:pointer;z-index:3;-webkit-tap-highlight-color:transparent}.attach-btn:focus-visible{outline:1px solid var(--comp-plus);outline-offset:1px}
 /* Con adjuntos el cuadro crece hacia arriba: la miniatura va dentro y todo lo demás baja. */
 .cw{--attach-h:130px}
 .app .cw.has-attachments{height:calc(96px + var(--attach-h))}
