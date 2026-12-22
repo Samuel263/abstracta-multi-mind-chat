@@ -135,12 +135,13 @@ const SPECS: Spec[] = [
     name: "ice",
     frag: FRAG_ICE,
     surface: 0.3,
+    surf: true,
     // Escarcha: mismos tonos que el hielo del composer (más azulados en tema claro para que contraste).
     make: () => {
       const light = document.documentElement.getAttribute("data-theme") === "light";
       return pack(
         [],
-        light ? [["#c4dcf4", 0], ["#46709f", 1]] : [["#f4f9ff", 0], ["#7894b8", 1]],
+        light ? [["#cfe4fa", 0], ["#24466f", 1]] : [["#f7fbff", 0], ["#3b5880", 1]],
       );
     },
   },

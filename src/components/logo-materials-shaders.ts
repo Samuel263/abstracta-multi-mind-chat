@@ -946,23 +946,34 @@ float frostHeight(vec2 p) {
 
 vec4 material(Surface s) {
   if (s.d > 0.02) return vec4(0.0);
+  // Volumen: superficie inflada (tubo redondeado), x = altura, yz = pendiente.
+  vec4 sf = texture(uSurf, s.p * uFieldScale + 0.5);
+  float q = 1.0 - clamp(sf.x, 0.0, 1.0);
+  float steep = q / max(sqrt(max(1.0 - q * q, 0.0)), 0.3);
+  vec2 dome = -sf.yz * steep * 0.8;
+  // Los cristales se curvan con la superficie en vez de ir pegados en plano.
+  vec2 wrapped = s.p + sf.yz * q * 0.025;
   float e = max(s.px, 0.012);
-  float h = frostHeight(s.p);
-  vec2 slope = vec2(frostHeight(s.p - vec2(e, 0.0)) - frostHeight(s.p + vec2(e, 0.0)),
-                    frostHeight(s.p - vec2(0.0, e)) - frostHeight(s.p + vec2(0.0, e))) / (2.0 * e);
-  float rim = 1.0 - smoothstep(0.0, 0.11, -s.d);
-  // Bisel de la silueta más relieve de los cristales (p.y crece hacia abajo).
-  vec3 n = normalize(vec3(s.n * rim * 1.1 + slope * 0.11, 1.0));
+  float h = frostHeight(wrapped);
+  vec2 slope = vec2(frostHeight(wrapped - vec2(e, 0.0)) - frostHeight(wrapped + vec2(e, 0.0)),
+                    frostHeight(wrapped - vec2(0.0, e)) - frostHeight(wrapped + vec2(0.0, e))) / (2.0 * e);
+  vec3 body = normalize(vec3(dome, 1.0));
+  vec3 n = normalize(vec3(dome + slope * 0.085, 1.0));
   vec3 L = normalize(vec3(-0.55, -0.65, 0.52));
-  float diffuse = clamp(dot(n, L), 0.0, 1.0);
-  float spec = pow(clamp(dot(n, normalize(L + vec3(0.0, 0.0, 1.0))), 0.0, 1.0), 26.0);
-  float tone = clamp(0.3 + diffuse * 0.7 + (h - 0.5) * 0.55, 0.0, 1.0);
-  float rime = clamp(rim * (0.35 + (m_noise(s.p * 24.0) * 0.5 + 0.5)), 0.0, 1.0);
-  float seed = m_noise(s.p * 27.0 + 13.0) * 0.5 + 0.5;
+  vec3 H = normalize(L + vec3(0.0, 0.0, 1.0));
+  // La forma manda en la luz; el grano solo la matiza.
+  float shape = dot(body, L) * 0.5 + 0.5;
+  float detail = dot(n, L) - dot(body, L);
+  float tone = clamp(smoothstep(0.3, 1.0, shape) + detail * 0.3 + (h - 0.5) * 0.3, 0.0, 1.0);
+  vec3 mid = mix(C_shadow.rgb, C_lit.rgb, 0.56);
+  vec3 rgb = tone < 0.5 ? mix(C_shadow.rgb, mid, tone * 2.0) : mix(mid, C_lit.rgb, tone * 2.0 - 1.0);
+  // Luz que atraviesa el hielo y rebota en el borde en sombra.
+  float bounce = pow(q, 3.0) * clamp(dot(body.xy, -L.xy) * 1.5, 0.0, 1.0);
+  rgb = mix(rgb, vec3(0.66, 0.86, 1.0), bounce * 0.7);
+  float spec = pow(clamp(dot(body, H), 0.0, 1.0), 38.0) * 0.75 + pow(clamp(dot(n, H), 0.0, 1.0), 22.0) * 0.3;
+  float seed = m_noise(wrapped * 27.0 + 13.0) * 0.5 + 0.5;
   float glint = smoothstep(0.76, 0.9, seed) * (0.55 + 0.45 * sin(s.time * 2.2 + seed * 70.0));
-  vec3 rgb = mix(C_shadow.rgb, C_lit.rgb, tone);
-  rgb = mix(rgb, C_lit.rgb, rime * 0.55);
-  rgb += (1.0 - rgb) * clamp(spec * (0.3 + h) + glint, 0.0, 1.0);
+  rgb += (1.0 - rgb) * clamp(spec + glint * (0.3 + tone * 0.7), 0.0, 1.0);
   return vec4(rgb, 1.0);
 }
 

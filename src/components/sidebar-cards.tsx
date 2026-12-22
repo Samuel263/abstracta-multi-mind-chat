@@ -2,8 +2,6 @@ import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type 
 import { modelStore } from '@/lib/model-store';
 import { settingsStore } from '@/lib/settings-store';
 import '@fontsource/unbounded/latin-800.css';
-import { drawEngraving } from '@/lib/plus-engrave';
-import { plusGrain } from '@/lib/plus-grain';
 import MetallicPaint from './metallic-paint/MetallicPaint';
 
 const icon = { width: 17, height: 17, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const;
@@ -17,69 +15,15 @@ function hasWebgl2(): boolean {
   return webgl2;
 }
 
-/** Canvas del grabado que va detrás del texto metálico. */
-function PlusEngraving() {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const canvas = ref.current;
-    if (!canvas) return;
-    let alive = true;
-    function draw() {
-      const ratio = window.devicePixelRatio || 1;
-      const width = Math.round(canvas!.clientWidth * ratio);
-      const height = Math.round(canvas!.clientHeight * ratio);
-      const context = width && height ? canvas!.getContext('2d') : null;
-      if (!alive || !context) return;
-      canvas!.width = width;
-      canvas!.height = height;
-      drawEngraving(context, width, height, ratio);
-    }
-    draw();
-    void document.fonts?.load('800 320px Unbounded', 'PLUS').then(draw, () => undefined);
-    window.addEventListener('resize', draw);
-    return () => { alive = false; window.removeEventListener('resize', draw); };
-  }, []);
-  return <canvas ref={ref} className="sb-engrave" aria-hidden="true" />;
-}
-
 /** "PLUS" con acabado metálico; sin WebGL2 se muestra como texto dorado. */
 function PlusMark() {
   return (
     <span className="sb-plus">
       {hasWebgl2()
-        ? <><PlusEngraving /><span role="img" aria-label="PLUS"><MetallicPaint text="PLUS" fontFamily="Unbounded, sans-serif" fontWeight={800} color="#f2c46b" dispersion={0.15} scale={1} /></span></>
+        ? <span role="img" aria-label="PLUS"><MetallicPaint text="PLUS" fontFamily="Unbounded, sans-serif" fontWeight={800} color="#f2c46b" dispersion={0.15} scale={1} /></span>
         : <b>PLUS</b>}
     </span>
   );
-}
-
-/** Fondo de grano: se redibuja al cambiar el tamaño o el zoom, siempre 1:1 con los píxeles de la pantalla. */
-function PlusGrain() {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const canvas = ref.current;
-    if (!canvas) return;
-    let last = '';
-    function draw() {
-      const ratio = window.devicePixelRatio || 1;
-      const width = Math.round(canvas!.clientWidth * ratio);
-      const height = Math.round(canvas!.clientHeight * ratio);
-      const key = `${width}x${height}@${ratio}`;
-      if (!width || !height || key === last) return;
-      const context = canvas!.getContext('2d');
-      if (!context) return;
-      last = key;
-      canvas!.width = width;
-      canvas!.height = height;
-      context.putImageData(new ImageData(plusGrain(width, height, ratio), width, height), 0, 0);
-    }
-    draw();
-    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(draw);
-    observer?.observe(canvas);
-    window.addEventListener('resize', draw); // el zoom del navegador cambia devicePixelRatio
-    return () => { observer?.disconnect(); window.removeEventListener('resize', draw); };
-  }, []);
-  return <canvas ref={ref} className="sb-grain" aria-hidden="true" />;
 }
 
 async function share(): Promise<string> {
@@ -133,7 +77,6 @@ export function SidebarCards({ onAction }: { onAction?: () => void }) {
       onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}>
       {cards.map((card, index) => (
         <button key={card.id} type="button" className={`sb-card sb-card-${card.id}`} style={{ '--i': index } as CSSProperties} onClick={card.run}>
-          {card.id === 'plus' && <PlusGrain />}
           <span className="sb-card-txt"><strong>{card.title}</strong>{card.text && <small aria-live="polite">{card.text}</small>}</span>
           {card.id === 'plus' ? card.icon : <span className="sb-card-ic">{card.icon}</span>}
         </button>
