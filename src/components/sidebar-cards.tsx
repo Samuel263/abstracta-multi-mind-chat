@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type 
 import { modelStore } from '@/lib/model-store';
 import { settingsStore } from '@/lib/settings-store';
 import '@fontsource/unbounded/latin-800.css';
+import { drawEngraving } from '@/lib/plus-engrave';
 import { plusGrain } from '@/lib/plus-grain';
 import MetallicPaint from './metallic-paint/MetallicPaint';
 
@@ -16,12 +17,37 @@ function hasWebgl2(): boolean {
   return webgl2;
 }
 
+/** Canvas del grabado que va detrás del texto metálico. */
+function PlusEngraving() {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    let alive = true;
+    function draw() {
+      const ratio = window.devicePixelRatio || 1;
+      const width = Math.round(canvas!.clientWidth * ratio);
+      const height = Math.round(canvas!.clientHeight * ratio);
+      const context = width && height ? canvas!.getContext('2d') : null;
+      if (!alive || !context) return;
+      canvas!.width = width;
+      canvas!.height = height;
+      drawEngraving(context, width, height, ratio);
+    }
+    draw();
+    void document.fonts?.load('800 320px Unbounded', 'PLUS').then(draw, () => undefined);
+    window.addEventListener('resize', draw);
+    return () => { alive = false; window.removeEventListener('resize', draw); };
+  }, []);
+  return <canvas ref={ref} className="sb-engrave" aria-hidden="true" />;
+}
+
 /** "PLUS" con acabado metálico; sin WebGL2 se muestra como texto dorado. */
 function PlusMark() {
   return (
     <span className="sb-plus">
       {hasWebgl2()
-        ? <span role="img" aria-label="PLUS"><MetallicPaint text="PLUS" fontFamily="Unbounded, sans-serif" fontWeight={800} color="#f2c46b" dispersion={0.15} scale={1} /></span>
+        ? <><PlusEngraving /><span role="img" aria-label="PLUS"><MetallicPaint text="PLUS" fontFamily="Unbounded, sans-serif" fontWeight={800} color="#f2c46b" dispersion={0.15} scale={1} /></span></>
         : <b>PLUS</b>}
     </span>
   );
