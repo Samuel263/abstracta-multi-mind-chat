@@ -37,6 +37,11 @@ export function AccountChat() {
   const [validation, setValidation] = useState('');
   const [streamingText, setStreamingText] = useState('');
   const [notice, setNotice] = useState('');
+  // Incógnito: la conversación vive solo en memoria y se pierde al salir.
+  const [incognito, setIncognito] = useState(false);
+  const [temporary, setTemporary] = useState<ChatMessage[]>([]);
+  const incognitoRef = useRef(false);
+  const session = useRef(0);
   const account = useQuery({ queryKey: ['account'], queryFn: () => accountFn(), retry: false });
   const ready = !!account.data && !needsBirthday(account.data.profile.birthday);
   const chats = useInfiniteQuery({ queryKey: ['chats'], queryFn: ({ pageParam }) => chatsFn({ data: { offset: pageParam } }), initialPageParam: 0, getNextPageParam: (last, all) => last.length === 30 ? all.flat().length : undefined, enabled: ready });
@@ -100,13 +105,14 @@ export function AccountChat() {
       setStreamingText(''); setNotice('');
       // Las sugerencias anteriores ya no aplican a la conversación que va a cambiar.
       if (active) cache.setQueryData<SuggestionsResult>(['suggestions', active], old => ({ available: old?.available ?? true, suggestions: [] }));
-      return { chatId: active };
+      return { chatId: active, temporary: incognitoRef.current, session: session.current };
     },
     mutationFn: async (text: string) => {
       const signal = abort.current?.signal;
       const snapshot = modelStore.getSnapshot();
       if (snapshot.loading) throw new Error('Tus modelos aún se están cargando. Inténtalo de nuevo en un momento.');
       const model = modelStore.selected();
+      const isTemporary = incognitoRef.current && active === null;
       const isNewChat = active === null;
       if (!model) { modelStore.openAdd(); throw new Error('Agrega un modelo con tu API key para empezar a conversar.'); }
       let switched: { from: string; to: string; reason: string } | null = null;
@@ -114,6 +120,7 @@ export function AccountChat() {
       if (error || !data.session) throw new Error('Tu sesión expiró. Vuelve a iniciar sesión.');
       return streamModelMessage({
         ...(signal ? { signal } : {}),
+        ...(isTemporary ? { temporary: true, history: temporary.slice(-40).map(({ role, content }) => ({ role: role as 'user' | 'assistant', content })) } : {}),
         conversationId: active, text, modelId: model.id, failover: settingsStore.get().autoFailover, accessToken: data.session.access_token,
         onDelta: delta => { partial.current += delta; setStreamingText(current => current + delta); },
         onReset: () => { partial.current = ''; setStreamingText(''); },
@@ -123,6 +130,7 @@ export function AccountChat() {
           // Detenida por el usuario: se conserva lo que ya se había escrito.
           if (!signal?.aborted || !partial.current.trim()) throw failure;
           setNotice('');
+          if (isTemporary) return { conversationId: '', modelId: model.id, isNewChat };
           const saved = await saveStoppedFn({ data: { conversationId: active, text, reply: partial.current } });
           return { conversationId: saved.conversationId, modelId: model.id, isNewChat };
         });
@@ -134,6 +142,15 @@ export function AccountChat() {
     },
     onSettled: () => setGenerating(null),
     onSuccess: async (result, text, origin) => {
+      if (origin?.temporary) {
+        // Si ya se salió del chat temporal, la respuesta se descarta.
+        if (origin.session === session.current) {
+          const stamp = `${Date.now()}`;
+          setTemporary(current => [...current, { id: `u-${stamp}`, role: 'user', content: text }, { id: `a-${stamp}`, role: 'assistant', content: partial.current }]);
+        }
+        setStreamingText('');
+        return;
+      }
       const id = result.conversationId;
       // No se avisa si el usuario detuvo la respuesta.
       if (!abort.current?.signal.aborted && shouldNotify(settingsStore.get(), activeRef.current === origin?.chatId)) {
@@ -170,6 +187,22 @@ export function AccountChat() {
       }
     },
   });
+  function resetTemporary() {
+    session.current += 1;
+    setTemporary([]); setStreamingText(''); setNotice('');
+  }
+  const sendRef = useRef(send);
+  sendRef.current = send;
+  useEffect(() => {
+    function onIncognito(event: Event) {
+      const on = !!(event as CustomEvent<boolean>).detail;
+      if (!on && incognitoRef.current) { abort.current?.abort(); resetTemporary(); sendRef.current.reset(); }
+      incognitoRef.current = on;
+      setIncognito(on);
+    }
+    window.addEventListener('abstract:incognito', onIncognito);
+    return () => window.removeEventListener('abstract:incognito', onIncognito);
+  }, []);
   async function signOut() {
     await cache.cancelQueries(); cache.clear();
     const { error } = await supabase.auth.signOut();
@@ -189,8 +222,8 @@ export function AccountChat() {
   // La respuesta en curso solo se dibuja en el chat que la pidió.
   const here = !!generating && generating.chatId === active;
   return <ChatInterface generating={send.isPending ? generating : null} {...(send.isPending && here ? { onStop: () => abort.current?.abort() } : {})} email={profile.data?.email ?? ''} avatarUrl={profile.data?.avatarUrl ?? null} onAvatarChange={file => avatar.mutate(file)} onAvatarRemove={() => avatar.mutate(null)} photoBusy={avatar.isPending} photoError={avatar.error?.message ?? ''} displayName={account.data.profile.display_name} workspaceName={account.data.workspace.name}
-    chats={chats.data?.pages.flat() ?? []} messages={messages.data?.pages.flat() ?? []} activeId={active} {...(chatMeta.data?.title ? { activeTitle: chatMeta.data.title } : {})} streamingText={here ? streamingText : ''} notice={here || !generating ? notice : ''} suggestions={suggestions.data?.suggestions ?? []} {...(send.isPending && here && send.variables ? { pendingText: send.variables } : {})}
-    onSelect={id => void navigate({ to: '/c/$chatId', params: { chatId: id } })} onNew={() => { void navigate({ to: '/' }); setStreamingText(''); setNotice(''); if (!send.isPending) send.reset(); }} onSend={text => send.mutateAsync(text).then(() => undefined)} onSignOut={() => void signOut()} onDetectModels={apiKey => detectFn({ data: { apiKey } })} onListModelOptions={id => modelOptionsFn({ data: { id } })}
+    chats={chats.data?.pages.flat() ?? []} incognito={incognito} messages={incognito && !active ? temporary : messages.data?.pages.flat() ?? []} activeId={active} {...(chatMeta.data?.title ? { activeTitle: chatMeta.data.title } : {})} streamingText={here ? streamingText : ''} notice={here || !generating ? notice : ''} suggestions={suggestions.data?.suggestions ?? []} {...(send.isPending && here && send.variables ? { pendingText: send.variables } : {})}
+    onSelect={id => void navigate({ to: '/c/$chatId', params: { chatId: id } })} onNew={() => { void navigate({ to: '/' }); if (incognito) { abort.current?.abort(); resetTemporary(); } setStreamingText(''); setNotice(''); if (!send.isPending) send.reset(); }} onSend={text => send.mutateAsync(text).then(() => undefined)} onSignOut={() => void signOut()} onDetectModels={apiKey => detectFn({ data: { apiKey } })} onListModelOptions={id => modelOptionsFn({ data: { id } })}
     pending={send.isPending || (active !== null && messages.isPending)}
     error={validation || (send.error?.name === 'AbortError' ? '' : send.error?.message) || chats.error?.message || messages.error?.message || ''}
     hasMoreChats={!!chats.hasNextPage} hasMoreMessages={!!messages.hasNextPage}

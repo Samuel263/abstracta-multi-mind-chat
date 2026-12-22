@@ -55,7 +55,8 @@ export async function handleChatStream(request: Request): Promise<Response> {
         });
         // Detenida por el usuario: no se guarda nada.
         if (cancelled) return;
-        const conversationId = await saveModelChat(auth.db, auth.userId, parsed.data.conversationId, parsed.data.text, reply);
+        // Incógnito: se responde sin escribir en la base; el id es desechable.
+        const conversationId = parsed.data.temporary ? crypto.randomUUID() : await saveModelChat(auth.db, auth.userId, parsed.data.conversationId, parsed.data.text, reply);
         send({ type: 'done', conversationId });
       } catch (error) {
         send({ type: 'error', message: messageOf(error) });

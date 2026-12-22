@@ -32,17 +32,23 @@ interface ChatProps {
   notice?: string;
   /** Sugerencias reales del chat abierto: el título se ve en el chip y el prompt se envía al hacer clic. */
   suggestions?: ChatSuggestion[];
+  /** Chat temporal: no se guarda nada en la cuenta. */
+  incognito?: boolean;
 }
 export function ChatInterface(props: ChatProps = {}) {
   const [homeResetKey, setHomeResetKey] = useState(0);
   useEffect(() => initializeInterface(), []);
   useEffect(() => initDomTooltips(), []);
   useEffect(() => {
-    const home = !props.activeId && !props.pendingText && !props.streamingText;
-    document.querySelector('.app')?.classList.toggle('view-home', home);
+    const home = !props.activeId && !props.pendingText && !props.streamingText && !(props.incognito && props.messages?.length);
+    const app = document.querySelector<HTMLElement>('.app');
+    if (app) app.dataset['chat'] = props.activeId ? 'saved' : '';
+    // Abrir un chat guardado siempre saca del modo incógnito.
+    if (props.activeId) window.dispatchEvent(new Event('abstract:incognito-exit'));
+    app?.classList.toggle('view-home', home);
     const crumb = document.querySelector('.crumb span:last-child');
-    if (crumb) crumb.textContent = home ? 'New Conversation' : props.chats?.find(chat => chat.id === props.activeId)?.title ?? props.activeTitle ?? 'Conversación';
-  }, [props.activeId, props.activeTitle, props.chats, props.pendingText, props.streamingText]);
+    if (crumb) crumb.textContent = home ? 'New Conversation' : props.incognito ? 'Chat temporal' : props.chats?.find(chat => chat.id === props.activeId)?.title ?? props.activeTitle ?? 'Conversación';
+  }, [props.activeId, props.activeTitle, props.chats, props.pendingText, props.streamingText, props.incognito, props.messages?.length]);
   const handleNew = () => {
     setHomeResetKey(current => current + 1);
     props.onNew?.();
@@ -184,7 +190,7 @@ function MainPanel(props: ChatProps & { homeResetKey: number }) {
   const sending = useRef(false);
   const suggestions = props.suggestions ?? NO_SUGGESTIONS;
   // Tres sugerencias al azar al entrar, y otras nuevas cada vez que se vuelve al inicio.
-  const atHome = !props.activeId && !props.pendingText && !props.streamingText;
+  const atHome = !props.activeId && !props.pendingText && !props.streamingText && !(props.incognito && props.messages?.length);
   const wasHome = useRef(atHome);
   const [starters, setStarters] = useState(() => pickSuggestions());
   useEffect(() => {

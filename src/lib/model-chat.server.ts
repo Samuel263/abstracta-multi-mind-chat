@@ -4,11 +4,11 @@ import type { ChatTurn } from './model-gateway';
 
 const HISTORY_LIMIT = 40;
 
-export async function prepareModelChat(db: SupabaseClient, ownerId: string, input: { conversationId: string | null; text: string; modelId: string }) {
+export async function prepareModelChat(db: SupabaseClient, ownerId: string, input: { conversationId: string | null; text: string; modelId: string; temporary?: boolean | undefined; history?: ChatTurn[] | undefined }) {
   const { listModelCandidates } = await import('./saved-models.server');
   const { primary, fallbacks } = await listModelCandidates(ownerId, input.modelId);
-  let history: ChatTurn[] = [];
-  if (input.conversationId) {
+  let history: ChatTurn[] = input.temporary ? input.history ?? [] : [];
+  if (input.conversationId && !input.temporary) {
     const chat = await db.from('conversations').select('id').eq('id', input.conversationId).eq('owner_id', ownerId).single();
     if (chat.error) throw new Error('No tienes acceso a este chat.');
     const past = await db.from('messages').select('role,content').eq('owner_id', ownerId).eq('conversation_id', input.conversationId).order('created_at', { ascending: false }).limit(HISTORY_LIMIT);

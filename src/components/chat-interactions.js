@@ -69,7 +69,7 @@ export function initializeInterface() {
     crumbEnd.textContent=home?'New Conversation':chatTitle;
     if(chatsItem)chatsItem.classList.toggle('active',!home);
     if(modelOpen)setModelMenu(false);
-    if(!home&&incog)setIncognito(false);
+    if(!home&&incog&&app.dataset.chat==='saved')setIncognito(false);
     logoGL(home);
   }
 
@@ -86,6 +86,7 @@ export function initializeInterface() {
     incogBtn.setAttribute('aria-pressed',on?'true':'false');
     incogBtn.dataset.tip=incogBtn.ariaLabel=on?'Salir del modo incógnito (Esc)':'Abrir modo incógnito';
     setHomeTitle();
+    window.dispatchEvent(new CustomEvent('abstract:incognito',{detail:on}));
     clearTimeout(revT);app.classList.remove('is-revealing','is-revealing-main');void app.offsetWidth;
     if(!reduce){app.classList.add('is-revealing-main');revT=setTimeout(function(){app.classList.remove('is-revealing-main')},1200)}
   }
@@ -97,6 +98,7 @@ export function initializeInterface() {
   cleanups.push(function(){homeObserver.disconnect()});
   cleanups.push(settingsStore.subscribe(function(){if(settingsStore.get().showNameInGreeting!==greetName){rollGreeting();setHomeTitle()}}));
   function toggleIncog(){setIncognito(!incog)}
+  on(window,'abstract:incognito-exit',function(){setIncognito(false)});
   on(incogBtn,'click',toggleIncog);
   on(incogBtn,'keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleIncog()}});
   on(document,'keydown',function(e){if(e.key==='Escape'&&incog&&!modelOpen&&!dialogOpen())setIncognito(false)});
