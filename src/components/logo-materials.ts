@@ -135,7 +135,14 @@ const SPECS: Spec[] = [
     name: "ice",
     frag: FRAG_ICE,
     surface: 0.3,
-    make: () => pack([0.3, 5, 0.8, 0.6, 1, 0.5, 0.6, 300, 0.3], [["#0597fc", 0]]),
+    // Escarcha: mismos tonos que el hielo del composer (más azulados en tema claro para que contraste).
+    make: () => {
+      const light = document.documentElement.getAttribute("data-theme") === "light";
+      return pack(
+        [],
+        light ? [["#c4dcf4", 0], ["#46709f", 1]] : [["#f4f9ff", 0], ["#7894b8", 1]],
+      );
+    },
   },
   {
     name: "voxel",
@@ -165,8 +172,11 @@ interface Prog {
 }
 
 export interface HomeLogo {
-  /** Elige al azar otro material (distinto del actual) entre los que ya están listos. */
-  shuffle(): string;
+  /**
+   * Elige al azar otro material (distinto del actual) entre los que ya están listos.
+   * Con `preferred` usa siempre ese; mientras se compila, `current` queda vacío.
+   */
+  shuffle(preferred?: string): string;
   readonly current: string;
   /** Posición del puntero (-1..1) para el brillo del metal. */
   setPointer(x: number, y: number): void;
@@ -367,6 +377,9 @@ export function createHomeLogo(canvas: HTMLCanvasElement, pathD: string): HomeLo
         if (prog) {
           progs.set(spec.name, prog);
           ready.add(spec.name);
+          if (wanted === spec.name) select(spec.name);
+        } else if (wanted === spec.name) {
+          fallback();
         }
         prepare(queue);
       }),
@@ -391,20 +404,39 @@ export function createHomeLogo(canvas: HTMLCanvasElement, pathD: string): HomeLo
         result.data,
       );
       sampler(fieldTex);
-      prepare([...SPECS]);
+      // El material pedido se compila primero.
+      prepare([...SPECS].sort((a, b) => Number(b.name === wanted) - Number(a.name === wanted)));
     })
-    .catch(() => undefined);
+    .catch(() => {
+      if (wanted) fallback();
+    });
 
   const specs = new Map(SPECS.map((s) => [s.name, s]));
   let current = ready.has("metal") ? "metal" : "";
   let packed: Packed | null = null;
   const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+  let wanted: string | null = null;
+  const select = (name: string) => {
+    current = name;
+    packed = specs.get(name)?.make(Math.random) ?? null;
+  };
+  /** Si el material pedido no se puede crear, se muestra el metal. */
+  const fallback = () => {
+    wanted = null;
+    if (ready.has("metal")) select("metal");
+  };
 
   return {
     get current() {
       return current;
     },
-    shuffle() {
+    shuffle(preferred) {
+      wanted = preferred ?? null;
+      if (preferred) {
+        if (ready.has(preferred)) select(preferred);
+        else current = "";
+        return current;
+      }
       const options = [...ready].filter((n) => n !== current);
       if (options.length) {
         current = options[Math.floor(Math.random() * options.length)]!;
@@ -418,7 +450,11 @@ export function createHomeLogo(canvas: HTMLCanvasElement, pathD: string): HomeLo
     },
     render(timeSec) {
       const prog = progs.get(current);
-      if (!prog) return;
+      if (!prog) {
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        return;
+      }
       const width = canvas.width;
       const height = canvas.height;
       gl.viewport(0, 0, width, height);

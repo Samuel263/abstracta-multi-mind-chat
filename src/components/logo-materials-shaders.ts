@@ -793,7 +793,8 @@ uniform vec4 uMatP[8];
 uniform vec4 uMatC[16];
 uniform vec4 uSurface;
 out vec4 outColor;
-#define C_ice uMatC[0]
+#define C_lit uMatC[0]
+#define C_shadow uMatC[1]
 #define P_bevel uMatP[0].x
 #define P_density uMatP[0].y
 #define P_frost uMatP[0].z
@@ -916,65 +917,53 @@ float m_worley(vec2 p) {
   return best;
 }
 
+float f_facet(vec2 p) {
+  vec2 fl = floor(p);
+  ivec2 i = ivec2(fl);
+  vec2 f = p - fl;
+  float first = 9.0;
+  float second = 9.0;
+  for (int y = -1; y <= 1; y++) {
+    for (int x = -1; x <= 1; x++) {
+      ivec2 c = i + ivec2(x, y);
+      vec2 o = vec2(float(m_hash(c, 1u) >> 8u), float(m_hash(c, 2u) >> 8u)) / 16777216.0;
+      float d = length(vec2(x, y) + o - f);
+      if (d < first) { second = first; first = d; } else if (d < second) second = d;
+    }
+  }
+  return 1.0 - clamp((second - first) * 2.4, 0.0, 1.0);
+}
+
+// Misma receta que la escarcha del composer: facetas de cristal, grano y borde helado.
+float frostHeight(vec2 p) {
+  vec2 w = p + vec2(m_noise(p * 3.0), m_noise(p * 3.0 + 40.0)) * 0.06;
+  float facets = f_facet(w * 6.5);
+  float fine = f_facet(w * 15.0 + 7.0);
+  float body = m_noise(w * 8.0) * 0.5 + 0.5;
+  float grain = m_noise(p * 34.0) * 0.5 + 0.5;
+  return facets * 0.36 + fine * 0.26 + body * 0.1 + grain * 0.34;
+}
+
 vec4 material(Surface s) {
   if (s.d > 0.02) return vec4(0.0);
-  float t = s.time * P_speed;
-  float bw = max(P_bevel, 1e-3);
-
-  float ridge = smoothstep(0.15, 0.85, s.slope);
-  float xb = clamp(1.0 + s.d / bw, 0.0, 1.0);
-  float xs = clamp(1.0 + s.d / 0.7, 0.0, 1.0);
-  float x = min(pow(pow(xb, 4.0) + pow(xs * 0.72, 4.0), 0.25), 0.97) * ridge;
-  float slope = x / sqrt(1.0 - x * x);
-  vec3 nBase = normalize(vec3(s.n * slope, -1.0));
-  float steep = 1.0 / (1.0 + min(slope * slope, 2.0) * 2.0);
-  float chord = 0.35 * sqrt(max(1.0 - xs * xs, 0.0));
-  vec2 pat = vec2(s.p.x * 0.5 - chord * 0.7, -s.p.y * 0.5 - chord * 0.5);
-
-  float thickness = clamp(chord * 2.0, 0.0, 1.2) * P_density;
-  float depthT = clamp(thickness * 1.2, 0.0, 1.0);
-  vec3 transmit = exp(-thickness * vec3(1.6, 0.85, 0.45));
-  vec3 ice = toLinear(C_ice.rgb);
-  vec3 scattered = mix(vec3(1.0), ice, depthT) * transmit;
-
-  float reach = max(P_reach * 0.3, 0.01);
-  float field = (1.0 - smoothstep(0.0, reach, chord)) * P_frost;
-  vec3 fx = vec3(0.0);
-  float glint = 0.0;
-  float a = radians(P_angle);
-  vec3 L = normalize(vec3(cos(a), sin(a), -0.6));
-  vec3 H = normalize(L + vec3(0.0, 0.0, -1.0));
-  if (field > 0.0) {
-    float fs = P_scale * 60.0;
-    float e = 0.004;
-    float n0 = m_noise(pat * fs);
-    float nx = (m_noise(vec2(pat.x + e, pat.y) * fs) - n0) / e;
-    float ny = (m_noise(vec2(pat.x, pat.y + e) * fs) - n0) / e;
-    float amp = field * 3.0 * steep;
-    float wc = m_worley(pat * P_scale * 40.0);
-    fx = vec3(nx * amp * 0.03, ny * amp * 0.03, (1.0 - smoothstep(0.0, 0.25, wc)) * field);
-  }
-  vec3 n = normalize(vec3(nBase.xy + fx.xy, nBase.z));
-  float ndl = dot(n, L);
-  float ndh = clamp(dot(n, H), 0.0, 1.0);
-  if (field > 0.0) {
-    float gf = m_noise(vec2(pat.x * 190.0 + 13.7, pat.y * 190.0 - 4.3)) * 0.5 + 0.5;
-    float tw = sin(t * 3.0 + gf * 40.0) * 0.5 + 0.5;
-    glint = smoothstep(0.72, 0.96, gf * tw) * (pow(ndh, 6.0) * 0.6 + 0.4) * field * P_sparkle;
-  }
-
-  float wrap = ndl * 0.5 + 0.5;
-  float sss = pow(max(wrap, 0.0), 0.7);
-  float back = clamp(dot(L, vec3(0.0, 0.0, 1.0)) * 0.5 + 0.5, 0.0, 1.0);
-  vec3 forward = transmit * back * 0.5 * (1.0 - depthT * 0.4);
-  vec3 sssRgb = scattered * (sss * 0.6 + 0.5) + forward * 0.5;
-  vec3 frostRgb = vec3(0.95, 0.98, 1.0) * (fx.z * 0.4 + glint * 4.0);
-
-  float graze = 1.0 - clamp(-n.z, 0.0, 1.0);
-  vec3 fres = vec3(0.85, 0.93, 1.0) * pow(graze, 3.0) * 0.02 * 1.5;
-  float spec = pow(ndh, 16.0) * 0.4 * P_gloss;
-  vec3 rgb = sssRgb + vec3(spec) + fres + frostRgb;
-  return vec4(toDisplay(rgb), 1.0);
+  float e = max(s.px, 0.012);
+  float h = frostHeight(s.p);
+  vec2 slope = vec2(frostHeight(s.p - vec2(e, 0.0)) - frostHeight(s.p + vec2(e, 0.0)),
+                    frostHeight(s.p - vec2(0.0, e)) - frostHeight(s.p + vec2(0.0, e))) / (2.0 * e);
+  float rim = 1.0 - smoothstep(0.0, 0.11, -s.d);
+  // Bisel de la silueta más relieve de los cristales (p.y crece hacia abajo).
+  vec3 n = normalize(vec3(s.n * rim * 1.1 + slope * 0.11, 1.0));
+  vec3 L = normalize(vec3(-0.55, -0.65, 0.52));
+  float diffuse = clamp(dot(n, L), 0.0, 1.0);
+  float spec = pow(clamp(dot(n, normalize(L + vec3(0.0, 0.0, 1.0))), 0.0, 1.0), 26.0);
+  float tone = clamp(0.3 + diffuse * 0.7 + (h - 0.5) * 0.55, 0.0, 1.0);
+  float rime = clamp(rim * (0.35 + (m_noise(s.p * 24.0) * 0.5 + 0.5)), 0.0, 1.0);
+  float seed = m_noise(s.p * 27.0 + 13.0) * 0.5 + 0.5;
+  float glint = smoothstep(0.76, 0.9, seed) * (0.55 + 0.45 * sin(s.time * 2.2 + seed * 70.0));
+  vec3 rgb = mix(C_shadow.rgb, C_lit.rgb, tone);
+  rgb = mix(rgb, C_lit.rgb, rime * 0.55);
+  rgb += (1.0 - rgb) * clamp(spec * (0.3 + h) + glint, 0.0, 1.0);
+  return vec4(rgb, 1.0);
 }
 
 

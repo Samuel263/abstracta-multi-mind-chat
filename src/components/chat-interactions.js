@@ -290,11 +290,17 @@ export function initializeInterface() {
     var home=document.querySelector('.home');
     if(!home)return;
     if(!G.ready){G.ready=initLogoGL();if(!G.ready){home.classList.add('no-gl');return}}
-    G.logo.shuffle();
-    if(reduce){G.logo.render(4.2);return}
+    // Con Seasonal touches el logo es siempre de escarcha; sin él, al azar.
+    G.seasonal=settingsStore.get().seasonalTouches;G.theme=document.documentElement.getAttribute('data-theme');
+    G.logo.shuffle(G.seasonal?'ice':undefined);
+    if(reduce){(function still(){G.logo.render(4.2);if(!G.logo.current)G.raf=requestAnimationFrame(still)})();return}
     var t0=performance.now()-4200;
     (function loop(now){G.logo.render((now-t0)/1000);G.raf=requestAnimationFrame(loop)})(performance.now());
   }
+  cleanups.push(settingsStore.subscribe(function(){
+    if(!G.ready)return;
+    if(settingsStore.get().seasonalTouches!==G.seasonal||document.documentElement.getAttribute('data-theme')!==G.theme)logoGL(document.querySelector('.home'));
+  }));
   on(document.querySelector('.new-conv'),'click',function(){
     cancelLoad();clearTimeout(revT);showView('home');
     app.classList.remove('is-revealing');app.classList.remove('is-revealing-main');void app.offsetWidth;

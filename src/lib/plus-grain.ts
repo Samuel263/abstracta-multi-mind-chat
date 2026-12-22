@@ -42,8 +42,8 @@ export function plusGrain(width: number, height: number, ratio: number): Uint8Cl
       const white = Math.max(0, (dx * 0.28 + dy * 0.52 + 0.81) / length) ** 14;
       const gold = Math.max(0, (-dx * 0.55 + dy * 0.24 + 0.8) / length) ** 16;
       const fade = 0.55 + 0.45 * (x / width); // más calmado bajo el texto
-      const light = white * 48 * fade;
-      const warm = gold * 18 * (x / width) ** 2;
+      const light = white * 30 * fade;
+      const warm = gold * 10 * (x / width) ** 2;
       const o = (y * width + x) * 4;
       out[o] = light + warm;
       out[o + 1] = light + warm * 0.8;
