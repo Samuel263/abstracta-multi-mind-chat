@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
 import { modelStore } from '@/lib/model-store';
 import { settingsStore } from '@/lib/settings-store';
-import '@fontsource/unbounded/latin-800.css'; // respaldo sin WebGL2
+import '@fontsource/unbounded/latin-900.css'; // respaldo sin WebGL2
 
 const icon = { width: 17, height: 17, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const;
 
@@ -14,13 +14,13 @@ function hasWebgl2(): boolean {
   return webgl2;
 }
 
-/** Letras 3D: solo se anima mientras dura la ola. */
+/** Letras 3D de oro con brillo en movimiento. */
 function Plus3D() {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas) return;
-    let alive = true, frame = 0, timer = 0;
+    let alive = true, frame = 0;
     let dispose = () => {};
     // three.js se carga aparte para no pesar en el arranque.
     void import('@/lib/plus-3d').then(({ createPlus3D, WAVE_EVERY_MS, WAVE_SECONDS }) => {
@@ -29,27 +29,28 @@ function Plus3D() {
       dispose = word.dispose;
       word.render(0);
       if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-      const schedule = (delay: number) => { timer = window.setTimeout(wave, delay); };
-      function wave() {
-        const start = performance.now();
-        const step = (now: number) => {
-          const seconds = (now - start) / 1000;
-          word.render(Math.min(seconds, WAVE_SECONDS));
-          if (seconds < WAVE_SECONDS) frame = requestAnimationFrame(step);
-          else schedule(WAVE_EVERY_MS);
-        };
+      const begin = performance.now();
+      let last = 0;
+      // El oro brilla siempre (a ~30 fps); la ola entra cada cierto tiempo.
+      const step = (now: number) => {
         frame = requestAnimationFrame(step);
-      }
-      schedule(1200);
+        if (now - last < 32) return;
+        last = now;
+        const clock = (now - begin) / 1000;
+        const cycle = (clock + WAVE_EVERY_MS / 1000 - 1.2) % (WAVE_EVERY_MS / 1000 + WAVE_SECONDS);
+        const seconds = clock < 1.2 ? 0 : Math.max(0, cycle - WAVE_EVERY_MS / 1000);
+        word.render(seconds, clock);
+      };
+      frame = requestAnimationFrame(step);
     }).catch(() => undefined);
-    return () => { alive = false; window.clearTimeout(timer); cancelAnimationFrame(frame); dispose(); };
+    return () => { alive = false; cancelAnimationFrame(frame); dispose(); };
   }, []);
-  return <canvas ref={ref} className="sb-plus-3d" role="img" aria-label="OMEGA" />;
+  return <canvas ref={ref} className="sb-plus-3d" role="img" aria-label="omega" />;
 }
 
-/** "OMEGA" en 3D; sin WebGL2 se muestra como texto dorado. */
+/** "omega" en 3D; sin WebGL2 se muestra como texto dorado. */
 function PlusMark() {
-  return <span className="sb-plus">{hasWebgl2() ? <Plus3D /> : <b>OMEGA</b>}</span>;
+  return <span className="sb-plus">{hasWebgl2() ? <Plus3D /> : <b>omega</b>}</span>;
 }
 
 async function share(): Promise<string> {
