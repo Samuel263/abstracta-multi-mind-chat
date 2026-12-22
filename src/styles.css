@@ -1078,3 +1078,14 @@
 .msg-images{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
 .msg-image{display:block;width:122px;height:122px;border-radius:10px;border:1px solid var(--comp-bd-1);object-fit:cover}
 .msg-image-empty{background:var(--sk-base)}
+
+/* ═════════ Avisos (toasts) ═════════ */
+.app-toast{--tone:var(--msg-ic);display:flex;align-items:flex-start;gap:10px;width:var(--width);box-sizing:border-box;padding:12px 40px 12px 14px;border:1px solid var(--panel-border);border-radius:12px;background:var(--panel);color:var(--text);box-shadow:0 10px 30px rgba(0,0,0,.18);font-family:inherit;font-size:13px;font-weight:500;line-height:18px}
+.app-toast.is-error{--tone:#e05555}.app-toast.is-warning{--tone:#d9962b}.app-toast.is-success{--tone:#2f9e66}.app-toast.is-info{--tone:#3b7de0}
+.app-toast-icon{flex:none;display:grid;place-items:center;width:18px;height:18px;color:var(--tone)}
+.app-toast-title{overflow-wrap:anywhere}
+.app-toast-close{position:absolute;top:10px;right:10px;width:22px;height:22px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--msg-ic);cursor:pointer;display:grid;place-items:center}
+.app-toast-close:hover{background:var(--sw-hover-bg);color:var(--text)}
+.attach-btn[aria-disabled="true"]{opacity:.35;cursor:not-allowed}
+/* El contenedor de avisos no debe ocupar una celda de la rejilla. */
+.app>section[aria-live]{position:absolute}

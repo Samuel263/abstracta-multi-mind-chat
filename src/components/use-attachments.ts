@@ -1,20 +1,23 @@
 import { useEffect, useRef, useState, type DragEvent } from 'react';
 import { MAX_IMAGES, MAX_INLINE_CHARS } from '@/lib/attachments';
 import { toAttachment } from '@/lib/attachments-client';
+import { alerts } from '@/lib/toast';
 
 const hasFiles = (event: { dataTransfer: DataTransfer | null }) => !!event.dataTransfer?.types.includes('Files');
 
 /** Imágenes pendientes de enviar: selector del botón +, arrastrar y soltar, y pegar. */
-export function useAttachments() {
+export function useAttachments(blocked = '') {
   const [images, setImages] = useState<string[]>([]);
-  const [error, setError] = useState('');
   const [dragging, setDragging] = useState(false);
   const depth = useRef(0);
   const current = useRef(images);
   current.current = images;
+  // `blocked` trae el motivo cuando el modelo elegido no admite imágenes.
+  const reason = useRef(blocked);
+  reason.current = blocked;
 
   async function add(files: Iterable<File>) {
-    setError('');
+    if (reason.current) { alerts.warning(reason.current); return; }
     for (const file of files) {
       try {
         const next = await toAttachment(file);
@@ -23,7 +26,7 @@ export function useAttachments() {
         if (total > MAX_INLINE_CHARS) throw new Error('Las imágenes juntas pesan demasiado.');
         current.current = [...current.current, next];
         setImages(current.current);
-      } catch (failure) { setError(failure instanceof Error ? failure.message : 'No se pudo adjuntar la imagen.'); }
+      } catch (failure) { alerts.error(failure instanceof Error ? failure.message : 'No se pudo adjuntar la imagen.'); }
     }
   }
 
@@ -43,8 +46,8 @@ export function useAttachments() {
   };
 
   return {
-    images, error, dragging, add, dropHandlers,
-    remove: (index: number) => { current.current = current.current.filter((_, i) => i !== index); setImages(current.current); setError(''); },
+    images, dragging, add, dropHandlers,
+    remove: (index: number) => { current.current = current.current.filter((_, i) => i !== index); setImages(current.current); },
     set: (next: string[]) => { current.current = next; setImages(next); },
   };
 }

@@ -5,7 +5,7 @@ import type { ChatTurn } from './model-gateway';
 
 const HISTORY_LIMIT = 40;
 
-export async function prepareModelChat(db: SupabaseClient, ownerId: string, input: { conversationId: string | null; text: string; modelId: string; temporary?: boolean | undefined; history?: ChatTurn[] | undefined }) {
+export async function prepareModelChat(db: SupabaseClient, ownerId: string, input: { conversationId: string | null; text: string; modelId: string; temporary?: boolean | undefined; history?: ChatTurn[] | undefined; vision?: boolean | undefined }) {
   const { listModelCandidates } = await import('./saved-models.server');
   const { primary, fallbacks } = await listModelCandidates(ownerId, input.modelId);
   let history: ChatTurn[] = input.temporary ? input.history ?? [] : [];
@@ -16,7 +16,7 @@ export async function prepareModelChat(db: SupabaseClient, ownerId: string, inpu
     if (past.error) throw new Error('No se pudo cargar el historial del chat.');
     history = (past.data as { role: string; content: string }[]).reverse().flatMap(row => row.role === 'user' || row.role === 'assistant' ? [{ role: row.role, content: row.content } as ChatTurn] : []);
   }
-  const turns = limitImages([...history, { role: 'user', content: input.text } as ChatTurn], 8, 12_000_000);
+  const turns = limitImages([...history, { role: 'user', content: input.text } as ChatTurn], input.vision === false ? 0 : 8, 12_000_000);
   return { primary, fallbacks, messages: await Promise.all(turns.map(turn => inlineImages(db, turn))) };
 }
 

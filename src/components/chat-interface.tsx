@@ -16,6 +16,9 @@ import { AppTooltip } from "./app-tooltip";
 import { SidebarCards } from "./sidebar-cards";
 import { UserMessage } from "./user-message";
 import { useAttachments } from "./use-attachments";
+import { useVision } from "./use-vision";
+import { AppToaster } from "./app-toaster";
+import { alerts } from "@/lib/toast";
 import { ACCEPTED_TYPES, composeContent, parseContent, plainText } from "@/lib/attachments";
 import { useChatFit } from "@/hooks/use-chat-fit";
 import { initDomTooltips } from "@/lib/dom-tooltip";
@@ -69,6 +72,7 @@ export function ChatInterface(props: ChatProps = {}) {
   <MainPanel {...props} homeResetKey={homeResetKey} />
   <AddModelDialog detect={props.onDetectModels} />
   <EditModelDialog detect={props.onDetectModels} listOptions={props.onListModelOptions} />
+  <AppToaster />
   <SettingsDialog email={props.email ?? ''} displayName={props.displayName ?? 'Usuario'} avatarUrl={props.avatarUrl ?? null} photoBusy={props.photoBusy ?? false} photoError={props.photoError ?? ''} {...(props.onAvatarChange ? { onAvatarChange: props.onAvatarChange } : {})} {...(props.onAvatarRemove ? { onAvatarRemove: props.onAvatarRemove } : {})} />
 </div>);
 }
@@ -202,13 +206,17 @@ function MainPanel(props: ChatProps & { homeResetKey: number }) {
   }, [atHome]);
   // El difuminado del borde de los chips se calcula con su ancho: se recalcula cuando cambian las sugerencias.
   useEffect(() => { const id = requestAnimationFrame(() => window.dispatchEvent(new Event('resize'))); return () => cancelAnimationFrame(id); }, [suggestions]);
-  const attachments = useAttachments();
+  const vision = useVision();
+  const noVision = vision.supported ? '' : `«${vision.name}» no admite imágenes. Elige otro modelo para adjuntarlas.`;
+  const attachments = useAttachments(noVision);
+  useEffect(() => { if (props.error) alerts.error(props.error); }, [props.error]);
   const picker = useRef<HTMLInputElement>(null);
   async function send(override?: string) {
     // Las sugerencias se envían solas: los adjuntos pendientes solo acompañan a lo que escribe el usuario.
     const attached = override === undefined ? attachments.images : [];
     const text = composeContent((override ?? draft).trim(), attached);
     if (!text || props.pending || sending.current || !props.onSend) return;
+    if (attached.length && noVision) { alerts.warning(noVision); return; }
     // El mensaje sale del cuadro al instante; si falla, se devuelve para poder reintentar sin reescribir.
     // Una sugerencia se envía tal cual y no toca lo que el usuario esté escribiendo.
     const fromDraft = override === undefined;
@@ -243,7 +251,7 @@ function MainPanel(props: ChatProps & { homeResetKey: number }) {
     box.scrollTo({ top: box.scrollHeight, behavior: props.pending ? 'auto' : 'smooth' });
   }
   return (<main className="main" {...attachments.dropHandlers}>
-    {attachments.dragging && <div className="drop-zone">Suelta las imágenes aquí</div>}
+    {attachments.dragging && <div className="drop-zone">{noVision || 'Suelta las imágenes aquí'}</div>}
     <div className="home">
       <div className="logo-wrap">
         <canvas id="homeLogoGL" width="360" height="312" aria-hidden="true"></canvas>
@@ -259,7 +267,7 @@ function MainPanel(props: ChatProps & { homeResetKey: number }) {
       {props.pending && !props.streamingText && <div role="status" className="msg"><div className="real">Pensando…</div></div>}
       {props.hasMoreMessages && <button className="auth-text-button" onClick={props.onMoreMessages}>Más mensajes</button>}
     </div></div>
-    <button className={`to-end${awayFromEnd ? ' show' : ''}${suggestions.length ? ' has-chips' : ''}${props.error ? ' has-error' : ''}`} aria-hidden={!awayFromEnd} tabIndex={awayFromEnd ? 0 : -1} type="button" aria-label="Ir al final del chat" onClick={scrollToEnd}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v14" /><path d="m6 13 6 6 6-6" /></svg></button>
+    <button className={`to-end${awayFromEnd ? ' show' : ''}${suggestions.length ? ' has-chips' : ''}`} aria-hidden={!awayFromEnd} tabIndex={awayFromEnd ? 0 : -1} type="button" aria-label="Ir al final del chat" onClick={scrollToEnd}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v14" /><path d="m6 13 6 6 6-6" /></svg></button>
 
     <div className={`cw${attachments.images.length ? ' has-attachments' : ''}`}>
       {attachments.images.length > 0 && <div className="attach-list">{attachments.images.map((source, index) => <div key={index} className="attach-item"><img src={source} alt="Imagen adjunta" /><button type="button" aria-label="Quitar imagen" onClick={() => attachments.remove(index)}>×</button></div>)}</div>}
@@ -294,8 +302,7 @@ function MainPanel(props: ChatProps & { homeResetKey: number }) {
       </div>
 
       <textarea className="a ph message-input" aria-label="Mensaje" placeholder="Escribe un mensaje…" value={draft} maxLength={4000} onPaste={event => { const files = Array.from(event.clipboardData.files); if (files.length) { event.preventDefault(); void attachments.add(files); } }} onChange={e => setDraft(e.target.value)} onKeyDown={e => { if (e.key !== 'Enter' || e.nativeEvent.isComposing) return; const submit = settings.enterToSend ? !e.shiftKey : (e.ctrlKey || e.metaKey); if (submit) { e.preventDefault(); void send(); } }} />
-      {(attachments.error || props.error) && <div className="chat-error" role="alert">{attachments.error || props.error}</div>}
-      <button type="button" aria-label="Adjuntar imágenes" onClick={() => picker.current?.click()} className="a hit attach-btn" style={{"left": "12px", "top": "56px", "color": "var(--comp-plus)"} as CSSProperties}><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12.001 4.00101V20.001" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.9"></path><path d="M20.001 12.001L4.00098 12.001" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.9"></path></svg></button>
+      <button type="button" aria-label="Adjuntar imágenes" aria-disabled={!vision.supported} title={noVision || undefined} onClick={() => { if (noVision) alerts.warning(noVision); else picker.current?.click(); }} className="a hit attach-btn" style={{"left": "12px", "top": "56px", "color": "var(--comp-plus)"} as CSSProperties}><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12.001 4.00101V20.001" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.9"></path><path d="M20.001 12.001L4.00098 12.001" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.9"></path></svg></button>
       <input ref={picker} type="file" accept={ACCEPTED_TYPES.join(',')} multiple hidden onChange={event => { void attachments.add(Array.from(event.target.files ?? [])); event.target.value = ''; }} />
 
       <div className="mmw" id="mmw">

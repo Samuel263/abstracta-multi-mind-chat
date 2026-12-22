@@ -9,6 +9,8 @@ export const chatStreamInputSchema = z.object({
   failover: z.boolean().optional(),
   // Modo incógnito: no se guarda nada y el historial lo manda el navegador.
   temporary: z.boolean().optional(),
+  // false: el modelo no lee imágenes y las del historial no se le envían.
+  vision: z.boolean().optional(),
   history: z.array(z.object({ role: z.enum(['user', 'assistant']), content: z.string().min(1).max(3_100_000) })).max(40).optional(),
 });
 
@@ -64,7 +66,7 @@ export async function streamModelMessage(input: z.infer<typeof chatStreamInputSc
     method: 'POST',
     ...(input.signal ? { signal: input.signal } : {}),
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${input.accessToken}` },
-    body: JSON.stringify({ conversationId: input.conversationId, text: input.text, modelId: input.modelId, ...(input.failover === undefined ? {} : { failover: input.failover }), ...(input.temporary ? { temporary: true, history: input.history ?? [] } : {}) }),
+    body: JSON.stringify({ conversationId: input.conversationId, text: input.text, modelId: input.modelId, ...(input.failover === undefined ? {} : { failover: input.failover }), ...(input.vision === false ? { vision: false } : {}), ...(input.temporary ? { temporary: true, history: input.history ?? [] } : {}) }),
   });
   if (!response.ok) {
     const body = await response.json().catch(() => undefined) as { error?: unknown } | undefined;
