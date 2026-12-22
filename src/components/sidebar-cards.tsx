@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
 import { modelStore } from '@/lib/model-store';
 import { settingsStore } from '@/lib/settings-store';
-import '@fontsource/unbounded/latin-800.css';
-import MetallicPaint from './metallic-paint/MetallicPaint';
+import '@fontsource/unbounded/latin-800.css'; // respaldo sin WebGL2
 
 const icon = { width: 17, height: 17, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const;
 
@@ -15,51 +14,42 @@ function hasWebgl2(): boolean {
   return webgl2;
 }
 
-/**
- * Estela difuminada bajo "PLUS": el mismo texto, con la geometría de MetallicPaint
- * (320 px, 12 % de margen, ajustado y centrado), desenfocado por CSS.
- */
-function PlusGlow() {
+/** Letras 3D: solo se anima mientras dura la ola. */
+function Plus3D() {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas) return;
-    let alive = true;
-    function draw() {
-      const context = canvas!.getContext('2d');
-      if (!alive || !context) return;
-      const size = 320, pad = size * 0.12;
-      const font = `800 ${size}px Unbounded, sans-serif`;
-      context.font = font;
-      const metrics = context.measureText('PLUS');
-      const ascent = metrics.actualBoundingBoxAscent || size * 0.8;
-      const left = metrics.actualBoundingBoxLeft || 0;
-      canvas!.width = Math.ceil(left + (metrics.actualBoundingBoxRight || metrics.width) + pad * 2);
-      canvas!.height = Math.ceil(ascent + (metrics.actualBoundingBoxDescent || size * 0.2) + pad * 2);
-      context.font = font; // cambiar el tamaño del canvas reinicia el contexto
-      const gold = context.createLinearGradient(0, 0, canvas!.width, 0);
-      gold.addColorStop(0, '#f2c46b');
-      gold.addColorStop(0.5, '#ffe7b0');
-      gold.addColorStop(1, '#c4761f');
-      context.fillStyle = gold;
-      context.fillText('PLUS', pad + left, pad + ascent);
-    }
-    draw();
-    void document.fonts?.load('800 320px Unbounded', 'PLUS').then(draw, () => undefined);
-    return () => { alive = false; };
+    let alive = true, frame = 0, timer = 0;
+    let dispose = () => {};
+    // three.js se carga aparte para no pesar en el arranque.
+    void import('@/lib/plus-3d').then(({ createPlus3D, WAVE_EVERY_MS, WAVE_SECONDS }) => {
+      if (!alive) return;
+      const word = createPlus3D(canvas, 88, 48);
+      dispose = word.dispose;
+      word.render(0);
+      if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+      const schedule = (delay: number) => { timer = window.setTimeout(wave, delay); };
+      function wave() {
+        const start = performance.now();
+        const step = (now: number) => {
+          const seconds = (now - start) / 1000;
+          word.render(Math.min(seconds, WAVE_SECONDS));
+          if (seconds < WAVE_SECONDS) frame = requestAnimationFrame(step);
+          else schedule(WAVE_EVERY_MS);
+        };
+        frame = requestAnimationFrame(step);
+      }
+      schedule(1200);
+    }).catch(() => undefined);
+    return () => { alive = false; window.clearTimeout(timer); cancelAnimationFrame(frame); dispose(); };
   }, []);
-  return <canvas ref={ref} className="sb-glow" aria-hidden="true" />;
+  return <canvas ref={ref} className="sb-plus-3d" role="img" aria-label="PLUS" />;
 }
 
-/** "PLUS" con acabado metálico; sin WebGL2 se muestra como texto dorado. */
+/** "PLUS" en 3D; sin WebGL2 se muestra como texto dorado. */
 function PlusMark() {
-  return (
-    <span className="sb-plus">
-      {hasWebgl2()
-        ? <><PlusGlow /><span role="img" aria-label="PLUS"><MetallicPaint text="PLUS" fontFamily="Unbounded, sans-serif" fontWeight={800} color="#f2c46b" dispersion={0.15} scale={1} /></span></>
-        : <b>PLUS</b>}
-    </span>
-  );
+  return <span className="sb-plus">{hasWebgl2() ? <Plus3D /> : <b>PLUS</b>}</span>;
 }
 
 async function share(): Promise<string> {
