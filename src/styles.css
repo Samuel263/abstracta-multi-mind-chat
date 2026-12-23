@@ -309,7 +309,7 @@
   /* ═════════ Sugerencias (vista de bienvenida) ═════════ */
   .sugs{display:none;position:absolute;left:4px;bottom:calc(100% + 48px);flex-direction:column;align-items:flex-start;gap:1px;z-index:1}
   .view-home .sugs{display:flex}
-  .sug{height:28px;display:flex;align-items:center;gap:9px;padding:0 10px 0 8px;border:0;border-radius:8px;background:none;color:var(--chip-fg);font:inherit;font-size:13px;font-weight:500;letter-spacing:-.2px;cursor:pointer;white-space:nowrap;transition:background-color .16s ease,color .16s ease}
+  .sug{height:28px;display:flex;align-items:center;gap:9px;padding:0 10px 0 6px;border:0;border-radius:8px;background:none;color:var(--chip-fg);font:inherit;font-size:13px;font-weight:500;letter-spacing:-.2px;cursor:pointer;white-space:nowrap;transition:background-color .16s ease,color .16s ease}
   .sug:hover{background:var(--hov);color:var(--text)}
   .sug:active{background:var(--hov-press)}
   .sug svg{width:16px;height:16px}
@@ -782,7 +782,7 @@
 :root[data-font="system"]{--app-font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 :root[data-font="serif"]{--app-font:Georgia,"Times New Roman",serif}
 :root[data-font="mono"]{--app-font:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-.bubble,.msg{font-size:var(--chat-fs,var(--ui-fs,14px));line-height:calc(var(--chat-fs,var(--ui-fs,14px))*1.5)}
+.bubble,.msg{font-size:var(--chat-fs,15px);line-height:calc(var(--chat-fs,15px)*1.5)}
 
 /* ───────── Dropdown estándar (ver components/dropdown.tsx) ─────────
    Panel y filas comparten reglas con el menú de modelos (.mm / .mm-r, arriba). Aquí solo lo propio del portal. */

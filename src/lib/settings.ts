@@ -4,7 +4,8 @@ import { z } from 'zod';
 export const settingsSchema = z.object({
   theme: z.enum(['system', 'light', 'dark']).catch('system'),
   font: z.enum(['default', 'system', 'serif', 'mono']).catch('default'),
-  fontSize: z.number().int().min(12).max(18).catch(14),
+  // 14 era el predeterminado anterior: lo ya guardado con ese valor pasa a 15.
+  fontSize: z.number().int().min(12).max(18).catch(15).transform(size => size === 14 ? 15 : size),
   showNameInGreeting: z.boolean().catch(true),
   enterToSend: z.boolean().catch(true),
   autoFailover: z.boolean().catch(true),
@@ -63,7 +64,7 @@ export const SETTING_DEFS: SettingDef[] = [
   { key: 'font', section: 'appearance', label: 'Font', keywords: 'typeface serif mono system', control: 'select', options: [
     { value: 'default', label: 'Inter' }, { value: 'system', label: 'System UI' }, { value: 'serif', label: 'Serif' }, { value: 'mono', label: 'Monospace' },
   ] },
-  { key: 'fontSize', section: 'appearance', label: 'Font size', description: 'Size of the text in chat messages.', keywords: 'text size zoom bigger smaller', control: 'select', options: [13, 14, 15, 16, 17].map(size => ({ value: String(size), label: `${size}px` })) },
+  { key: 'fontSize', section: 'appearance', label: 'Font size', description: 'Size of the text in chat messages.', keywords: 'text size zoom bigger smaller', control: 'select', options: [13, 15, 16, 17, 18].map(size => ({ value: String(size), label: `${size}px` })) },
   { key: 'seasonalTouches', section: 'appearance', label: 'Seasonal touches', description: 'Frost and snow on the message box and logo.', keywords: 'snow frost winter christmas holiday effect nieve escarcha', control: 'switch' },
   { key: 'autoFailover', section: 'models', label: 'Automatic model failover', description: 'If a model fails, retry with your other saved models and providers.', keywords: 'fallback backup provider retry error switch', control: 'switch' },
 ];
