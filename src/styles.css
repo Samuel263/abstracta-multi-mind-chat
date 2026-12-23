@@ -142,7 +142,7 @@
     border:1px solid var(--nc-bd);background:var(--nc-bg);box-shadow:var(--nc-shadow);border-radius:8px;color:var(--text);font-size:var(--ui-fs);
   }
   .nav-item{height:36px;display:flex;align-items:center;gap:9px;padding-left:9px;color:var(--text);font-size:var(--ui-fs)}
-  .nav-item.first{margin-top:1px}
+  .nav-item{margin-top:4px}
   .nav-item svg{margin:0 -1px 0 1.5px}
   .section{display:flex;align-items:center;justify-content:space-between;height:27px;padding:0 6px 0 8px;margin-top:22px;color:var(--muted);font-size:12.5px;font-weight:600;letter-spacing:-.2px}
   .section .ic{color:var(--ic-sec)}
@@ -894,7 +894,7 @@
 @media (prefers-reduced-motion:reduce){.app-tip{animation-duration:.01ms!important}}
 
 /* Pequeño espacio entre los chats de la barra lateral. */
-.chats-item + .chats-item{margin-top:3px}
+.chats-item + .chats-item{margin-top:4px}
 
 /* ───────── Agregar proveedor: ilustración de galaxia ───────── */
 .amd-wide{width:min(494px,calc(100vw - 24px));border-radius:24px;overflow-x:hidden}
@@ -1005,7 +1005,7 @@
 .sb-scroll:not(.all){scrollbar-width:none}
 .sb-scroll{position:relative;flex:1 1 0;min-height:96px;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .sb-scroll>*{flex:none}
-.sb-scroll>.chats-item+*{margin-top:var(--spread,0px)}
+.sb-scroll>.chats-item+*{margin-top:calc(4px + var(--spread,0px))}
 .sb-more{height:31px;border:0;background:none;padding:0 9px;border-radius:8px;text-align:left;font:inherit;font-size:var(--ui-fs,14px);font-weight:500;color:var(--muted);cursor:pointer;transition:background-color .16s ease,color .16s ease}
 .sb-more:hover{background:var(--hov);color:var(--text)}
 

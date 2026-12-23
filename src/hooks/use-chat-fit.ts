@@ -19,8 +19,9 @@ export function useChatFit(total: number, hasMore: boolean, fallback = 5) {
     const available = box.clientHeight + (cards ? cards.offsetHeight - stacked : 0) - heading.offsetTop - heading.offsetHeight;
     // Alto de una fila sin el margen repartido: medir la separación entre filas depende de --spread
     // (que "Ver más" pone en 0) y provocaba un bucle de renders.
-    const row = box.querySelector<HTMLElement>('.chats-item')?.offsetHeight || 31;
-    const all = Math.floor(available / row);
+    // Cada fila suma la separación de 4px que la distingue de la siguiente (styles.css).
+    const row = (box.querySelector<HTMLElement>('.chats-item')?.offsetHeight || 31) + 4;
+    const all = Math.floor((available + 4) / row);
     // Si no entran todos, una fila se reserva para "Ver más".
     const truncated = total > all || hasMore;
     const next = Math.max(1, truncated ? Math.floor((available - 31) / row) : all);
