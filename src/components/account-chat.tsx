@@ -3,7 +3,7 @@ import { infiniteQueryOptions, useInfiniteQuery, useMutation, useQuery, useQuery
 import { useLocation, useNavigate, useParams } from '@tanstack/react-router';
 import { useServerFn } from '@tanstack/react-start';
 import { supabase } from '@/integrations/supabase/client';
-import { PluginsPage, useCalendarReturn } from './plugins-page';
+import { PluginsPage, usePluginReturn } from './plugins-page';
 import { loadAccount, loadChat, loadChats, loadMessages, saveBirthday } from '@/lib/account.functions';
 import { detectModelProvider } from '@/lib/models.functions';
 import { generateChatSuggestions, loadChatSuggestions } from '@/lib/chat-suggestions.functions';
@@ -64,7 +64,7 @@ export function AccountChat() {
   const suggestions = useQuery({ queryKey: ['suggestions', active], queryFn: () => suggestionsFn({ data: { id: active ?? '' } }), enabled: ready && !!active, retry: false, staleTime: Infinity, refetchOnWindowFocus: false });
   const birthday = useMutation({ mutationFn: (value: string) => birthdayFn({ data: value }), onSuccess: async () => { await cache.invalidateQueries({ queryKey: ['account'] }); } });
   const userId = account.data?.userId;
-  useCalendarReturn(userId ?? '', () => void navigate({ to: '/plugins', replace: true }));
+  usePluginReturn(userId ?? '', () => void navigate({ to: '/plugins', replace: true }));
   const profile = useQuery({ queryKey: ['profile', userId], queryFn: loadProfile, enabled: !!userId });
   const avatar = useMutation({
     mutationFn: (file: File | null) => (file ? uploadAvatar(file) : removeAvatar()),
@@ -148,7 +148,7 @@ export function AccountChat() {
           if (thoughts.current && !thoughtFor.current) { thoughtFor.current = Math.max(1, Math.round((Date.now() - startedAt.current) / 1000)); setThinkingSeconds(thoughtFor.current); }
           partial.current += delta; setStreamingText(current => current + delta); },
         onReset: () => { setSearching(null); partial.current = ''; thoughts.current = ''; thoughtFor.current = 0; setThinkingSeconds(0); setStreamingText(''); setThinking(''); },
-        web: settingsStore.get().webSearch, reasoning: settingsStore.get().reasoning, calendar: settingsStore.get().googleCalendar, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        web: settingsStore.get().webSearch, reasoning: settingsStore.get().reasoning, calendar: settingsStore.get().googleCalendar, gmail: settingsStore.get().gmail, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
         onThinking: text => { thoughts.current += text; setThinking(thoughts.current); },
         onSwitch: ({ from, to, reason }) => { switched = { from, to, reason }; setNotice(`${from} ${reason}. Probando con ${to}…`); },
       }).then(result => { if (switched) setNotice(`Esta respuesta vino de ${switched.to}: ${switched.from} ${switched.reason}.`); else setNotice(''); return { ...result, modelId: model.id, isNewChat }; })

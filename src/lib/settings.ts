@@ -17,6 +17,8 @@ export const settingsSchema = z.object({
   seasonalTouches: z.boolean().catch(true),
   /** Incluir la agenda en los chats, si Google Calendar está conectado. */
   googleCalendar: z.boolean().catch(true),
+  /** Leer correos cuando la conversación los menciona, si Gmail está conectado. */
+  gmail: z.boolean().catch(true),
 });
 export type Settings = z.infer<typeof settingsSchema>;
 export const DEFAULT_SETTINGS: Settings = settingsSchema.parse({});

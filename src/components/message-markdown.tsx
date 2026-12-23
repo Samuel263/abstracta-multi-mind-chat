@@ -2,6 +2,7 @@ import { createContext, useContext } from 'react';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { CalendarActionCard } from './calendar-action-card';
+import { GmailActionCard } from './gmail-action-card';
 
 // El texto de los mensajes (del usuario y del modelo) es contenido no confiable:
 // react-markdown no interpreta HTML crudo y descarta URLs peligrosas (javascript:, etc.).
@@ -18,19 +19,24 @@ const MessageId = createContext<string | undefined>(undefined);
 function Card({ source, streaming }: { source: string; streaming: boolean }) {
   return <CalendarActionCard source={source} streaming={streaming} messageId={useContext(MessageId)} />;
 }
-// Los bloques `calendar-event` se muestran como una tarjeta de confirmación.
-const withCalendar = (streaming: boolean): Components => ({
+function MailCard({ source, streaming }: { source: string; streaming: boolean }) {
+  return <GmailActionCard source={source} streaming={streaming} messageId={useContext(MessageId)} />;
+}
+// Los bloques `calendar-event` y `gmail-email` se muestran como una tarjeta de confirmación.
+const withCards = (streaming: boolean): Components => ({
   ...components,
   pre: ({ node, ...props }) => {
     const code = node?.children[0];
-    if (code?.type === 'element' && String(code.properties['className'] ?? '').includes('language-calendar-event')) {
+    if (code?.type === 'element') {
+      const language = String(code.properties['className'] ?? '');
       const source = code.children.map(child => child.type === 'text' ? child.value : '').join('');
-      return <Card source={source} streaming={streaming} />;
+      if (language.includes('language-calendar-event')) return <Card source={source} streaming={streaming} />;
+      if (language.includes('language-gmail-email')) return <MailCard source={source} streaming={streaming} />;
     }
     return <pre {...props} />;
   },
 });
-const settled = withCalendar(false), live = withCalendar(true);
+const settled = withCards(false), live = withCards(true);
 
 export function MessageMarkdown({ text, streaming = false, messageId }: { text: string; streaming?: boolean; messageId?: string }) {
   return <MessageId.Provider value={messageId}><div className="md"><ReactMarkdown remarkPlugins={[remarkGfm]} components={streaming ? live : settled}>{text}</ReactMarkdown></div></MessageId.Provider>;

@@ -12,13 +12,13 @@ const STATE_MS = 10 * 60_000;
 const table = () => (supabaseAdmin as unknown as SupabaseClient).from('user_connections');
 const missing = (code?: string) => code === 'PGRST205' || code === '42P01';
 
-function credentials() {
+export function credentials() {
   const id = process.env['GOOGLE_CLIENT_ID'];
   const secret = process.env['GOOGLE_CLIENT_SECRET'];
   return id && secret ? { id, secret } : null;
 }
 
-async function sign(value: string) {
+export async function sign(value: string) {
   const secret = process.env['MODEL_CREDENTIAL_SECRET'];
   if (!secret) throw new Error('No se pudo acceder al almacenamiento seguro.');
   const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
@@ -35,7 +35,7 @@ async function readSecret(owner: string): Promise<{ available: boolean; secret: 
   return { available: true, secret: (result.data as { secret: string } | null)?.secret ?? null };
 }
 
-async function token(body: Record<string, string>) {
+export async function token(body: Record<string, string>) {
   const response = await fetch('https://oauth2.googleapis.com/token', {
     method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams(body), signal: AbortSignal.timeout(10_000),
@@ -84,7 +84,8 @@ async function forget(owner: string) {
 
 export async function disconnectCalendar(owner: string) {
   const { secret } = await readSecret(owner);
-  if (secret) {
+  // Revocar anula todos los permisos de la app en Google: con Gmail conectado solo se borra el token.
+  if (secret && !(await table().select('provider').eq('owner_id', owner).eq('provider', 'gmail').maybeSingle()).data) {
     // Revocar en Google es cortesía: el token se borra igual si falla.
     try {
       const refresh = await decryptModelKey(secret, owner, PROVIDER);

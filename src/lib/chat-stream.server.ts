@@ -1,6 +1,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/integrations/supabase/types';
 import { chatStreamInputSchema } from './chat-stream';
+import { mentionsMail } from './gmail';
 import { prepareModelChat, saveModelChat } from './model-chat.server';
 import { ProviderError } from './model-gateway';
 import { streamWithFailover } from './model-failover';
@@ -41,10 +42,19 @@ export async function handleChatStream(request: Request): Promise<Response> {
 
   // La agenda viaja solo al modelo: lo que se guarda es el mensaje original.
   const last = prepared.messages.at(-1);
+  // Se decide antes de añadir la agenda, para mirar solo lo que se escribió en el chat.
+  const mail = parsed.data.gmail && mentionsMail(prepared.messages.slice(-4).map(message => message.content));
   if (parsed.data.calendar && last) {
     const { calendarContext } = await import('./google-calendar.server');
     const agenda = await calendarContext(auth.userId, parsed.data.timeZone ?? 'UTC');
     if (agenda) prepared.messages[prepared.messages.length - 1] = { ...last, content: `${agenda}\n\n${last.content}` };
+  }
+
+  const current = prepared.messages.at(-1);
+  if (mail && current && last) {
+    const { gmailContext } = await import('./gmail.server');
+    const emails = await gmailContext(auth.userId, last.content);
+    if (emails) prepared.messages[prepared.messages.length - 1] = { ...current, content: `${emails}\n\n${current.content}` };
   }
 
   const encoder = new TextEncoder();
