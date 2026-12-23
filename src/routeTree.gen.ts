@@ -13,6 +13,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedWorkspaceRouteImport } from './routes/_authenticated/_workspace'
 import { Route as AuthenticatedWorkspaceIndexRouteImport } from './routes/_authenticated/_workspace/index'
+import { Route as AuthenticatedWorkspacePluginsRouteImport } from './routes/_authenticated/_workspace/plugins'
 import { Route as ApiChatStreamRouteImport } from './routes/api/chat/stream'
 import { Route as AuthenticatedWorkspaceCChatIdRouteImport } from './routes/_authenticated/_workspace/c.$chatId'
 
@@ -35,6 +36,12 @@ const AuthenticatedWorkspaceIndexRoute =
     path: '/',
     getParentRoute: () => AuthenticatedWorkspaceRoute,
   } as any)
+const AuthenticatedWorkspacePluginsRoute =
+  AuthenticatedWorkspacePluginsRouteImport.update({
+    id: '/plugins',
+    path: '/plugins',
+    getParentRoute: () => AuthenticatedWorkspaceRoute,
+  } as any)
 const ApiChatStreamRoute = ApiChatStreamRouteImport.update({
   id: '/api/chat/stream',
   path: '/api/chat/stream',
@@ -50,12 +57,14 @@ const AuthenticatedWorkspaceCChatIdRoute =
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedWorkspaceIndexRoute
   '/auth': typeof AuthRoute
+  '/plugins': typeof AuthenticatedWorkspacePluginsRoute
   '/api/chat/stream': typeof ApiChatStreamRoute
   '/c/$chatId': typeof AuthenticatedWorkspaceCChatIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof AuthenticatedWorkspaceIndexRoute
   '/auth': typeof AuthRoute
+  '/plugins': typeof AuthenticatedWorkspacePluginsRoute
   '/api/chat/stream': typeof ApiChatStreamRoute
   '/c/$chatId': typeof AuthenticatedWorkspaceCChatIdRoute
 }
@@ -64,20 +73,22 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/_authenticated/_workspace': typeof AuthenticatedWorkspaceRouteWithChildren
+  '/_authenticated/_workspace/plugins': typeof AuthenticatedWorkspacePluginsRoute
   '/api/chat/stream': typeof ApiChatStreamRoute
   '/_authenticated/_workspace/': typeof AuthenticatedWorkspaceIndexRoute
   '/_authenticated/_workspace/c/$chatId': typeof AuthenticatedWorkspaceCChatIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/api/chat/stream' | '/c/$chatId'
+  fullPaths: '/' | '/auth' | '/plugins' | '/api/chat/stream' | '/c/$chatId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/api/chat/stream' | '/c/$chatId'
+  to: '/' | '/auth' | '/plugins' | '/api/chat/stream' | '/c/$chatId'
   id:
     | '__root__'
     | '/_authenticated'
     | '/auth'
     | '/_authenticated/_workspace'
+    | '/_authenticated/_workspace/plugins'
     | '/api/chat/stream'
     | '/_authenticated/_workspace/'
     | '/_authenticated/_workspace/c/$chatId'
@@ -119,6 +130,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedWorkspaceIndexRouteImport
       parentRoute: typeof AuthenticatedWorkspaceRoute
     }
+    '/_authenticated/_workspace/plugins': {
+      id: '/_authenticated/_workspace/plugins'
+      path: '/plugins'
+      fullPath: '/plugins'
+      preLoaderRoute: typeof AuthenticatedWorkspacePluginsRouteImport
+      parentRoute: typeof AuthenticatedWorkspaceRoute
+    }
     '/api/chat/stream': {
       id: '/api/chat/stream'
       path: '/api/chat/stream'
@@ -137,12 +155,14 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedWorkspaceRouteChildren {
+  AuthenticatedWorkspacePluginsRoute: typeof AuthenticatedWorkspacePluginsRoute
   AuthenticatedWorkspaceIndexRoute: typeof AuthenticatedWorkspaceIndexRoute
   AuthenticatedWorkspaceCChatIdRoute: typeof AuthenticatedWorkspaceCChatIdRoute
 }
 
 const AuthenticatedWorkspaceRouteChildren: AuthenticatedWorkspaceRouteChildren =
   {
+    AuthenticatedWorkspacePluginsRoute: AuthenticatedWorkspacePluginsRoute,
     AuthenticatedWorkspaceIndexRoute: AuthenticatedWorkspaceIndexRoute,
     AuthenticatedWorkspaceCChatIdRoute: AuthenticatedWorkspaceCChatIdRoute,
   }

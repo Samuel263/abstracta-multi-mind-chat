@@ -1,9 +1,9 @@
 import { useEffect, useState, type FormEvent, useRef } from 'react';
 import { infiniteQueryOptions, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useNavigate, useParams } from '@tanstack/react-router';
+import { useLocation, useNavigate, useParams } from '@tanstack/react-router';
 import { useServerFn } from '@tanstack/react-start';
 import { supabase } from '@/integrations/supabase/client';
-import { PluginsDialog } from './plugins-dialog';
+import { PluginsPage, useCalendarReturn } from './plugins-page';
 import { loadAccount, loadChat, loadChats, loadMessages, saveBirthday } from '@/lib/account.functions';
 import { detectModelProvider } from '@/lib/models.functions';
 import { generateChatSuggestions, loadChatSuggestions } from '@/lib/chat-suggestions.functions';
@@ -37,6 +37,7 @@ export function AccountChat() {
   // El chat abierto sale de la URL (/c/:chatId): enlazable, con historial del navegador y sin estado duplicado.
   const { chatId } = useParams({ strict: false }) as { chatId?: string };
   const active = isChatId(chatId) ? chatId : null;
+  const onPluginsPage = useLocation({ select: location => location.pathname === '/plugins' });
   const activeRef = useRef(active);
   activeRef.current = active;
   const [validation, setValidation] = useState('');
@@ -63,6 +64,7 @@ export function AccountChat() {
   const suggestions = useQuery({ queryKey: ['suggestions', active], queryFn: () => suggestionsFn({ data: { id: active ?? '' } }), enabled: ready && !!active, retry: false, staleTime: Infinity, refetchOnWindowFocus: false });
   const birthday = useMutation({ mutationFn: (value: string) => birthdayFn({ data: value }), onSuccess: async () => { await cache.invalidateQueries({ queryKey: ['account'] }); } });
   const userId = account.data?.userId;
+  useCalendarReturn(userId ?? '', () => void navigate({ to: '/plugins', replace: true }));
   const profile = useQuery({ queryKey: ['profile', userId], queryFn: loadProfile, enabled: !!userId });
   const avatar = useMutation({
     mutationFn: (file: File | null) => (file ? uploadAvatar(file) : removeAvatar()),
@@ -247,11 +249,11 @@ export function AccountChat() {
   if (!ready) return <main className="auth-page"><section className="auth-card"><div className="auth-eyebrow">UN ÚLTIMO PASO</div><h1>Hola, {account.data.profile.display_name}</h1><p>¿Cuándo es tu cumpleaños? Lo guardaremos en tu perfil privado y no volveremos a preguntártelo.</p><form onSubmit={submitBirthday}><label>Tu cumpleaños<input name="birthday" type="date" required /></label>{(validation || birthday.error) && <p className="auth-error" role="alert">{validation || birthday.error?.message}</p>}<button className="auth-primary" disabled={birthday.isPending}>{birthday.isPending ? 'Guardando…' : 'Continuar a mi workspace'}<span aria-hidden="true">↗</span></button></form><button className="auth-text-button" onClick={() => void signOut()}>Cerrar sesión</button></section></main>;
   // La respuesta en curso solo se dibuja en el chat que la pidió.
   const here = !!generating && generating.chatId === active;
-  return <><PluginsDialog userId={userId ?? ''} /><ChatInterface generating={send.isPending ? generating : null} {...(send.isPending && here ? { onStop: () => abort.current?.abort() } : {})} email={profile.data?.email ?? ''} avatarUrl={profile.data?.avatarUrl ?? null} onAvatarChange={file => avatar.mutate(file)} onAvatarRemove={() => avatar.mutate(null)} photoBusy={avatar.isPending} photoError={avatar.error?.message ?? ''} displayName={account.data.profile.display_name} workspaceName={account.data.workspace.name}
+  return <ChatInterface {...(onPluginsPage ? { page: <PluginsPage userId={userId ?? ''} /> } : {})} onPlugins={() => void navigate({ to: '/plugins' })} generating={send.isPending ? generating : null} {...(send.isPending && here ? { onStop: () => abort.current?.abort() } : {})} email={profile.data?.email ?? ''} avatarUrl={profile.data?.avatarUrl ?? null} onAvatarChange={file => avatar.mutate(file)} onAvatarRemove={() => avatar.mutate(null)} photoBusy={avatar.isPending} photoError={avatar.error?.message ?? ''} displayName={account.data.profile.display_name} workspaceName={account.data.workspace.name}
     chats={chats.data?.pages.flat() ?? []} incognito={incognito} messages={incognito && !active ? temporary : messages.data?.pages.flat() ?? []} activeId={active} {...(chatMeta.data?.title ? { activeTitle: chatMeta.data.title } : {})} streamingText={here ? streamingText : ''} thinking={here && send.isPending ? thinking : ''} thinkingSeconds={thinkingSeconds} searching={here && send.isPending ? searching : null} notice={here || !generating ? notice : ''} suggestions={suggestions.data?.suggestions ?? []} {...(send.isPending && here && send.variables ? { pendingText: send.variables } : {})}
     onSelect={id => void navigate({ to: '/c/$chatId', params: { chatId: id } })} onNew={() => { void navigate({ to: '/' }); if (incognito) { abort.current?.abort(); resetTemporary(); } setStreamingText(''); setNotice(''); if (!send.isPending) send.reset(); }} onSend={text => send.mutateAsync(text).then(() => undefined)} onSignOut={() => void signOut()} onDetectModels={apiKey => detectFn({ data: { apiKey } })} onListModelOptions={id => modelOptionsFn({ data: { id } })}
     pending={send.isPending || (active !== null && messages.isPending)}
     error={validation || (send.error?.name === 'AbortError' ? '' : send.error?.message) || chats.error?.message || messages.error?.message || ''}
     hasMoreChats={!!chats.hasNextPage} hasMoreMessages={!!messages.hasNextPage}
-    onMoreChats={() => void chats.fetchNextPage()} onMoreMessages={() => void messages.fetchNextPage()} /></>;
+    onMoreChats={() => void chats.fetchNextPage()} onMoreMessages={() => void messages.fetchNextPage()} />;
 }
