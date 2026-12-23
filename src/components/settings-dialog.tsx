@@ -119,7 +119,7 @@ function ProfileCard({ email, displayName = 'Usuario', avatarUrl, photoBusy, pho
   return (
     <div className="sp-card">
       <div className="sp-row sp-profile">
-        <div className="sp-photo">{avatarUrl ? <img src={avatarUrl} alt="" /> : displayName.charAt(0).toUpperCase()}</div>
+        <div className="sp-photo">{avatarUrl ? <img src={avatarUrl} alt="" referrerPolicy="no-referrer" /> : displayName.charAt(0).toUpperCase()}</div>
         <div className="sp-txt"><strong>{displayName}</strong>{email && <small>{email}</small>}</div>
         <div className="sp-actions">
           <input ref={input} type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden aria-label="Profile photo" onChange={event => { const file = event.target.files?.[0]; if (file) onAvatarChange?.(file); event.target.value = ''; }} />

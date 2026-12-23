@@ -5,6 +5,12 @@ const KEY = 'abstract_avatar'; // ruta en el bucket, guardada en user_metadata
 const SIZE = 256;
 const MAX_INPUT = 10 * 1024 * 1024;
 
+/** Foto de la cuenta de Google; solo se aceptan imágenes servidas por Google. */
+function googlePhoto(metadata: Record<string, unknown>) {
+  const value = metadata['avatar_url'] ?? metadata['picture'];
+  return typeof value === 'string' && /^https:\/\/[\w-]+\.googleusercontent\.com\//.test(value) ? value : null;
+}
+
 export async function loadProfile() {
   const { data, error } = await supabase.auth.getUser();
   if (error || !data.user) throw new Error('No se pudo cargar tu perfil.');
@@ -13,7 +19,8 @@ export async function loadProfile() {
     id: data.user.id,
     email: data.user.email ?? '',
     path: path || null,
-    avatarUrl: path ? supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl : null,
+    // Manda la foto subida; `''` significa que el usuario la quitó; si no hay nada, la de Google.
+    avatarUrl: path ? supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl : path === '' ? null : googlePhoto(data.user.user_metadata),
   };
 }
 
@@ -33,7 +40,7 @@ async function toSquareJpeg(file: File): Promise<Blob> {
     canvas.toBlob(blob => (blob ? resolve(blob) : reject(new Error('No se pudo procesar la imagen.'))), 'image/jpeg', 0.88));
 }
 
-async function saveAvatarPath(path: string | null) {
+async function saveAvatarPath(path: string) {
   const { error } = await supabase.auth.updateUser({ data: { [KEY]: path } });
   if (error) throw new Error('No se pudo guardar la foto en tu cuenta.');
 }
@@ -51,6 +58,7 @@ export async function uploadAvatar(file: File) {
 
 export async function removeAvatar() {
   const current = await loadProfile();
-  await saveAvatarPath(null);
+  // Cadena vacía y no `null`: así no reaparece la foto de Google.
+  await saveAvatarPath('');
   if (current.path) await supabase.storage.from(BUCKET).remove([current.path]);
 }

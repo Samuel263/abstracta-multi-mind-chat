@@ -5,7 +5,9 @@
 --   Supabase Dashboard → SQL Editor → New query → pegar todo → Run
 --
 -- Qué hace: al registrarse con Google el perfil toma el nombre de la
--- cuenta de Google (full_name / name) en vez de quedar como 'Usuario'.
+-- cuenta de Google (full_name / name) en vez de quedar como 'Usuario',
+-- y completa los perfiles que ya habían quedado así.
+-- La foto la toma la app directamente de la cuenta de Google.
 -- Es idempotente: se puede volver a ejecutar sin romper nada.
 -- =====================================================================
 
@@ -32,3 +34,10 @@ BEGIN
 END;
 $$;
 REVOKE ALL ON FUNCTION public.create_personal_account() FROM PUBLIC, anon, authenticated;
+
+UPDATE public.profiles p
+   SET display_name = left(trim(coalesce(u.raw_user_meta_data->>'full_name', u.raw_user_meta_data->>'name')), 80)
+  FROM auth.users u
+ WHERE u.id = p.id
+   AND p.display_name = 'Usuario'
+   AND nullif(trim(coalesce(u.raw_user_meta_data->>'full_name', u.raw_user_meta_data->>'name')), '') IS NOT NULL;
