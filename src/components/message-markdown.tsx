@@ -5,7 +5,6 @@ import { CalendarActionCard } from './calendar-action-card';
 import { GmailActionCard } from './gmail-action-card';
 import { GoogleDocCard } from './google-doc-card';
 import { GoogleSheetCard } from './google-sheet-card';
-import { McpCallCard } from './mcp-call-card';
 
 // El texto de los mensajes (del usuario y del modelo) es contenido no confiable:
 // react-markdown no interpreta HTML crudo y descarta URLs peligrosas (javascript:, etc.).
@@ -31,9 +30,6 @@ function DocCard({ source, streaming }: { source: string; streaming: boolean }) 
 function SheetCard({ source, streaming }: { source: string; streaming: boolean }) {
   return <GoogleSheetCard source={source} streaming={streaming} messageId={useContext(MessageId)} />;
 }
-function ToolCard({ source, streaming }: { source: string; streaming: boolean }) {
-  return <McpCallCard source={source} streaming={streaming} messageId={useContext(MessageId)} />;
-}
 // Los bloques de acciones de plugins se muestran como una tarjeta de confirmación.
 const withCards = (streaming: boolean): Components => ({
   ...components,
@@ -43,7 +39,6 @@ const withCards = (streaming: boolean): Components => ({
       const language = String(code.properties['className'] ?? '');
       const source = code.children.map(child => child.type === 'text' ? child.value : '').join('');
       if (language.includes('language-calendar-event')) return <Card source={source} streaming={streaming} />;
-      if (language.includes('language-mcp-call')) return <ToolCard source={source} streaming={streaming} />;
       if (language.includes('language-google-sheet')) return <SheetCard source={source} streaming={streaming} />;
       if (language.includes('language-google-doc')) return <DocCard source={source} streaming={streaming} />;
       if (language.includes('language-gmail-email')) return <MailCard source={source} streaming={streaming} />;

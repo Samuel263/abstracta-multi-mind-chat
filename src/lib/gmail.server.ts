@@ -62,7 +62,7 @@ async function forget(owner: string) {
 export async function disconnectGmail(owner: string) {
   const { secret } = await readSecret(owner);
   // Revocar anula todos los permisos de la app en Google: con otro conector activo solo se borra el token.
-  if (secret && !(await table().select('provider').eq('owner_id', owner).neq('provider', PROVIDER).not('provider', 'like', 'mcp:%').limit(1).maybeSingle()).data) {
+  if (secret && !(await table().select('provider').eq('owner_id', owner).neq('provider', PROVIDER).limit(1).maybeSingle()).data) {
     try {
       const refresh = await decryptModelKey(secret, owner, PROVIDER);
       await fetch('https://oauth2.googleapis.com/revoke', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ token: refresh }), signal: AbortSignal.timeout(5_000) });
