@@ -24,6 +24,8 @@ export const settingsSchema = z.object({
   googleSheets: z.boolean().catch(true),
   /** Consultar Grokipedia cuando el mensaje la nombra. No necesita cuenta: se activa en Plugins. */
   grokipedia: z.boolean().catch(false),
+  /** Igual que Grokipedia, para Wikipedia. */
+  wikipedia: z.boolean().catch(false),
 });
 export type Settings = z.infer<typeof settingsSchema>;
 export const DEFAULT_SETTINGS: Settings = settingsSchema.parse({});

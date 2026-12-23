@@ -50,6 +50,14 @@ export const PLUGIN_SUGGESTIONS = {
     ['Computación cuántica', 'Explícame la "quantum computing" usando Grokipedia.'],
     ['Buscar un tema', 'Quiero buscar un tema en Grokipedia. Pregúntame cuál.'],
   ]),
+  wikipedia: list([
+    ['Desierto de Atacama', 'Resume qué dice Wikipedia sobre "desierto de Atacama".'],
+    ['Agujeros negros', 'Explícame qué dice Wikipedia sobre "agujeros negros".'],
+    ['Imperio romano', 'Cuéntame lo principal del "Imperio romano" según Wikipedia.'],
+    ['Inteligencia artificial', 'Resume lo que cuenta Wikipedia sobre "inteligencia artificial".'],
+    ['Isla de Pascua', 'Explícame la historia de la "Isla de Pascua" usando Wikipedia.'],
+    ['Buscar un tema', 'Quiero buscar un tema en Wikipedia. Pregúntame cuál.'],
+  ]),
 };
 export type PluginId = keyof typeof PLUGIN_SUGGESTIONS;
 

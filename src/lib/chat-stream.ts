@@ -18,6 +18,7 @@ export const chatStreamInputSchema = z.object({
   docs: z.boolean().optional(),
   sheets: z.boolean().optional(),
   grokipedia: z.boolean().optional(),
+  wikipedia: z.boolean().optional(),
   timeZone: z.string().max(60).optional(),
   // false: el modelo no lee imágenes y las del historial no se le envían.
   vision: z.boolean().optional(),
@@ -80,7 +81,7 @@ export async function streamModelMessage(input: z.infer<typeof chatStreamInputSc
     method: 'POST',
     ...(input.signal ? { signal: input.signal } : {}),
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${input.accessToken}` },
-    body: JSON.stringify({ conversationId: input.conversationId, text: input.text, modelId: input.modelId, ...(input.failover === undefined ? {} : { failover: input.failover }), ...(input.skipFallback?.length ? { skipFallback: input.skipFallback } : {}), ...(input.vision === false ? { vision: false } : {}), ...(input.web ? { web: true } : {}), ...(input.reasoning ? { reasoning: true } : {}), ...(input.calendar ? { calendar: true, timeZone: input.timeZone } : {}), ...(input.gmail ? { gmail: true } : {}), ...(input.drive ? { drive: true } : {}), ...(input.docs ? { docs: true } : {}), ...(input.sheets ? { sheets: true } : {}), ...(input.grokipedia ? { grokipedia: true } : {}), ...(input.temporary ? { temporary: true, history: input.history ?? [] } : {}) }),
+    body: JSON.stringify({ conversationId: input.conversationId, text: input.text, modelId: input.modelId, ...(input.failover === undefined ? {} : { failover: input.failover }), ...(input.skipFallback?.length ? { skipFallback: input.skipFallback } : {}), ...(input.vision === false ? { vision: false } : {}), ...(input.web ? { web: true } : {}), ...(input.reasoning ? { reasoning: true } : {}), ...(input.calendar ? { calendar: true, timeZone: input.timeZone } : {}), ...(input.gmail ? { gmail: true } : {}), ...(input.drive ? { drive: true } : {}), ...(input.docs ? { docs: true } : {}), ...(input.sheets ? { sheets: true } : {}), ...(input.grokipedia ? { grokipedia: true } : {}), ...(input.wikipedia ? { wikipedia: true } : {}), ...(input.temporary ? { temporary: true, history: input.history ?? [] } : {}) }),
   });
   if (!response.ok) {
     const body = await response.json().catch(() => undefined) as { error?: unknown } | undefined;

@@ -1,7 +1,7 @@
 export const mentionsGrokipedia = (text: string) => /\bgrokipedia\b/i.test(text);
 
 // Palabras del pedido que no son el tema buscado.
-const FILLER = new Set(('a al algo artículo articulo busca buscar búscame buscame con consulta consultar cuál cual de del dice dime el en es explica explícame explicame grokipedia información informacion la las lo los me mí mi por porfa favor pregúntame preguntame que qué quiero resume resumen resumir según segun sobre su tema un una y ' +
+const FILLER = new Set(('a al algo artículo articulo busca buscar búscame buscame con consulta consultar cuál cual de del dice dime el en es explica explícame explicame grokipedia información informacion la las lo los me mí mi por porfa favor pregúntame preguntame que qué quiero resume resumen resumir según segun sobre su tema un una wikipedia y ' +
   'about an and for from in is of on search tell the to what').split(' '));
 
 /** Lo que va entre comillas; si no hay, el mensaje sin las palabras de relleno. */

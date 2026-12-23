@@ -21,6 +21,7 @@ export function useActivePlugins(userId: string): PluginId[] | null {
   const results = useQueries({ queries: plugins.map(plugin => ({ queryKey: [plugin.id, userId], queryFn: plugin.load, enabled: !!userId, retry: false })) });
   if (results.some(result => result.isPending)) return null;
   const connected: PluginId[] = plugins.filter((plugin, index) => plugin.on && results[index]?.data?.configured && results[index]?.data?.connected).map(plugin => plugin.id);
-  // Grokipedia no tiene cuenta: basta con haberla activado.
-  return settings.grokipedia ? [...connected, 'grokipedia'] : connected;
+  // Las enciclopedias no tienen cuenta: basta con haberlas activado.
+  const open = (['grokipedia', 'wikipedia'] as const).filter(id => settings[id]);
+  return [...connected, ...open];
 }

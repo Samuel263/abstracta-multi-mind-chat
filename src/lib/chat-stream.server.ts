@@ -5,6 +5,7 @@ import { mentionsMail } from './gmail';
 import { mentionsGrokipedia } from './grokipedia';
 import { mentionsDocs, mentionsDrive } from './google-files';
 import { mentionsSheets } from './google-sheets';
+import { mentionsWikipedia } from './wikipedia';
 import { prepareModelChat, saveModelChat } from './model-chat.server';
 import { ProviderError } from './model-gateway';
 import { streamWithFailover } from './model-failover';
@@ -54,6 +55,7 @@ export async function handleChatStream(request: Request): Promise<Response> {
   // También vale la respuesta a «¿sobre qué tema?» tras pedir Grokipedia.
   const asked = prepared.messages.filter(message => message.role === 'user').slice(-2).map(message => message.content);
   const grok = parsed.data.grokipedia && asked.some(mentionsGrokipedia);
+  const wiki = parsed.data.wikipedia && asked.some(mentionsWikipedia);
   if (parsed.data.calendar && last) {
     const { calendarContext } = await import('./google-calendar.server');
     const agenda = await calendarContext(auth.userId, parsed.data.timeZone ?? 'UTC');
@@ -80,6 +82,13 @@ export async function handleChatStream(request: Request): Promise<Response> {
     const { grokipediaContext } = await import('./grokipedia.server');
     const articles = await grokipediaContext(last.content);
     if (articles) prepared.messages[prepared.messages.length - 1] = { ...newest, content: `${articles}\n\n${newest.content}` };
+  }
+
+  const latest = prepared.messages.at(-1);
+  if (wiki && latest && last) {
+    const { wikipediaContext } = await import('./wikipedia.server');
+    const articles = await wikipediaContext(last.content);
+    if (articles) prepared.messages[prepared.messages.length - 1] = { ...latest, content: `${articles}\n\n${latest.content}` };
   }
 
   const encoder = new TextEncoder();

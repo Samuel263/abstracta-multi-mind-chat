@@ -17,6 +17,7 @@ const PLUGINS = [
   { id: 'google-docs', prefix: 'gdocs.', name: 'Google Docs', logo: '/plugins/google-docs-2026.svg', description: 'Deja que la IA lea, cree y amplíe documentos', setting: 'googleDocs' },
   { id: 'google-sheets', prefix: 'gsheets.', name: 'Google Sheets', logo: '/plugins/google-sheets-2026.svg', description: 'Deja que la IA lea, cree y amplíe hojas de cálculo', setting: 'googleSheets' },
   { id: 'grokipedia', prefix: 'grokipedia.', name: 'Grokipedia', logo: '/plugins/grokipedia.svg', description: 'Consulta la enciclopedia cuando la nombras', setting: 'grokipedia' },
+  { id: 'wikipedia', prefix: 'wikipedia.', name: 'Wikipedia', logo: '/plugins/wikipedia.svg', description: 'Consulta la enciclopedia libre cuando la nombras', setting: 'wikipedia' },
 ] as const;
 type Plugin = (typeof PLUGINS)[number];
 const statusKey = (plugin: string, userId: string) => [plugin, userId];
@@ -44,7 +45,7 @@ export function usePluginReturn(userId: string, openPlugins: () => void) {
     const data = { origin: window.location.origin, code: back.code, state: back.state };
     const done: Promise<unknown> = back.plugin.id === 'gmail' ? gmailFn({ data })
       : back.plugin.id === 'google-calendar' ? calendarFn({ data })
-      : back.plugin.id !== 'grokipedia' ? appFn({ data: { ...data, app: back.plugin.id } }) : Promise.resolve();
+      : back.plugin.id !== 'grokipedia' && back.plugin.id !== 'wikipedia' ? appFn({ data: { ...data, app: back.plugin.id } }) : Promise.resolve();
     done.then(() => client.invalidateQueries({ queryKey: statusKey(back.plugin.id, userId) }), (error: Error) => alerts.error(error.message));
   }, [userId]); // eslint-disable-line react-hooks/exhaustive-deps
 }
@@ -84,13 +85,14 @@ export function PluginsPage({ userId }: { userId: string }) {
   const drive = usePlugin(PLUGINS[2], userId, appApi('google-drive'));
   const docs = usePlugin(PLUGINS[3], userId, appApi('google-docs'));
   const sheets = usePlugin(PLUGINS[4], userId, appApi('google-sheets'));
-  const grokipedia = {
-    plugin: PLUGINS[5], data: { configured: true, available: true, connected: settings.grokipedia }, connected: settings.grokipedia, problem: '',
-    connect: { isPending: false, mutate: () => settingsStore.update({ grokipedia: true }) },
-    disconnect: { isPending: false, mutate: () => settingsStore.update({ grokipedia: false }) },
-  };
+  // Sin cuenta: conectar es solo activar el ajuste.
+  const open = (plugin: Plugin, setting: 'grokipedia' | 'wikipedia') => ({
+    plugin, data: { configured: true, available: true, connected: settings[setting] }, connected: settings[setting], problem: '',
+    connect: { isPending: false, mutate: () => settingsStore.update({ [setting]: true }) },
+    disconnect: { isPending: false, mutate: () => settingsStore.update({ [setting]: false }) },
+  });
   const needle = query.trim().toLowerCase();
-  const found = [calendar, gmail, drive, docs, sheets, grokipedia].filter(({ plugin }) => `${plugin.name} ${plugin.description}`.toLowerCase().includes(needle));
+  const found = [calendar, gmail, drive, docs, sheets, open(PLUGINS[5], 'grokipedia'), open(PLUGINS[6], 'wikipedia')].filter(({ plugin }) => `${plugin.name} ${plugin.description}`.toLowerCase().includes(needle));
   const problems = [...new Set(found.map(item => item.problem).filter(Boolean))];
 
   const row = ({ plugin, data, connected, problem, connect, disconnect }: (typeof found)[number]) => (
@@ -107,7 +109,7 @@ export function PluginsPage({ userId }: { userId: string }) {
           <Menu.Trigger asChild><button type="button" className="pl-more" aria-label={`Opciones de ${plugin.name}`}><MoreHorizontal size={18} aria-hidden="true" /></button></Menu.Trigger>
           <Menu.Portal>
             <Menu.Content className="acc-menu" align="end" sideOffset={6} collisionPadding={12}>
-              {plugin.id !== 'grokipedia' && <Menu.CheckboxItem className="acc-item" checked={settings[plugin.setting]} onCheckedChange={on => settingsStore.update({ [plugin.setting]: on })}>
+              {plugin.id !== 'grokipedia' && plugin.id !== 'wikipedia' && <Menu.CheckboxItem className="acc-item" checked={settings[plugin.setting]} onCheckedChange={on => settingsStore.update({ [plugin.setting]: on })}>
                 <span>Usar en los chats</span><Menu.ItemIndicator><Check size={15} aria-hidden="true" /></Menu.ItemIndicator>
               </Menu.CheckboxItem>}
               <Menu.Item className="acc-item" disabled={disconnect.isPending} onSelect={() => disconnect.mutate()}><span>Desconectar</span></Menu.Item>
