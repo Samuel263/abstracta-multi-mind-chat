@@ -3,6 +3,7 @@ import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { CalendarActionCard } from './calendar-action-card';
 import { GmailActionCard } from './gmail-action-card';
+import { GoogleDocCard } from './google-doc-card';
 
 // El texto de los mensajes (del usuario y del modelo) es contenido no confiable:
 // react-markdown no interpreta HTML crudo y descarta URLs peligrosas (javascript:, etc.).
@@ -22,7 +23,10 @@ function Card({ source, streaming }: { source: string; streaming: boolean }) {
 function MailCard({ source, streaming }: { source: string; streaming: boolean }) {
   return <GmailActionCard source={source} streaming={streaming} messageId={useContext(MessageId)} />;
 }
-// Los bloques `calendar-event` y `gmail-email` se muestran como una tarjeta de confirmación.
+function DocCard({ source, streaming }: { source: string; streaming: boolean }) {
+  return <GoogleDocCard source={source} streaming={streaming} messageId={useContext(MessageId)} />;
+}
+// Los bloques `calendar-event`, `gmail-email` y `google-doc` se muestran como una tarjeta de confirmación.
 const withCards = (streaming: boolean): Components => ({
   ...components,
   pre: ({ node, ...props }) => {
@@ -31,6 +35,7 @@ const withCards = (streaming: boolean): Components => ({
       const language = String(code.properties['className'] ?? '');
       const source = code.children.map(child => child.type === 'text' ? child.value : '').join('');
       if (language.includes('language-calendar-event')) return <Card source={source} streaming={streaming} />;
+      if (language.includes('language-google-doc')) return <DocCard source={source} streaming={streaming} />;
       if (language.includes('language-gmail-email')) return <MailCard source={source} streaming={streaming} />;
     }
     return <pre {...props} />;

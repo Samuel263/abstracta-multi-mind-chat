@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { Check, MoreHorizontal, Search } from 'lucide-react';
 import { completeGmailAuth, loadGmailStatus, removeGmail, startGmailAuth } from '@/lib/gmail.functions';
+import { completeAppAuth, loadAppStatus, removeApp, startAppAuth } from '@/lib/google-apps.functions';
 import { completeCalendarAuth, loadCalendarStatus, removeCalendar, startCalendarAuth } from '@/lib/google-calendar.functions';
 import { settingsStore } from '@/lib/settings-store';
 import { alerts } from '@/lib/toast';
@@ -12,6 +13,8 @@ import { useSettings } from './settings-dialog';
 const PLUGINS = [
   { id: 'google-calendar', prefix: 'gcal.', name: 'Google Calendar', logo: '/plugins/google-calendar.svg', description: 'Deja que la IA lea, cree y edite tus eventos', setting: 'googleCalendar' },
   { id: 'gmail', prefix: 'gmail.', name: 'Gmail', logo: '/plugins/gmail.svg', description: 'Deja que la IA lea tus correos y prepare respuestas', setting: 'gmail' },
+  { id: 'google-drive', prefix: 'gdrive.', name: 'Google Drive', logo: '/plugins/google-drive.svg', description: 'Deja que la IA busque y lea tus archivos', setting: 'googleDrive' },
+  { id: 'google-docs', prefix: 'gdocs.', name: 'Google Docs', logo: '/plugins/google-docs.svg', description: 'Deja que la IA lea, cree y amplíe documentos', setting: 'googleDocs' },
 ] as const;
 type Plugin = (typeof PLUGINS)[number];
 const statusKey = (plugin: string, userId: string) => [plugin, userId];
@@ -27,7 +30,7 @@ function readReturn() {
 
 /** Termina la conexión al volver de Google y lleva a la página de plugins. */
 export function usePluginReturn(userId: string, openPlugins: () => void) {
-  const calendarFn = useServerFn(completeCalendarAuth), gmailFn = useServerFn(completeGmailAuth);
+  const calendarFn = useServerFn(completeCalendarAuth), gmailFn = useServerFn(completeGmailAuth), appFn = useServerFn(completeAppAuth);
   const client = useQueryClient();
   const handled = useRef(false);
   useEffect(() => {
@@ -36,18 +39,25 @@ export function usePluginReturn(userId: string, openPlugins: () => void) {
     handled.current = true;
     openPlugins();
     if (!back.code) { alerts.error(`No se conectó ${back.plugin.name}.`); return; }
-    const complete = back.plugin.id === 'gmail' ? gmailFn : calendarFn;
-    complete({ data: { origin: window.location.origin, code: back.code, state: back.state } })
-      .then(() => client.invalidateQueries({ queryKey: statusKey(back.plugin.id, userId) }), (error: Error) => alerts.error(error.message));
+    const data = { origin: window.location.origin, code: back.code, state: back.state };
+    const done: Promise<unknown> = back.plugin.id === 'gmail' ? gmailFn({ data })
+      : back.plugin.id === 'google-calendar' ? calendarFn({ data })
+      : appFn({ data: { ...data, app: back.plugin.id } });
+    done.then(() => client.invalidateQueries({ queryKey: statusKey(back.plugin.id, userId) }), (error: Error) => alerts.error(error.message));
   }, [userId]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
-function usePlugin(plugin: Plugin, userId: string, fns: { load: typeof loadCalendarStatus; start: typeof startCalendarAuth; remove: typeof removeCalendar }) {
+interface PluginApi {
+  load: () => Promise<{ configured: boolean; available: boolean; connected: boolean }>;
+  start: (origin: string) => Promise<{ url: string }>;
+  remove: () => Promise<unknown>;
+}
+
+function usePlugin(plugin: Plugin, userId: string, api: PluginApi) {
   const client = useQueryClient();
-  const statusFn = useServerFn(fns.load), startFn = useServerFn(fns.start), removeFn = useServerFn(fns.remove);
-  const status = useQuery({ queryKey: statusKey(plugin.id, userId), queryFn: () => statusFn(), enabled: !!userId });
-  const connect = useMutation({ mutationFn: () => startFn({ data: { origin: window.location.origin } }), onSuccess: ({ url }) => window.location.assign(url), onError: error => alerts.error(error.message) });
-  const disconnect = useMutation({ mutationFn: () => removeFn(), onSuccess: () => client.invalidateQueries({ queryKey: statusKey(plugin.id, userId) }), onError: error => alerts.error(error.message) });
+  const status = useQuery({ queryKey: statusKey(plugin.id, userId), queryFn: api.load, enabled: !!userId });
+  const connect = useMutation({ mutationFn: () => api.start(window.location.origin), onSuccess: ({ url }) => window.location.assign(url), onError: error => alerts.error(error.message) });
+  const disconnect = useMutation({ mutationFn: api.remove, onSuccess: () => client.invalidateQueries({ queryKey: statusKey(plugin.id, userId) }), onError: error => alerts.error(error.message) });
   const data = status.data;
   const problem = status.error ? status.error.message
     : data && !data.configured ? 'Faltan GOOGLE_CLIENT_ID y GOOGLE_CLIENT_SECRET en el servidor.'
@@ -61,10 +71,18 @@ export function PluginsPage({ userId }: { userId: string }) {
   const [query, setQuery] = useState('');
   const [tab, setTab] = useState<(typeof TABS)[number]>('Todo');
   const { settings } = useSettings();
-  const calendar = usePlugin(PLUGINS[0], userId, { load: loadCalendarStatus, start: startCalendarAuth, remove: removeCalendar });
-  const gmail = usePlugin(PLUGINS[1], userId, { load: loadGmailStatus, start: startGmailAuth, remove: removeGmail });
+  const calendarLoad = useServerFn(loadCalendarStatus), calendarStart = useServerFn(startCalendarAuth), calendarRemove = useServerFn(removeCalendar);
+  const gmailLoad = useServerFn(loadGmailStatus), gmailStart = useServerFn(startGmailAuth), gmailRemove = useServerFn(removeGmail);
+  const appLoad = useServerFn(loadAppStatus), appStart = useServerFn(startAppAuth), appRemove = useServerFn(removeApp);
+  const appApi = (app: 'google-drive' | 'google-docs'): PluginApi => ({
+    load: () => appLoad({ data: { app } }), start: origin => appStart({ data: { app, origin } }), remove: () => appRemove({ data: { app } }),
+  });
+  const calendar = usePlugin(PLUGINS[0], userId, { load: () => calendarLoad(), start: origin => calendarStart({ data: { origin } }), remove: () => calendarRemove() });
+  const gmail = usePlugin(PLUGINS[1], userId, { load: () => gmailLoad(), start: origin => gmailStart({ data: { origin } }), remove: () => gmailRemove() });
+  const drive = usePlugin(PLUGINS[2], userId, appApi('google-drive'));
+  const docs = usePlugin(PLUGINS[3], userId, appApi('google-docs'));
   const needle = query.trim().toLowerCase();
-  const found = [calendar, gmail].filter(({ plugin }) => `${plugin.name} ${plugin.description}`.toLowerCase().includes(needle));
+  const found = [calendar, gmail, drive, docs].filter(({ plugin }) => `${plugin.name} ${plugin.description}`.toLowerCase().includes(needle));
   const problems = [...new Set(found.map(item => item.problem).filter(Boolean))];
 
   const row = ({ plugin, data, connected, problem, connect, disconnect }: (typeof found)[number]) => (

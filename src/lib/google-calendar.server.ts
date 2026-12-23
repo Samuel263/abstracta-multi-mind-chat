@@ -84,8 +84,8 @@ async function forget(owner: string) {
 
 export async function disconnectCalendar(owner: string) {
   const { secret } = await readSecret(owner);
-  // Revocar anula todos los permisos de la app en Google: con Gmail conectado solo se borra el token.
-  if (secret && !(await table().select('provider').eq('owner_id', owner).eq('provider', 'gmail').maybeSingle()).data) {
+  // Revocar anula todos los permisos de la app en Google: con otro conector activo solo se borra el token.
+  if (secret && !(await table().select('provider').eq('owner_id', owner).neq('provider', PROVIDER).limit(1).maybeSingle()).data) {
     // Revocar en Google es cortesía: el token se borra igual si falla.
     try {
       const refresh = await decryptModelKey(secret, owner, PROVIDER);

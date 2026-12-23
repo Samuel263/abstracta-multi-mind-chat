@@ -2,6 +2,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/integrations/supabase/types';
 import { chatStreamInputSchema } from './chat-stream';
 import { mentionsMail } from './gmail';
+import { mentionsDocs, mentionsDrive } from './google-files';
 import { prepareModelChat, saveModelChat } from './model-chat.server';
 import { ProviderError } from './model-gateway';
 import { streamWithFailover } from './model-failover';
@@ -44,6 +45,9 @@ export async function handleChatStream(request: Request): Promise<Response> {
   const last = prepared.messages.at(-1);
   // Se decide antes de añadir la agenda, para mirar solo lo que se escribió en el chat.
   const mail = parsed.data.gmail && mentionsMail(prepared.messages.slice(-4).map(message => message.content));
+  const recent = prepared.messages.slice(-4).map(message => message.content);
+  const drive = parsed.data.drive && mentionsDrive(recent);
+  const docs = parsed.data.docs && mentionsDocs(recent);
   if (parsed.data.calendar && last) {
     const { calendarContext } = await import('./google-calendar.server');
     const agenda = await calendarContext(auth.userId, parsed.data.timeZone ?? 'UTC');
@@ -55,6 +59,14 @@ export async function handleChatStream(request: Request): Promise<Response> {
     const { gmailContext } = await import('./gmail.server');
     const emails = await gmailContext(auth.userId, last.content);
     if (emails) prepared.messages[prepared.messages.length - 1] = { ...current, content: `${emails}\n\n${current.content}` };
+  }
+
+  if ((drive || docs) && last) {
+    const { driveContext, docsContext } = await import('./google-apps.server');
+    const blocks = await Promise.all([drive ? driveContext(auth.userId, last.content) : '', docs ? docsContext(auth.userId, last.content) : '']);
+    const files = blocks.filter(Boolean).join('\n\n');
+    const message = prepared.messages.at(-1)!;
+    if (files) prepared.messages[prepared.messages.length - 1] = { ...message, content: `${files}\n\n${message.content}` };
   }
 
   const encoder = new TextEncoder();

@@ -19,6 +19,8 @@ export const settingsSchema = z.object({
   googleCalendar: z.boolean().catch(true),
   /** Leer correos cuando la conversación los menciona, si Gmail está conectado. */
   gmail: z.boolean().catch(true),
+  googleDrive: z.boolean().catch(true),
+  googleDocs: z.boolean().catch(true),
 });
 export type Settings = z.infer<typeof settingsSchema>;
 export const DEFAULT_SETTINGS: Settings = settingsSchema.parse({});
