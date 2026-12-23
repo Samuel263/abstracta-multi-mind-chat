@@ -54,7 +54,7 @@ export function GoogleDocCard({ source, streaming = false, messageId }: { source
   const blocked = streaming || (!!stored && !checked) || state === 'saving' || (appending && !target);
   return (
     <div className="cal-card">
-      <div className="cal-head"><img src="/plugins/google-docs.svg" width="18" height="18" alt="" />{appending ? 'Añadir al documento' : 'Nuevo documento'}</div>
+      <div className="cal-head"><img src="/plugins/google-docs-2026.svg" width="18" height="18" alt="" />{appending ? 'Añadir al documento' : 'Nuevo documento'}</div>
       <div className="cal-title">{action.action === 'create' ? action.title : target}</div>
       <div style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', maxHeight: 240, overflowY: 'auto' }}>{action.content}</div>
       {error && <div role="alert" className="cal-error">{error}</div>}

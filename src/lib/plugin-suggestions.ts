@@ -1,0 +1,49 @@
+/** Cada prompt nombra su fuente para que el chat sepa qué datos leer. */
+const list = (items: [title: string, prompt: string][]) => items.map(([title, prompt]) => ({ title, prompt }));
+
+export const PLUGIN_SUGGESTIONS = {
+  'google-calendar': list([
+    ['¿Qué tengo hoy?', 'Resume mi agenda de hoy en Google Calendar.'],
+    ['Planear mi semana', 'Revisa mi calendario de esta semana y dime cómo organizarla mejor.'],
+    ['Buscar un hueco libre', 'Busca en mi calendario un hueco libre de una hora en los próximos días.'],
+    ['Agendar un evento', 'Quiero agendar un evento en mi calendario. Pregúntame el título, la fecha y la hora.'],
+    ['Detectar choques', '¿Hay eventos que se crucen en mi calendario en los próximos 30 días?'],
+    ['Próximos compromisos', '¿Cuáles son mis próximos cinco eventos del calendario?'],
+  ]),
+  gmail: list([
+    ['Resumir mis correos', 'Resume los correos más recientes de mi bandeja.'],
+    ['Correos sin leer', '¿Qué correos sin leer tengo y cuáles son urgentes?'],
+    ['Responder un correo', 'Ayúdame a responder un correo de mi bandeja. Muéstrame cuáles hay y pregúntame cuál.'],
+    ['Redactar un correo', 'Quiero escribir un correo. Pregúntame para quién es y qué quiero decir.'],
+    ['Pendientes del correo', 'Saca de mis correos recientes una lista de tareas pendientes.'],
+    ['Fechas en mis correos', 'Busca fechas y plazos importantes en mis correos recientes.'],
+  ]),
+  'google-drive': list([
+    ['Archivos recientes', '¿Cuáles son los archivos más recientes de mi Drive?'],
+    ['Resumir lo último', 'Resume el archivo que modifiqué más recientemente en Drive.'],
+    ['Buscar en Drive', 'Quiero buscar algo en Drive. Pregúntame qué y pídeme que lo escriba entre comillas.'],
+    ['Ordenar mi Drive', 'Mira mis archivos recientes de Drive y propón cómo organizarlos.'],
+    ['Pendientes en mis archivos', 'Revisa mis archivos recientes de Drive y lista las tareas pendientes.'],
+    ['Repasar una presentación', 'Busca una presentación reciente en mi Drive y sugiere mejoras.'],
+  ]),
+  'google-docs': list([
+    ['Crear un documento', 'Quiero crear un documento en Google Docs. Pregúntame sobre qué.'],
+    ['Acta de reunión', 'Crea en Google Docs una plantilla de acta de reunión.'],
+    ['Plan de proyecto', 'Ayúdame a escribir un plan de proyecto en Google Docs. Pregúntame los detalles.'],
+    ['Revisar un documento', 'Quiero que revises un documento. Pídeme el enlace de Google Docs.'],
+    ['Resumir un documento', 'Quiero resumir un documento. Pídeme el enlace de Google Docs.'],
+    ['Currículum en Docs', 'Ayúdame a crear mi currículum en Google Docs. Pregúntame mi experiencia.'],
+  ]),
+};
+export type PluginId = keyof typeof PLUGIN_SUGGESTIONS;
+
+/** Con 3 o más plugins activos: tres plugins al azar y una sugerencia de cada uno. Con menos, `null`. */
+export function pickPluginSuggestions(active: readonly PluginId[], random: () => number = Math.random) {
+  if (active.length < 3) return null;
+  const pool = [...active];
+  return Array.from({ length: 3 }, () => {
+    const plugin = pool.splice(Math.floor(random() * pool.length), 1)[0]!;
+    const options = PLUGIN_SUGGESTIONS[plugin];
+    return { ...options[Math.floor(random() * options.length)]!, logo: `/plugins/${plugin === 'google-docs' ? 'google-docs-2026' : plugin}.svg` };
+  });
+}

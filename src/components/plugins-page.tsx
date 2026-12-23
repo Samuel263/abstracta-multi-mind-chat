@@ -14,7 +14,7 @@ const PLUGINS = [
   { id: 'google-calendar', prefix: 'gcal.', name: 'Google Calendar', logo: '/plugins/google-calendar.svg', description: 'Deja que la IA lea, cree y edite tus eventos', setting: 'googleCalendar' },
   { id: 'gmail', prefix: 'gmail.', name: 'Gmail', logo: '/plugins/gmail.svg', description: 'Deja que la IA lea tus correos y prepare respuestas', setting: 'gmail' },
   { id: 'google-drive', prefix: 'gdrive.', name: 'Google Drive', logo: '/plugins/google-drive.svg', description: 'Deja que la IA busque y lea tus archivos', setting: 'googleDrive' },
-  { id: 'google-docs', prefix: 'gdocs.', name: 'Google Docs', logo: '/plugins/google-docs.svg', description: 'Deja que la IA lea, cree y amplíe documentos', setting: 'googleDocs' },
+  { id: 'google-docs', prefix: 'gdocs.', name: 'Google Docs', logo: '/plugins/google-docs-2026.svg', description: 'Deja que la IA lea, cree y amplíe documentos', setting: 'googleDocs' },
 ] as const;
 type Plugin = (typeof PLUGINS)[number];
 const statusKey = (plugin: string, userId: string) => [plugin, userId];

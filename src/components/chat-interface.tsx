@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useMemo, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { initializeInterface } from "./chat-interactions";
 import { SlidingTitle, measureTitle } from "./sliding-title";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { pickSuggestions } from "@/lib/home-suggestions";
+import { pickPluginSuggestions, type PluginId } from "@/lib/plugin-suggestions";
 import { DotLoader } from "./dot-loader";
 import { MessageMarkdown } from "./message-markdown";
 import { ComposerMenu } from "./composer-menu";
@@ -49,6 +50,8 @@ interface ChatProps {
   searching?: string | null;
   /** Sugerencias reales del chat abierto: el título se ve en el chip y el prompt se envía al hacer clic. */
   suggestions?: ChatSuggestion[];
+  /** Plugins activos, para las sugerencias de inicio; `null` mientras se consultan. */
+  activePlugins?: PluginId[] | null;
   /** Chat temporal: no se guarda nada en la cuenta. */
   incognito?: boolean;
 }
@@ -211,11 +214,15 @@ function MainPanel(props: ChatProps & { homeResetKey: number }) {
   // Tres sugerencias al azar al entrar, y otras nuevas cada vez que se vuelve al inicio.
   const atHome = !props.activeId && !props.pendingText && !props.streamingText && !(props.incognito && props.messages?.length);
   const wasHome = useRef(atHome);
-  const [starters, setStarters] = useState(() => pickSuggestions());
+  const [round, setRound] = useState(0);
   useEffect(() => {
-    if (atHome && !wasHome.current) setStarters(pickSuggestions());
+    if (atHome && !wasHome.current) setRound(value => value + 1);
     wasHome.current = atHome;
   }, [atHome]);
+  const plugins = props.activePlugins === undefined ? '' : props.activePlugins?.join() ?? null;
+  // Se vuelven a sortear solo al regresar al inicio o si cambian los plugins activos.
+  const starters = useMemo(() => plugins === null ? []
+    : pickPluginSuggestions((plugins ? plugins.split(',') : []) as PluginId[]) ?? pickSuggestions(), [plugins, round]);
   // El difuminado del borde de los chips se calcula con su ancho: se recalcula cuando cambian las sugerencias.
   useEffect(() => { const id = requestAnimationFrame(() => window.dispatchEvent(new Event('resize'))); return () => cancelAnimationFrame(id); }, [suggestions]);
   const vision = useVision();
@@ -287,7 +294,7 @@ function MainPanel(props: ChatProps & { homeResetKey: number }) {
       {attachments.images.length > 0 && <div className="attach-list">{attachments.images.map((source, index) => <div key={index} className="attach-item"><img src={source} alt="Imagen adjunta" /><button type="button" aria-label="Quitar imagen" onClick={() => attachments.remove(index)}>×</button></div>)}</div>}
       <div className="chips" id="chips">{suggestions.map(item => <AppTooltip key={item.title} content={item.prompt}><button className="chip" type="button" disabled={props.pending} onClick={() => void send(item.prompt)}>{item.title}</button></AppTooltip>)}</div>
       <div className="sugs" id="sugs">
-        {starters.map(item => <AppTooltip key={item.title} content={item.prompt} side="right" delay={500}><button className="sug" type="button" disabled={props.pending} onClick={() => void send(item.prompt)}><HugeiconsIcon icon={item.icon} size={16} strokeWidth={1.8} color={item.color} aria-hidden="true" /><span>{item.title}</span></button></AppTooltip>)}
+        {starters.map(item => <AppTooltip key={item.title} content={item.prompt} side="right" delay={500}><button className="sug" type="button" disabled={props.pending} onClick={() => void send(item.prompt)}>{'logo' in item ? <img src={item.logo} width="16" height="16" alt="" /> : <HugeiconsIcon icon={item.icon} size={16} strokeWidth={1.8} color={item.color} aria-hidden="true" />}<span>{item.title}</span></button></AppTooltip>)}
       </div>
       <div className="wspick" id="wspick">
         <div className="wi" aria-hidden="true">{(props.workspaceName ?? 'Mi workspace').charAt(0).toUpperCase()}</div>
