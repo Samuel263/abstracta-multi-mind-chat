@@ -31,3 +31,13 @@ it('«Ver más» muestra todos los chats sin entrar en un bucle de medidas', () 
   fireEvent.click(screen.getByRole('button', { name: 'Ver más' }));
   expect(document.querySelectorAll('.chats-item')).toHaveLength(20);
 });
+
+it('abierta la lista queda un solo botón, «Ver menos», y los antiguos se cargan solos', () => {
+  const chats = Array.from({ length: 30 }, (_, index) => ({ id: String(index), title: `Chat ${index}` }));
+  const onMoreChats = vi.fn();
+  render(<ChatInterface chats={chats} hasMoreChats onMoreChats={onMoreChats} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Ver más' }));
+  expect(screen.queryByRole('button', { name: 'Ver más' })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Ver menos' })).toBeTruthy();
+  expect(onMoreChats).toHaveBeenCalled();
+});

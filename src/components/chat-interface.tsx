@@ -128,6 +128,12 @@ function Sidebar(props: ChatProps) {
   const activeHidden = chats.findIndex(chat => chat.id === props.activeId) >= room;
   const visibleChats = showAll ? chats : chats.filter((chat, index) => index < room - (activeHidden ? 1 : 0) || chat.id === props.activeId);
   const hiddenChats = chats.length > visibleChats.length;
+  // Con la lista abierta, los chats antiguos se cargan solos al llegar al final.
+  const loadOlder = () => {
+    const box = list.current;
+    if (showAll && props.hasMoreChats && box && box.scrollHeight - box.scrollTop - box.clientHeight < 80) props.onMoreChats?.();
+  };
+  useEffect(loadOlder, [showAll, chats.length, props.hasMoreChats]);
   return (<aside className="sidebar" id="sidebar"><div className="sb-in">
     <div className="ws sk-row">
       <div className="wi">{(props.workspaceName ?? "Mi workspace").charAt(0).toUpperCase()}</div>
@@ -147,7 +153,7 @@ function Sidebar(props: ChatProps) {
       <span>{"Plugins"}</span>
     </div>
 
-    <div ref={list} className={`sb-scroll${showAll ? ' all' : ''}`}>
+    <div ref={list} onScroll={loadOlder} className={`sb-scroll${showAll ? ' all' : ''}`}>
     <div className="section sk-row" style={{"--skw": "56px"} as CSSProperties}>
       <span>{"Projects"}</span>
     </div>
@@ -159,8 +165,7 @@ function Sidebar(props: ChatProps) {
     {props.generating && props.generating.chatId === null && <button type="button" className="chat chats-item sk-row" onClick={() => { props.onNew?.(); closeSidebarOnMobile(); }}><span>{plainText(props.generating.text).slice(0, 60)}</span><DotLoader /></button>}
     {visibleChats.map(chat => <button key={chat.id} type="button" onPointerEnter={e => measureTitle(e.currentTarget)} onFocus={e => measureTitle(e.currentTarget)} className={`chat chats-item sk-row${props.activeId === chat.id ? ' active' : ''}`} onClick={() => { props.onSelect?.(chat.id); closeSidebarOnMobile(); }}><SlidingTitle text={chat.title} />{props.generating?.chatId === chat.id && <DotLoader />}</button>)}
     {!props.chats?.length && !props.generating && <p className="empty-list">Sin chats todavía</p>}
-    {(hiddenChats || props.hasMoreChats) && <button type="button" className="sb-more" onClick={() => { if (showAll) props.onMoreChats?.(); else setShowAll(true); }}>Ver más</button>}
-    {showAll && chats.length > fit && <button type="button" className="sb-more" onClick={() => setShowAll(false)}>Ver menos</button>}
+    {(showAll ? chats.length > fit : hiddenChats || props.hasMoreChats) && <button type="button" className="sb-more" onClick={() => { if (showAll && list.current) list.current.scrollTop = 0; setShowAll(!showAll); }}>{showAll ? 'Ver menos' : 'Ver más'}</button>}
     </div>
 
     <SidebarCards onAction={closeSidebarOnMobile} />

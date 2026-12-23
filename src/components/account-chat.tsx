@@ -257,5 +257,5 @@ export function AccountChat() {
     pending={send.isPending || (active !== null && messages.isPending)}
     error={validation || (send.error?.name === 'AbortError' ? '' : send.error?.message) || chats.error?.message || messages.error?.message || ''}
     hasMoreChats={!!chats.hasNextPage} hasMoreMessages={!!messages.hasNextPage}
-    onMoreChats={() => void chats.fetchNextPage()} onMoreMessages={() => void messages.fetchNextPage()} />;
+    onMoreChats={() => void chats.fetchNextPage({ cancelRefetch: false })} onMoreMessages={() => void messages.fetchNextPage()} />;
 }
