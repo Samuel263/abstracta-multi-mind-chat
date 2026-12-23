@@ -1008,8 +1008,8 @@
 .sb-scroll>.chats-item+*{margin-top:4px}
 .sb-more{height:31px;border:0;background:none;padding:0 9px;border-radius:8px;text-align:left;font:inherit;font-size:var(--ui-fs,14px);font-weight:500;color:var(--muted);cursor:pointer;transition:background-color .16s ease,color .16s ease}
 .sb-more:hover{background:linear-gradient(var(--hov),var(--hov)),var(--bg);color:var(--text)}
-/* "Ver más" y "Ver menos" quedan fijos al pie de la lista, por encima del degradado de las tarjetas. */
-.sb-scroll>.sb-more{position:sticky;bottom:0;z-index:2;margin-top:auto;background-color:var(--bg)}
+/* "Ver más" y "Ver menos" van pegados al último chat; con la lista abierta quedan fijos a su pie. */
+.sb-scroll>.sb-more{position:sticky;bottom:0;z-index:2;background-color:var(--bg)}
 
 .sb-cards{--h:54px;--gap:7px;--peek:5px;--stacked:64px;position:relative;flex:none;height:calc(var(--h) + (var(--n) - 1) * var(--peek));margin:16px 0 8px;transition:height .38s cubic-bezier(.16,1,.3,1)}
 .sb-cards.open{height:calc(var(--n) * var(--h) + (var(--n) - 1) * var(--gap))}
@@ -1037,7 +1037,7 @@
 @media (prefers-reduced-motion:reduce){.sb-cards,.sb-card,.sb-card>span{transition:none}}
 /* Desvanecido sobre las tarjetas: la lista no se corta en seco al abrirlas o al desplazarla. */
 .sb-cards::before{content:"";position:absolute;z-index:1;left:0;right:0;bottom:100%;height:56px;background:linear-gradient(to bottom,transparent,var(--bg) 70%);opacity:0;pointer-events:none;transition:opacity .28s ease}
-.sb-cards.open::before,.sb-scroll.all+.sb-cards::before{opacity:1}
+.sb-cards.open::before{opacity:1}
 @media (prefers-reduced-motion:reduce){.sb-cards::before{transition:none}}
 
   /* ═════════ Seasonal touches: escarcha en el composer y nieve que se acumula ═════════ */
