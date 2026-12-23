@@ -189,7 +189,7 @@ function Sidebar(props: ChatProps) {
 
 function StreamingMessage({ text }: { text: string }) {
   // El markdown se aplica sobre el texto parcial mientras llega; react-markdown tolera bloques sin cerrar.
-  return <div className="msg streaming-msg"><div className="real streaming-text"><MessageMarkdown text={text} /></div></div>;
+  return <div className="msg streaming-msg"><div className="real streaming-text"><MessageMarkdown text={text} streaming /></div></div>;
 }
 
 const NO_SUGGESTIONS: ChatSuggestion[] = [];

@@ -35,7 +35,7 @@ export function useCalendarReturn(userId: string, openPlugins: () => void) {
   }, [userId]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
-const PLUGIN = { name: 'Google Calendar', description: 'Deja que la IA lea tus eventos y tu agenda', by: 'Conector · De Abstract' };
+const PLUGIN = { name: 'Google Calendar', description: 'Deja que la IA lea, cree y edite tus eventos', by: 'Conector · De Abstract' };
 const TABS = ['Todo', 'Conectores'] as const;
 
 export function PluginsPage({ userId }: { userId: string }) {

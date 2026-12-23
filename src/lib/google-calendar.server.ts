@@ -2,9 +2,11 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { supabaseAdmin } from '@/integrations/supabase/client.server';
 import { decryptModelKey, encryptModelKey } from './model-credentials.server';
 import { formatEvents, type CalendarEvent } from './google-calendar';
+import { CALENDAR_INSTRUCTIONS, eventBody, type CalendarAction } from './calendar-action';
 
 const PROVIDER = 'google-calendar';
-const SCOPE = 'https://www.googleapis.com/auth/calendar.events.readonly';
+const SCOPE = 'https://www.googleapis.com/auth/calendar.events';
+const EVENTS = 'https://www.googleapis.com/calendar/v3/calendars/primary/events';
 const STATE_MS = 10 * 60_000;
 // `user_connections` se crea con supabase/google_calendar.sql; los tipos generados no la incluyen.
 const table = () => (supabaseAdmin as unknown as SupabaseClient).from('user_connections');
@@ -67,7 +69,7 @@ export async function finishCalendarAuth(owner: string, input: { code: string; s
   }
   const result = await token({ client_id: app.id, client_secret: app.secret, code: input.code, redirect_uri: `${input.origin}/`, grant_type: 'authorization_code' });
   if (!result.ok || !result.refresh_token) throw new Error('Google no completó la conexión. Inténtalo de nuevo.');
-  if (!result.scope?.split(' ').includes(SCOPE)) throw new Error('Falta el permiso para ver tu calendario. Márcalo al conectar.');
+  if (!result.scope?.split(' ').includes(SCOPE)) throw new Error('Falta el permiso para tu calendario. Márcalo al conectar.');
   const saved = await table().upsert({ owner_id: owner, provider: PROVIDER, secret: await encryptModelKey(result.refresh_token, owner, PROVIDER) }, { onConflict: 'owner_id,provider' });
   if (saved.error) throw new Error(missing(saved.error.code) ? 'Falta ejecutar supabase/google_calendar.sql.' : 'No se pudo guardar la conexión.');
 }
@@ -103,8 +105,68 @@ export async function calendarContext(owner: string, timeZone: string, now = new
       timeMin: new Date(now.getTime() - 86_400_000).toISOString(), timeMax: new Date(now.getTime() + 30 * 86_400_000).toISOString(),
       singleEvents: 'true', orderBy: 'startTime', maxResults: '60', timeZone,
     });
-    const response = await fetch(`https://www.googleapis.com/calendar/v3/calendars/primary/events?${query}`, { headers: { Authorization: `Bearer ${access.access_token}` }, signal: AbortSignal.timeout(10_000) });
+    const response = await fetch(`${EVENTS}?${query}`, { headers: { Authorization: `Bearer ${access.access_token}` }, signal: AbortSignal.timeout(10_000) });
     if (!response.ok) return formatEvents(null, timeZone, now);
-    return formatEvents(((await response.json()) as { items?: CalendarEvent[] }).items ?? [], timeZone, now);
+    // Las conexiones antiguas son de solo lectura hasta que se vuelvan a autorizar.
+    const editable = !!access.scope?.split(' ').includes(SCOPE);
+    const agenda = formatEvents(((await response.json()) as { items?: CalendarEvent[] }).items ?? [], timeZone, now, editable);
+    return editable ? `${agenda}\n${CALENDAR_INSTRUCTIONS}` : agenda;
   } catch { return formatEvents(null, timeZone, now); }
+}
+
+const RECONNECT = 'Desconecta y vuelve a conectar Google Calendar en Plugins para permitir crear y editar.';
+
+async function accessFor(owner: string) {
+  const app = credentials();
+  const { secret } = await readSecret(owner);
+  if (!app || !secret) throw new Error('Google Calendar no está conectado.');
+  const access = await token({ client_id: app.id, client_secret: app.secret, grant_type: 'refresh_token', refresh_token: await decryptModelKey(secret, owner, PROVIDER) });
+  if (access.error === 'invalid_grant') { await forget(owner); throw new Error('La conexión venció. Vuelve a conectar Google Calendar en Plugins.'); }
+  if (!access.access_token) throw new Error('No se pudo acceder a Google Calendar.');
+  if (access.scope && !access.scope.split(' ').includes(SCOPE)) throw new Error(RECONNECT);
+  return access.access_token;
+}
+
+function request(accessToken: string, path: string, method = 'GET', body?: unknown) {
+  return fetch(`${EVENTS}${path}`, {
+    method, headers: { Authorization: `Bearer ${accessToken}`, ...(body ? { 'Content-Type': 'application/json' } : {}) },
+    ...(body ? { body: JSON.stringify(body) } : {}), signal: AbortSignal.timeout(10_000),
+  });
+}
+
+function failure(status: number) {
+  if (status === 403) return new Error(RECONNECT);
+  if (status === 404 || status === 410) return new Error('Ese evento ya no existe.');
+  return new Error('Google Calendar rechazó el cambio.');
+}
+
+/** Datos actuales del evento, para mostrar qué se va a editar. */
+export async function readEvent(owner: string, id: string) {
+  const response = await request(await accessFor(owner), `/${encodeURIComponent(id)}`);
+  if (!response.ok) throw failure(response.status);
+  const event = await response.json() as CalendarEvent;
+  return { title: event.summary ?? '(sin título)', start: event.start?.dateTime ?? event.start?.date ?? '' };
+}
+
+/** Solo se llama cuando el usuario confirma la tarjeta. */
+export async function applyCalendarAction(owner: string, action: CalendarAction, timeZone: string): Promise<{ status: 'created' | 'updated' | 'exists' }> {
+  const access = await accessFor(owner);
+  const body = eventBody(action, timeZone);
+  if (action.action === 'update') {
+    const response = await request(access, `/${encodeURIComponent(action.id!)}`, 'PATCH', body);
+    if (!response.ok) throw failure(response.status);
+    return { status: 'updated' };
+  }
+  // Id derivado del contenido: confirmar dos veces (o tras recargar) no duplica el evento.
+  const id = await sign(`gcal-event.${owner}.${JSON.stringify(body)}`);
+  const response = await request(access, '', 'POST', { ...body, id });
+  if (response.ok) return { status: 'created' };
+  if (response.status !== 409) throw failure(response.status);
+  const current = await request(access, `/${id}`);
+  if (!current.ok) throw failure(current.status);
+  if ((await current.json() as { status?: string }).status !== 'cancelled') return { status: 'exists' };
+  // Se había borrado desde Google: se recupera.
+  const restored = await request(access, `/${id}`, 'PATCH', { ...body, status: 'confirmed' });
+  if (!restored.ok) throw failure(restored.status);
+  return { status: 'created' };
 }

@@ -1,5 +1,6 @@
 import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { CalendarActionCard } from './calendar-action-card';
 
 // El texto de los mensajes (del usuario y del modelo) es contenido no confiable:
 // react-markdown no interpreta HTML crudo y descarta URLs peligrosas (javascript:, etc.).
@@ -12,6 +13,20 @@ const components: Components = {
   table: ({ node: _node, ...props }) => <div className="md-table"><table {...props} /></div>,
 };
 
-export function MessageMarkdown({ text }: { text: string }) {
-  return <div className="md"><ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>{text}</ReactMarkdown></div>;
+// Los bloques `calendar-event` se muestran como una tarjeta de confirmación.
+const withCalendar = (streaming: boolean): Components => ({
+  ...components,
+  pre: ({ node, ...props }) => {
+    const code = node?.children[0];
+    if (code?.type === 'element' && String(code.properties['className'] ?? '').includes('language-calendar-event')) {
+      const source = code.children.map(child => child.type === 'text' ? child.value : '').join('');
+      return <CalendarActionCard source={source} streaming={streaming} />;
+    }
+    return <pre {...props} />;
+  },
+});
+const settled = withCalendar(false), live = withCalendar(true);
+
+export function MessageMarkdown({ text, streaming = false }: { text: string; streaming?: boolean }) {
+  return <div className="md"><ReactMarkdown remarkPlugins={[remarkGfm]} components={streaming ? live : settled}>{text}</ReactMarkdown></div>;
 }
