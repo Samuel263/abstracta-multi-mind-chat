@@ -18,6 +18,7 @@ import { notificationState, requestNotificationPermission } from "@/lib/notifica
 import { AppTooltip } from "./app-tooltip";
 import { SidebarCards } from "./sidebar-cards";
 import { SearchStatus } from "./search-status";
+import { OPEN_PLUGINS_EVENT } from "./plugins-dialog";
 import { UserMessage } from "./user-message";
 import { useAttachments } from "./use-attachments";
 import { useVision } from "./use-vision";
@@ -135,7 +136,7 @@ function Sidebar(props: ChatProps) {
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style={{"color": "var(--ic-nav-1)"} as CSSProperties}><circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="1.8"></circle><path d="M12 8V12L14 14" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8"></path></svg>
       <span>{"Automations"}</span>
     </div>
-    <div className="nav-item sk-row">
+    <div className="nav-item sk-row" role="button" tabIndex={0} onClick={() => { window.dispatchEvent(new Event(OPEN_PLUGINS_EVENT)); closeSidebarOnMobile(); }} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); window.dispatchEvent(new Event(OPEN_PLUGINS_EVENT)); closeSidebarOnMobile(); } }}>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style={{"color": "var(--ic-nav-2)", "transform": "scaleY(-1)"} as CSSProperties}><path d="M3 6.5C3 5.56936 3 5.10404 3.12236 4.72746C3.36965 3.96636 3.96636 3.36965 4.72746 3.12236C5.10404 3 5.56936 3 6.5 3C7.43064 3 7.89596 3 8.27254 3.12236C9.03364 3.36965 9.63035 3.96636 9.87764 4.72746C10 5.10404 10 5.56936 10 6.5C10 7.43064 10 7.89596 9.87764 8.27254C9.63035 9.03364 9.03364 9.63035 8.27254 9.87764C7.89596 10 7.43064 10 6.5 10C5.56936 10 5.10404 10 4.72746 9.87764C3.96636 9.63035 3.36965 9.03364 3.12236 8.27254C3 7.89596 3 7.43064 3 6.5Z" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8"></path><path d="M3 17.5C3 16.5694 3 16.104 3.12236 15.7275C3.36965 14.9664 3.96636 14.3697 4.72746 14.1224C5.10404 14 5.56936 14 6.5 14C7.43064 14 7.89596 14 8.27254 14.1224C9.03364 14.3697 9.63035 14.9664 9.87764 15.7275C10 16.104 10 16.5694 10 17.5C10 18.4306 10 18.896 9.87764 19.2725C9.63035 20.0336 9.03364 20.6303 8.27254 20.8776C7.89596 21 7.43064 21 6.5 21C5.56936 21 5.10404 21 4.72746 20.8776C3.96636 20.6303 3.36965 20.0336 3.12236 19.2725C3 18.896 3 18.4306 3 17.5Z" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8"></path><path d="M14 17.5C14 16.5694 14 16.104 14.1224 15.7275C14.3697 14.9664 14.9664 14.3697 15.7275 14.1224C16.104 14 16.5694 14 17.5 14C18.4306 14 18.896 14 19.2725 14.1224C20.0336 14.3697 20.6303 14.9664 20.8776 15.7275C21 16.104 21 16.5694 21 17.5C21 18.4306 21 18.896 20.8776 19.2725C20.6303 20.0336 20.0336 20.6303 19.2725 20.8776C18.896 21 18.4306 21 17.5 21C16.5694 21 16.104 21 15.7275 20.8776C14.9664 20.6303 14.3697 20.0336 14.1224 19.2725C14 18.896 14 18.4306 14 17.5Z" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8"></path><path d="M17.5 3V10M21 6.5H14" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8"></path></svg>
       <span>{"Plugins"}</span>
     </div>

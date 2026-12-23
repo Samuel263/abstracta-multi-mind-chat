@@ -15,6 +15,8 @@ export const settingsSchema = z.object({
   notifyOnComplete: z.boolean().catch(false),
   notifyWhen: z.enum(['background', 'always']).catch('background'),
   seasonalTouches: z.boolean().catch(true),
+  /** Incluir la agenda en los chats, si Google Calendar está conectado. */
+  googleCalendar: z.boolean().catch(true),
 });
 export type Settings = z.infer<typeof settingsSchema>;
 export const DEFAULT_SETTINGS: Settings = settingsSchema.parse({});

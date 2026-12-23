@@ -39,6 +39,14 @@ export async function handleChatStream(request: Request): Promise<Response> {
   try { prepared = await prepareModelChat(auth.db, auth.userId, parsed.data); }
   catch (error) { return Response.json({ error: messageOf(error) }, { status: 400 }); }
 
+  // La agenda viaja solo al modelo: lo que se guarda es el mensaje original.
+  const last = prepared.messages.at(-1);
+  if (parsed.data.calendar && last) {
+    const { calendarContext } = await import('./google-calendar.server');
+    const agenda = await calendarContext(auth.userId, parsed.data.timeZone ?? 'UTC');
+    if (agenda) prepared.messages[prepared.messages.length - 1] = { ...last, content: `${agenda}\n\n${last.content}` };
+  }
+
   const encoder = new TextEncoder();
   let cancelled = false;
   request.signal?.addEventListener('abort', () => { cancelled = true; });

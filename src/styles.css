@@ -1095,3 +1095,7 @@
 .search-wave{position:absolute;inset:0;pointer-events:none;user-select:none;color:color-mix(in srgb,var(--muted),#000 55%);-webkit-mask:linear-gradient(100deg,transparent 35%,#000 50%,transparent 65%) 100% 0/300% 100% no-repeat;mask:linear-gradient(100deg,transparent 35%,#000 50%,transparent 65%) 100% 0/300% 100% no-repeat;animation:searchWave 1.8s linear infinite}
 @keyframes searchWave{from{-webkit-mask-position:100% 0;mask-position:100% 0}to{-webkit-mask-position:0 0;mask-position:0 0}}
 @media (prefers-reduced-motion:reduce){.search-wave{display:none}}
+
+/* Panel de plugins: el mismo marco de Settings, sin barra lateral. */
+.sp.sp-plugins{width:min(560px,calc(100vw - 24px));height:auto;max-height:calc(100dvh - 32px)}
+.sp-plugins .sp-body{padding:26px 24px}
