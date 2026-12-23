@@ -27,7 +27,20 @@ export const loadCalendarEvent = createServerFn({ method: 'POST' }).middleware([
   const { readEvent } = await import('./google-calendar.server');
   return readEvent(context.userId, data.id);
 });
-export const confirmCalendarAction = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(z.object({ action: calendarActionSchema, timeZone: z.string().min(1).max(60) })).handler(async ({ context, data }) => {
-  const { applyCalendarAction } = await import('./google-calendar.server');
-  return applyCalendarAction(context.userId, data.action, data.timeZone);
+export const confirmCalendarAction = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(z.object({ action: calendarActionSchema, timeZone: z.string().min(1).max(60), messageId: z.string().uuid().optional() })).handler(async ({ context, data }) => {
+  const { applyCalendarAction, saveCard } = await import('./google-calendar.server');
+  const result = await applyCalendarAction(context.userId, data.action, data.timeZone);
+  // El evento ya está guardado: un fallo al anotarlo no debe parecer un error.
+  if (data.messageId) await saveCard(context.userId, data.messageId, data.action, 'confirmed').catch(() => undefined);
+  return result;
+});
+const card = z.object({ messageId: z.string().uuid(), action: calendarActionSchema });
+export const loadCalendarCard = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(card).handler(async ({ context, data }) => {
+  const { readCard } = await import('./google-calendar.server');
+  return readCard(context.userId, data.messageId, data.action);
+});
+export const cancelCalendarCard = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(card).handler(async ({ context, data }) => {
+  const { saveCard } = await import('./google-calendar.server');
+  await saveCard(context.userId, data.messageId, data.action, 'cancelled');
+  return { status: 'cancelled' as const };
 });

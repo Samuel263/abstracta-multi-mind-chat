@@ -70,7 +70,10 @@ export async function finishCalendarAuth(owner: string, input: { code: string; s
   const result = await token({ client_id: app.id, client_secret: app.secret, code: input.code, redirect_uri: `${input.origin}/`, grant_type: 'authorization_code' });
   if (!result.ok || !result.refresh_token) throw new Error('Google no completó la conexión. Inténtalo de nuevo.');
   if (!result.scope?.split(' ').includes(SCOPE)) throw new Error('Falta el permiso para tu calendario. Márcalo al conectar.');
-  const saved = await table().upsert({ owner_id: owner, provider: PROVIDER, secret: await encryptModelKey(result.refresh_token, owner, PROVIDER) }, { onConflict: 'owner_id,provider' });
+  const row = { owner_id: owner, provider: PROVIDER, secret: await encryptModelKey(result.refresh_token, owner, PROVIDER) };
+  let saved = await table().upsert({ ...row, scopes: result.scope.split(' '), updated_at: new Date().toISOString() }, { onConflict: 'owner_id,provider' });
+  // Tabla creada con la versión anterior del SQL, sin columna de permisos.
+  if (saved.error?.code === 'PGRST204' || saved.error?.code === '42703') saved = await table().upsert(row, { onConflict: 'owner_id,provider' });
   if (saved.error) throw new Error(missing(saved.error.code) ? 'Falta ejecutar supabase/google_calendar.sql.' : 'No se pudo guardar la conexión.');
 }
 
@@ -169,4 +172,21 @@ export async function applyCalendarAction(owner: string, action: CalendarAction,
   const restored = await request(access, `/${id}`, 'PATCH', { ...body, status: 'confirmed' });
   if (!restored.ok) throw failure(restored.status);
   return { status: 'created' };
+}
+
+export type CardStatus = 'confirmed' | 'cancelled';
+const cards = () => (supabaseAdmin as unknown as SupabaseClient).from('calendar_card_actions');
+// Un mensaje puede traer varias tarjetas: cada una se identifica por su contenido.
+const cardKey = (action: CalendarAction) => sign(`gcal-card.${JSON.stringify(action)}`);
+
+export async function readCard(owner: string, messageId: string, action: CalendarAction): Promise<{ status: CardStatus | null }> {
+  const result = await cards().select('status').eq('owner_id', owner).eq('message_id', messageId).eq('card_key', await cardKey(action)).maybeSingle();
+  // Sin la tabla la tarjeta funciona igual, solo que no se recuerda.
+  return { status: (result.data as { status: CardStatus } | null)?.status ?? null };
+}
+
+export async function saveCard(owner: string, messageId: string, action: CalendarAction, status: CardStatus) {
+  const message = await (supabaseAdmin as unknown as SupabaseClient).from('messages').select('id').eq('id', messageId).eq('owner_id', owner).maybeSingle();
+  if (!message.data) return;
+  await cards().upsert({ message_id: messageId, card_key: await cardKey(action), owner_id: owner, status, action }, { onConflict: 'message_id,card_key' });
 }

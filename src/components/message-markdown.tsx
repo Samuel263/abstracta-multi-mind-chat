@@ -1,3 +1,4 @@
+import { createContext, useContext } from 'react';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { CalendarActionCard } from './calendar-action-card';
@@ -13,6 +14,10 @@ const components: Components = {
   table: ({ node: _node, ...props }) => <div className="md-table"><table {...props} /></div>,
 };
 
+const MessageId = createContext<string | undefined>(undefined);
+function Card({ source, streaming }: { source: string; streaming: boolean }) {
+  return <CalendarActionCard source={source} streaming={streaming} messageId={useContext(MessageId)} />;
+}
 // Los bloques `calendar-event` se muestran como una tarjeta de confirmación.
 const withCalendar = (streaming: boolean): Components => ({
   ...components,
@@ -20,13 +25,13 @@ const withCalendar = (streaming: boolean): Components => ({
     const code = node?.children[0];
     if (code?.type === 'element' && String(code.properties['className'] ?? '').includes('language-calendar-event')) {
       const source = code.children.map(child => child.type === 'text' ? child.value : '').join('');
-      return <CalendarActionCard source={source} streaming={streaming} />;
+      return <Card source={source} streaming={streaming} />;
     }
     return <pre {...props} />;
   },
 });
 const settled = withCalendar(false), live = withCalendar(true);
 
-export function MessageMarkdown({ text, streaming = false }: { text: string; streaming?: boolean }) {
-  return <div className="md"><ReactMarkdown remarkPlugins={[remarkGfm]} components={streaming ? live : settled}>{text}</ReactMarkdown></div>;
+export function MessageMarkdown({ text, streaming = false, messageId }: { text: string; streaming?: boolean; messageId?: string }) {
+  return <MessageId.Provider value={messageId}><div className="md"><ReactMarkdown remarkPlugins={[remarkGfm]} components={streaming ? live : settled}>{text}</ReactMarkdown></div></MessageId.Provider>;
 }

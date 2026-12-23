@@ -4,7 +4,8 @@ import { MessageMarkdown } from '@/components/message-markdown';
 import { eventBody, parseCalendarAction } from '@/lib/calendar-action';
 
 const confirm = vi.fn(async (_input: unknown) => ({ status: 'created' as const }));
-vi.mock('@/lib/google-calendar.functions', () => ({ confirmCalendarAction: (input: unknown) => confirm(input), loadCalendarEvent: vi.fn() }));
+const load = vi.fn(async (_input: unknown) => ({ status: 'cancelled' as const }));
+vi.mock('@/lib/google-calendar.functions', () => ({ confirmCalendarAction: (input: unknown) => confirm(input), loadCalendarEvent: vi.fn(), loadCalendarCard: (input: unknown) => load(input), cancelCalendarCard: vi.fn() }));
 afterEach(() => { cleanup(); confirm.mockClear(); });
 
 const block = (json: string) => `Listo:\n\n\`\`\`calendar-event\n${json}\n\`\`\``;
@@ -32,5 +33,10 @@ describe('acciones de calendario', () => {
   it('no permite confirmar mientras llega la respuesta', () => {
     render(<MessageMarkdown text={block(json)} streaming />);
     expect((screen.getByRole('button', { name: 'Confirmar' }) as HTMLButtonElement).disabled).toBe(true);
+  });
+  it('recuerda lo que se hizo con la tarjeta de un mensaje guardado', async () => {
+    render(<MessageMarkdown text={block(json)} messageId="11111111-1111-4111-8111-111111111111" />);
+    await waitFor(() => expect(screen.getByText('Cancelado.')).toBeTruthy());
+    expect(screen.queryByRole('button', { name: 'Confirmar' })).toBeNull();
   });
 });
