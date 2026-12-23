@@ -21,6 +21,7 @@ export const settingsSchema = z.object({
   gmail: z.boolean().catch(true),
   googleDrive: z.boolean().catch(true),
   googleDocs: z.boolean().catch(true),
+  googleSheets: z.boolean().catch(true),
 });
 export type Settings = z.infer<typeof settingsSchema>;
 export const DEFAULT_SETTINGS: Settings = settingsSchema.parse({});

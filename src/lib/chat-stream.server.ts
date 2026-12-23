@@ -3,6 +3,7 @@ import type { Database } from '@/integrations/supabase/types';
 import { chatStreamInputSchema } from './chat-stream';
 import { mentionsMail } from './gmail';
 import { mentionsDocs, mentionsDrive } from './google-files';
+import { mentionsSheets } from './google-sheets';
 import { prepareModelChat, saveModelChat } from './model-chat.server';
 import { ProviderError } from './model-gateway';
 import { streamWithFailover } from './model-failover';
@@ -48,6 +49,7 @@ export async function handleChatStream(request: Request): Promise<Response> {
   const recent = prepared.messages.slice(-4).map(message => message.content);
   const drive = parsed.data.drive && mentionsDrive(recent);
   const docs = parsed.data.docs && mentionsDocs(recent);
+  const sheets = parsed.data.sheets && mentionsSheets(recent);
   if (parsed.data.calendar && last) {
     const { calendarContext } = await import('./google-calendar.server');
     const agenda = await calendarContext(auth.userId, parsed.data.timeZone ?? 'UTC');
@@ -61,9 +63,9 @@ export async function handleChatStream(request: Request): Promise<Response> {
     if (emails) prepared.messages[prepared.messages.length - 1] = { ...current, content: `${emails}\n\n${current.content}` };
   }
 
-  if ((drive || docs) && last) {
-    const { driveContext, docsContext } = await import('./google-apps.server');
-    const blocks = await Promise.all([drive ? driveContext(auth.userId, last.content) : '', docs ? docsContext(auth.userId, last.content) : '']);
+  if ((drive || docs || sheets) && last) {
+    const { driveContext, docsContext, sheetsContext } = await import('./google-apps.server');
+    const blocks = await Promise.all([drive ? driveContext(auth.userId, last.content) : '', docs ? docsContext(auth.userId, last.content) : '', sheets ? sheetsContext(auth.userId, last.content) : '']);
     const files = blocks.filter(Boolean).join('\n\n');
     const message = prepared.messages.at(-1)!;
     if (files) prepared.messages[prepared.messages.length - 1] = { ...message, content: `${files}\n\n${message.content}` };

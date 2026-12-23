@@ -3,11 +3,13 @@ import { supabaseAdmin } from '@/integrations/supabase/client.server';
 import { decryptModelKey, encryptModelKey } from './model-credentials.server';
 import { credentials, sign, token } from './google-calendar.server';
 import { driveQuery, formatDoc, formatFiles, linkedDocId, type DriveFile, type GoogleDoc } from './google-files';
+import { SHEETS_INSTRUCTIONS, formatSheet, linkedSheet, sheetRange, type SheetAction } from './google-sheets';
 import { DOCS_INSTRUCTIONS, type DocAction } from './google-docs-action';
 
 export const APPS = {
   'google-drive': { name: 'Google Drive', prefix: 'gdrive', scope: 'https://www.googleapis.com/auth/drive.readonly' },
   'google-docs': { name: 'Google Docs', prefix: 'gdocs', scope: 'https://www.googleapis.com/auth/documents' },
+  'google-sheets': { name: 'Google Sheets', prefix: 'gsheets', scope: 'https://www.googleapis.com/auth/spreadsheets' },
 } as const;
 export type GoogleApp = keyof typeof APPS;
 
@@ -144,11 +146,10 @@ export async function readDocCard(owner: string, messageId: string, action: DocA
 }
 
 /** Anota la tarjeta una sola vez: la clave única impide repetir la acción. */
-async function claim(owner: string, messageId: string, action: DocAction, status: 'confirmed' | 'cancelled') {
+async function claim(owner: string, messageId: string, action: DocAction | SheetAction, status: 'confirmed' | 'cancelled', key: string) {
   const none = { duplicate: false, release: async () => {}, link: async (_url: string) => {} };
   const message = await admin().from('messages').select('id').eq('id', messageId).eq('owner_id', owner).maybeSingle();
   if (!message.data) return none;
-  const key = await cardKey(action);
   const result = await cards().insert({ message_id: messageId, card_key: key, owner_id: owner, status, action });
   if (result.error && missing(result.error.code)) return none;
   if (result.error && result.error.code !== '23505') throw new Error('No se pudo registrar la acción.');
@@ -161,13 +162,13 @@ async function claim(owner: string, messageId: string, action: DocAction, status
 }
 
 export async function cancelDoc(owner: string, messageId: string, action: DocAction) {
-  await claim(owner, messageId, action, 'cancelled');
+  await claim(owner, messageId, action, 'cancelled', await cardKey(action));
 }
 
 /** Solo se llama cuando el usuario confirma la tarjeta. */
 export async function applyDocAction(owner: string, action: DocAction, messageId?: string): Promise<{ status: 'done' | 'exists'; url?: string; warning?: string }> {
   const access = await accessFor(owner, 'google-docs');
-  const card = messageId ? await claim(owner, messageId, action, 'confirmed') : null;
+  const card = messageId ? await claim(owner, messageId, action, 'confirmed', await cardKey(action)) : null;
   if (card?.duplicate) return { status: 'exists' };
   let id: string;
   let warning: string | undefined;
@@ -187,6 +188,68 @@ export async function applyDocAction(owner: string, action: DocAction, messageId
     throw error;
   }
   const url = `https://docs.google.com/document/d/${id}/edit`;
+  await card?.link(url);
+  return { status: 'done', url, ...(warning ? { warning } : {}) };
+}
+
+const SHEETS = 'https://sheets.googleapis.com/v4/spreadsheets';
+interface Spreadsheet { spreadsheetId?: string; properties?: { title?: string }; sheets?: { properties?: { sheetId?: number; title?: string } }[] }
+const sheetInfo = async (access: string, id: string) => await (await call(access, `${SHEETS}/${id}?fields=spreadsheetId,properties.title,sheets.properties(sheetId,title)`)).json() as Spreadsheet;
+
+export async function sheetsContext(owner: string, text: string): Promise<string> {
+  const link = linkedSheet(text);
+  try {
+    if (!credentials() || !(await readSecret(owner, 'google-sheets')).secret) return '';
+    const access = await accessFor(owner, 'google-sheets');
+    if (!link) return SHEETS_INSTRUCTIONS;
+    const info = await sheetInfo(access, link.id);
+    const tabs = (info.sheets ?? []).map(item => item.properties ?? {});
+    const sheet = (tabs.find(tab => tab.sheetId === link.gid) ?? tabs[0])?.title ?? '';
+    const { values = [] } = await (await call(access, `${SHEETS}/${link.id}/values/${encodeURIComponent(sheetRange(sheet))}`)).json() as { values?: unknown[][] };
+    return `${formatSheet({ id: link.id, title: info.properties?.title ?? '(sin título)', sheet, tabs: tabs.map(tab => tab.title ?? ''), rows: values })}\n${SHEETS_INSTRUCTIONS}`;
+  } catch { return formatSheet(null); }
+}
+
+export async function sheetTitle(owner: string, id: string) {
+  const info = await sheetInfo(await accessFor(owner, 'google-sheets'), id);
+  return { title: info.properties?.title ?? '(sin título)' };
+}
+
+const sheetKey = (action: SheetAction) => sign(`gsheets-card.${JSON.stringify(action)}`);
+
+export async function readSheetCard(owner: string, messageId: string, action: SheetAction): Promise<DocCard> {
+  const result = await cards().select('status, action').eq('owner_id', owner).eq('message_id', messageId).eq('card_key', await sheetKey(action)).maybeSingle();
+  const row = result.data as { status: string; action: { url?: string } } | null;
+  return { status: !row ? null : row.status === 'cancelled' ? 'cancelled' : 'done', url: row?.action.url };
+}
+
+export async function cancelSheet(owner: string, messageId: string, action: SheetAction) {
+  await claim(owner, messageId, action, 'cancelled', await sheetKey(action));
+}
+
+/** Solo se llama cuando el usuario confirma la tarjeta. `RAW` impide que un texto se ejecute como fórmula. */
+export async function applySheetAction(owner: string, action: SheetAction, messageId?: string): Promise<{ status: 'done' | 'exists'; url?: string; warning?: string }> {
+  const access = await accessFor(owner, 'google-sheets');
+  const card = messageId ? await claim(owner, messageId, action, 'confirmed', await sheetKey(action)) : null;
+  if (card?.duplicate) return { status: 'exists' };
+  let id: string;
+  let warning: string | undefined;
+  try {
+    id = action.action === 'append' ? action.spreadsheetId
+      : (await (await call(access, SHEETS, { properties: { title: action.title } })).json() as { spreadsheetId: string }).spreadsheetId;
+    try {
+      const sheet = (action.action === 'append' && action.sheet) || (await sheetInfo(access, id)).sheets?.[0]?.properties?.title || '';
+      await call(access, `${SHEETS}/${id}/values/${encodeURIComponent(sheetRange(sheet))}:append?valueInputOption=RAW`, { values: action.rows });
+    } catch (error) {
+      if (action.action === 'append') throw error;
+      // La hoja ya existe: repetir crearía otra, así que se entrega con el aviso.
+      warning = 'La hoja se creó, pero quedó vacía.';
+    }
+  } catch (error) {
+    await card?.release();
+    throw error;
+  }
+  const url = `https://docs.google.com/spreadsheets/d/${id}/edit`;
   await card?.link(url);
   return { status: 'done', url, ...(warning ? { warning } : {}) };
 }

@@ -15,6 +15,7 @@ const PLUGINS = [
   { id: 'gmail', prefix: 'gmail.', name: 'Gmail', logo: '/plugins/gmail.svg', description: 'Deja que la IA lea tus correos y prepare respuestas', setting: 'gmail' },
   { id: 'google-drive', prefix: 'gdrive.', name: 'Google Drive', logo: '/plugins/google-drive.svg', description: 'Deja que la IA busque y lea tus archivos', setting: 'googleDrive' },
   { id: 'google-docs', prefix: 'gdocs.', name: 'Google Docs', logo: '/plugins/google-docs-2026.svg', description: 'Deja que la IA lea, cree y amplíe documentos', setting: 'googleDocs' },
+  { id: 'google-sheets', prefix: 'gsheets.', name: 'Google Sheets', logo: '/plugins/google-sheets-2026.svg', description: 'Deja que la IA lea, cree y amplíe hojas de cálculo', setting: 'googleSheets' },
 ] as const;
 type Plugin = (typeof PLUGINS)[number];
 const statusKey = (plugin: string, userId: string) => [plugin, userId];
@@ -74,15 +75,16 @@ export function PluginsPage({ userId }: { userId: string }) {
   const calendarLoad = useServerFn(loadCalendarStatus), calendarStart = useServerFn(startCalendarAuth), calendarRemove = useServerFn(removeCalendar);
   const gmailLoad = useServerFn(loadGmailStatus), gmailStart = useServerFn(startGmailAuth), gmailRemove = useServerFn(removeGmail);
   const appLoad = useServerFn(loadAppStatus), appStart = useServerFn(startAppAuth), appRemove = useServerFn(removeApp);
-  const appApi = (app: 'google-drive' | 'google-docs'): PluginApi => ({
+  const appApi = (app: 'google-drive' | 'google-docs' | 'google-sheets'): PluginApi => ({
     load: () => appLoad({ data: { app } }), start: origin => appStart({ data: { app, origin } }), remove: () => appRemove({ data: { app } }),
   });
   const calendar = usePlugin(PLUGINS[0], userId, { load: () => calendarLoad(), start: origin => calendarStart({ data: { origin } }), remove: () => calendarRemove() });
   const gmail = usePlugin(PLUGINS[1], userId, { load: () => gmailLoad(), start: origin => gmailStart({ data: { origin } }), remove: () => gmailRemove() });
   const drive = usePlugin(PLUGINS[2], userId, appApi('google-drive'));
   const docs = usePlugin(PLUGINS[3], userId, appApi('google-docs'));
+  const sheets = usePlugin(PLUGINS[4], userId, appApi('google-sheets'));
   const needle = query.trim().toLowerCase();
-  const found = [calendar, gmail, drive, docs].filter(({ plugin }) => `${plugin.name} ${plugin.description}`.toLowerCase().includes(needle));
+  const found = [calendar, gmail, drive, docs, sheets].filter(({ plugin }) => `${plugin.name} ${plugin.description}`.toLowerCase().includes(needle));
   const problems = [...new Set(found.map(item => item.problem).filter(Boolean))];
 
   const row = ({ plugin, data, connected, problem, connect, disconnect }: (typeof found)[number]) => (

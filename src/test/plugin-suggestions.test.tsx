@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ChatInterface } from '@/components/chat-interface';
 import { mentionsMail } from '@/lib/gmail';
 import { mentionsDocs, mentionsDrive } from '@/lib/google-files';
+import { mentionsSheets, parseSheetAction, linkedSheet } from '@/lib/google-sheets';
 import { PLUGIN_SUGGESTIONS, pickPluginSuggestions } from '@/lib/plugin-suggestions';
 
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
@@ -14,6 +15,13 @@ describe('sugerencias de plugins', () => {
     for (const item of PLUGIN_SUGGESTIONS.gmail) expect(mentionsMail([item.prompt])).toBe(true);
     for (const item of PLUGIN_SUGGESTIONS['google-drive']) expect(mentionsDrive([item.prompt])).toBe(true);
     for (const item of PLUGIN_SUGGESTIONS['google-docs']) expect(mentionsDocs([item.prompt])).toBe(true);
+  });
+  it('Sheets reconoce sus sugerencias, enlaces y acciones', () => {
+    for (const item of PLUGIN_SUGGESTIONS['google-sheets']) expect(mentionsSheets([item.prompt])).toBe(true);
+    const id = 'a'.repeat(30);
+    expect(linkedSheet(`https://docs.google.com/spreadsheets/d/${id}/edit#gid=42`)).toEqual({ id, gid: 42 });
+    expect(parseSheetAction('{"action":"create","title":"T","rows":[["a",1]]}')).not.toBeNull();
+    expect(parseSheetAction('{"action":"create","title":"T","rows":[]}')).toBeNull();
   });
   it('solo aparecen con 3 o más, de plugins distintos', () => {
     expect(pickPluginSuggestions(['gmail', 'google-docs'])).toBeNull();

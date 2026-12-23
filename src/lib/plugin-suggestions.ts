@@ -34,6 +34,14 @@ export const PLUGIN_SUGGESTIONS = {
     ['Resumir un documento', 'Quiero resumir un documento. Pídeme el enlace de Google Docs.'],
     ['Currículum en Docs', 'Ayúdame a crear mi currículum en Google Docs. Pregúntame mi experiencia.'],
   ]),
+  'google-sheets': list([
+    ['Crear una planilla', 'Quiero crear una planilla en Google Sheets. Pregúntame para qué es.'],
+    ['Presupuesto mensual', 'Crea en Google Sheets una planilla de presupuesto mensual.'],
+    ['Registro de gastos', 'Crea en Google Sheets un registro de gastos con sus categorías.'],
+    ['Analizar una hoja', 'Quiero analizar una hoja de cálculo. Pídeme el enlace de Google Sheets.'],
+    ['Agregar filas', 'Quiero agregar filas a una planilla. Pídeme el enlace de Google Sheets y los datos.'],
+    ['Calendario de tareas', 'Crea en Google Sheets una planilla de tareas con responsables y fechas.'],
+  ]),
 };
 export type PluginId = keyof typeof PLUGIN_SUGGESTIONS;
 
@@ -44,6 +52,6 @@ export function pickPluginSuggestions(active: readonly PluginId[], random: () =>
   return Array.from({ length: 3 }, () => {
     const plugin = pool.splice(Math.floor(random() * pool.length), 1)[0]!;
     const options = PLUGIN_SUGGESTIONS[plugin];
-    return { ...options[Math.floor(random() * options.length)]!, logo: `/plugins/${plugin === 'google-docs' ? 'google-docs-2026' : plugin}.svg` };
+    return { ...options[Math.floor(random() * options.length)]!, logo: `/plugins/${plugin === 'google-docs' || plugin === 'google-sheets' ? `${plugin}-2026` : plugin}.svg` };
   });
 }

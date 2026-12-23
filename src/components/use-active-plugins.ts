@@ -15,6 +15,7 @@ export function useActivePlugins(userId: string): PluginId[] | null {
     { id: 'gmail', on: settings.gmail, load: () => gmail() },
     { id: 'google-drive', on: settings.googleDrive, load: () => app({ data: { app: 'google-drive' } }) },
     { id: 'google-docs', on: settings.googleDocs, load: () => app({ data: { app: 'google-docs' } }) },
+    { id: 'google-sheets', on: settings.googleSheets, load: () => app({ data: { app: 'google-sheets' } }) },
   ] as const;
   // Mismas claves que la página de plugins: conectar o desconectar actualiza el inicio.
   const results = useQueries({ queries: plugins.map(plugin => ({ queryKey: [plugin.id, userId], queryFn: plugin.load, enabled: !!userId, retry: false })) });
