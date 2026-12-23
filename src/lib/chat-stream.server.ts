@@ -2,6 +2,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/integrations/supabase/types';
 import { chatStreamInputSchema } from './chat-stream';
 import { mentionsMail } from './gmail';
+import { mentionsGrokipedia } from './grokipedia';
 import { mentionsDocs, mentionsDrive } from './google-files';
 import { mentionsSheets } from './google-sheets';
 import { prepareModelChat, saveModelChat } from './model-chat.server';
@@ -50,6 +51,9 @@ export async function handleChatStream(request: Request): Promise<Response> {
   const drive = parsed.data.drive && mentionsDrive(recent);
   const docs = parsed.data.docs && mentionsDocs(recent);
   const sheets = parsed.data.sheets && mentionsSheets(recent);
+  // También vale la respuesta a «¿sobre qué tema?» tras pedir Grokipedia.
+  const asked = prepared.messages.filter(message => message.role === 'user').slice(-2).map(message => message.content);
+  const grok = parsed.data.grokipedia && asked.some(mentionsGrokipedia);
   if (parsed.data.calendar && last) {
     const { calendarContext } = await import('./google-calendar.server');
     const agenda = await calendarContext(auth.userId, parsed.data.timeZone ?? 'UTC');
@@ -69,6 +73,13 @@ export async function handleChatStream(request: Request): Promise<Response> {
     const files = blocks.filter(Boolean).join('\n\n');
     const message = prepared.messages.at(-1)!;
     if (files) prepared.messages[prepared.messages.length - 1] = { ...message, content: `${files}\n\n${message.content}` };
+  }
+
+  const newest = prepared.messages.at(-1);
+  if (grok && newest && last) {
+    const { grokipediaContext } = await import('./grokipedia.server');
+    const articles = await grokipediaContext(last.content);
+    if (articles) prepared.messages[prepared.messages.length - 1] = { ...newest, content: `${articles}\n\n${newest.content}` };
   }
 
   const encoder = new TextEncoder();

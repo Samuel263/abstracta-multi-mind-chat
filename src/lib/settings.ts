@@ -22,6 +22,8 @@ export const settingsSchema = z.object({
   googleDrive: z.boolean().catch(true),
   googleDocs: z.boolean().catch(true),
   googleSheets: z.boolean().catch(true),
+  /** Consultar Grokipedia cuando el mensaje la nombra. No necesita cuenta: se activa en Plugins. */
+  grokipedia: z.boolean().catch(false),
 });
 export type Settings = z.infer<typeof settingsSchema>;
 export const DEFAULT_SETTINGS: Settings = settingsSchema.parse({});

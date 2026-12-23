@@ -20,5 +20,7 @@ export function useActivePlugins(userId: string): PluginId[] | null {
   // Mismas claves que la página de plugins: conectar o desconectar actualiza el inicio.
   const results = useQueries({ queries: plugins.map(plugin => ({ queryKey: [plugin.id, userId], queryFn: plugin.load, enabled: !!userId, retry: false })) });
   if (results.some(result => result.isPending)) return null;
-  return plugins.filter((plugin, index) => plugin.on && results[index]?.data?.configured && results[index]?.data?.connected).map(plugin => plugin.id);
+  const connected: PluginId[] = plugins.filter((plugin, index) => plugin.on && results[index]?.data?.configured && results[index]?.data?.connected).map(plugin => plugin.id);
+  // Grokipedia no tiene cuenta: basta con haberla activado.
+  return settings.grokipedia ? [...connected, 'grokipedia'] : connected;
 }

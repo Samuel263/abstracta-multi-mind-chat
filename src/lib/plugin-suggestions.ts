@@ -42,6 +42,14 @@ export const PLUGIN_SUGGESTIONS = {
     ['Agregar filas', 'Quiero agregar filas a una planilla. Pídeme el enlace de Google Sheets y los datos.'],
     ['Calendario de tareas', 'Crea en Google Sheets una planilla de tareas con responsables y fechas.'],
   ]),
+  grokipedia: list([
+    ['Agujeros negros', 'Resume qué dice Grokipedia sobre "agujeros negros".'],
+    ['Inteligencia artificial', 'Explícame qué dice Grokipedia sobre "artificial intelligence".'],
+    ['Exploración de Marte', 'Resume lo que cuenta Grokipedia sobre "Mars exploration".'],
+    ['Imperio romano', 'Cuéntame lo principal del "Roman Empire" según Grokipedia.'],
+    ['Computación cuántica', 'Explícame la "quantum computing" usando Grokipedia.'],
+    ['Buscar un tema', 'Quiero buscar un tema en Grokipedia. Pregúntame cuál.'],
+  ]),
 };
 export type PluginId = keyof typeof PLUGIN_SUGGESTIONS;
 
