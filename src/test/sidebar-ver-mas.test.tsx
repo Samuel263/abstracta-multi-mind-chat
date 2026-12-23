@@ -6,7 +6,7 @@ const isRow = (node: Element) => node.classList.contains('chats-item');
 
 beforeEach(() => {
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
-  // jsdom no calcula tamaños: se simulan filas de 31 px separadas por el margen --spread.
+  // jsdom no calcula tamaños: se simulan filas de 31 px una debajo de otra.
   Object.defineProperties(HTMLElement.prototype, {
     clientHeight: { configurable: true, get(this: HTMLElement) { return this.classList.contains('sb-scroll') ? 401 : 0; } },
     offsetHeight: { configurable: true, get(this: HTMLElement) { return isRow(this) ? 31 : 0; } },
@@ -14,8 +14,7 @@ beforeEach(() => {
       configurable: true,
       get(this: HTMLElement) {
         if (!isRow(this)) return 0;
-        const spread = parseFloat(this.parentElement!.style.getPropertyValue('--spread')) || 0;
-        return Math.round([...this.parentElement!.children].filter(isRow).indexOf(this) * (31 + spread));
+        return Math.round([...this.parentElement!.children].filter(isRow).indexOf(this) * 31);
       },
     },
   });
