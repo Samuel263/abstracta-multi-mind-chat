@@ -1135,3 +1135,14 @@
 .cal-actions button{font:inherit;padding:7px 14px;border-radius:999px;border:1px solid color-mix(in srgb,currentColor 18%,transparent);background:transparent;color:inherit;cursor:pointer}
 .cal-actions .cal-ok{background:#3186ff;border-color:#3186ff;color:#fff}
 .cal-actions button:disabled{opacity:.5;cursor:default}
+
+/* Puntos de navegación: uno por respuesta de la IA. Usan --text, así el activo aclara en oscuro y oscurece en claro. */
+.chat-dots{position:absolute;left:6px;top:50%;translate:0 -50%;z-index:5;display:flex;flex-direction:column;align-items:center;max-height:min(46%,320px);overflow:hidden;scroll-behavior:smooth}
+.chat-dot{flex:none;width:18px;height:13px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer}
+.chat-dot::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--text);opacity:.2;transition:opacity .28s ease,scale .32s cubic-bezier(.34,1.4,.64,1)}
+.chat-dot:hover::before{opacity:.55;scale:1.25}
+.chat-dot[aria-current]::before{opacity:.9;scale:1.15}
+.chat-dot:focus-visible{outline:1px solid var(--text);outline-offset:-1px;border-radius:6px}
+.view-home .chat-dots,.is-loading-main .chat-dots{display:none}
+@media (max-width:820px){.chat-dots{left:0}.chat-dot{width:14px}.chat-dot::before{width:5px;height:5px}}
+@media (prefers-reduced-motion:reduce){.chat-dots{scroll-behavior:auto}.chat-dot::before{transition:none}}

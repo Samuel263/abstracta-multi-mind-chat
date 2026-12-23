@@ -19,6 +19,7 @@ import { notificationState, requestNotificationPermission } from "@/lib/notifica
 import { AppTooltip } from "./app-tooltip";
 import { SidebarCards } from "./sidebar-cards";
 import { SearchStatus } from "./search-status";
+import { ChatDots } from "./chat-dots";
 import { UserMessage } from "./user-message";
 import { useAttachments } from "./use-attachments";
 import { useVision } from "./use-vision";
@@ -192,7 +193,7 @@ function Sidebar(props: ChatProps) {
 
 function StreamingMessage({ text }: { text: string }) {
   // El markdown se aplica sobre el texto parcial mientras llega; react-markdown tolera bloques sin cerrar.
-  return <div className="msg streaming-msg"><div className="real streaming-text"><MessageMarkdown text={text} streaming /></div></div>;
+  return <div className="msg streaming-msg" data-ai=""><div className="real streaming-text"><MessageMarkdown text={text} streaming /></div></div>;
 }
 
 const NO_SUGGESTIONS: ChatSuggestion[] = [];
@@ -269,6 +270,9 @@ function MainPanel(props: ChatProps & { homeResetKey: number }) {
     // Mientras llega una respuesta se salta directo: una animación se quedaría corta.
     box.scrollTo({ top: box.scrollHeight, behavior: props.pending ? 'auto' : 'smooth' });
   }
+  // Un punto por respuesta, incluida la que está llegando.
+  const replies = (props.messages ?? []).filter(message => message.role !== 'user').map(message => ({ id: message.id, text: message.content }));
+  if (props.streamingText) replies.push({ id: 'streaming', text: props.streamingText });
   return (<main className="main" {...attachments.dropHandlers}>
     {attachments.dragging && <div className="drop-zone">{noVision || 'Suelta las imágenes aquí'}</div>}
     <div className="home">
@@ -279,7 +283,7 @@ function MainPanel(props: ChatProps & { homeResetKey: number }) {
       <h1 className="home-title" id="homeTitle"></h1>
     </div>
     <div className="scroll" id="scroll" ref={scrollRef} onScroll={trackScroll}><div className="col">
-      {(props.messages ?? []).map(message => <div key={message.id} className={message.role === 'user' ? 'bubble' : 'msg'}><div className="real">{message.role === 'user' ? <UserMessage content={message.content} /> : <><Thoughts text={message.thinking || (props.activeId ? loadThoughts(props.activeId, message.content) : '')} seconds={(props.activeId ? loadThoughtSeconds(props.activeId, message.content) : 0) || message.thinkingSeconds} /><MessageMarkdown text={message.content} messageId={message.id} /></>}</div></div>)}
+      {(props.messages ?? []).map(message => <div key={message.id} className={message.role === 'user' ? 'bubble' : 'msg'} {...(message.role === 'user' ? {} : { 'data-ai': '' })}><div className="real">{message.role === 'user' ? <UserMessage content={message.content} /> : <><Thoughts text={message.thinking || (props.activeId ? loadThoughts(props.activeId, message.content) : '')} seconds={(props.activeId ? loadThoughtSeconds(props.activeId, message.content) : 0) || message.thinkingSeconds} /><MessageMarkdown text={message.content} messageId={message.id} /></>}</div></div>)}
       {props.pendingText && <div className="bubble"><div className="real"><UserMessage content={props.pendingText} /></div></div>}
       {props.notice && <div role="status" className="msg fallback-notice"><div className="real">{props.notice}</div></div>}
       {props.thinking && <div className="msg"><div className="real"><Thoughts text={props.thinking} live={!props.streamingText} seconds={props.thinkingSeconds} /></div></div>}
@@ -288,6 +292,7 @@ function MainPanel(props: ChatProps & { homeResetKey: number }) {
       {props.pending && props.searching == null && !props.streamingText && !props.thinking && <div role="status" className="msg"><div className="real thoughts">Pensando…</div></div>}
       {props.hasMoreMessages && <button className="auth-text-button" onClick={props.onMoreMessages}>Más mensajes</button>}
     </div></div>
+    <ChatDots box={scrollRef} replies={replies} />
     <button className={`to-end${awayFromEnd ? ' show' : ''}${suggestions.length ? ' has-chips' : ''}`} aria-hidden={!awayFromEnd} tabIndex={awayFromEnd ? 0 : -1} type="button" aria-label="Ir al final del chat" onClick={scrollToEnd}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v14" /><path d="m6 13 6 6 6-6" /></svg></button>
 
     <div className={`cw${attachments.images.length ? ' has-attachments' : ''}`} data-notify={notifying ? 'on' : undefined}>
