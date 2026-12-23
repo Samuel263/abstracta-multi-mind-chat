@@ -35,14 +35,6 @@ export function useCalendarReturn(userId: string, openPlugins: () => void) {
   }, [userId]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
-const CalendarIcon = () => (
-  <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
-    <rect x="3" y="4" width="22" height="21" rx="5" fill="#fff" stroke="#3b74e8" strokeWidth="1.8" />
-    <path d="M3 11V9a5 5 0 0 1 5-5h12a5 5 0 0 1 5 5v2Z" fill="#3b74e8" />
-    <g fill="#3b74e8"><circle cx="9" cy="16" r="1.6" /><circle cx="14" cy="16" r="1.6" /><circle cx="19" cy="16" r="1.6" /><circle cx="9" cy="20.5" r="1.6" /><circle cx="14" cy="20.5" r="1.6" /></g>
-  </svg>
-);
-
 const PLUGIN = { name: 'Google Calendar', description: 'Deja que la IA lea tus eventos y tu agenda', by: 'Conector · De Abstract' };
 const TABS = ['Todo', 'Conectores'] as const;
 
@@ -65,7 +57,8 @@ export function PluginsPage({ userId }: { userId: string }) {
 
   const row = (
     <div className="pl-row">
-      <CalendarIcon />
+      {/* Logo oficial de Google Calendar (paquete @iconify-json/logos). */}
+      <img src="/plugins/google-calendar.svg" width="28" height="28" alt="" />
       <div className="pl-txt">
         <strong>{PLUGIN.name}</strong>
         <span>{PLUGIN.description}</span>
