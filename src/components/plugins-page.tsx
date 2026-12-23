@@ -9,6 +9,7 @@ import { completeCalendarAuth, loadCalendarStatus, removeCalendar, startCalendar
 import { settingsStore } from '@/lib/settings-store';
 import { alerts } from '@/lib/toast';
 import { useSettings } from './settings-dialog';
+import { McpServers } from './mcp-servers';
 
 const PLUGINS = [
   { id: 'google-calendar', prefix: 'gcal.', name: 'Google Calendar', logo: '/plugins/google-calendar.svg', description: 'Deja que la IA lea, cree y edite tus eventos', setting: 'googleCalendar' },
@@ -66,7 +67,7 @@ function usePlugin(plugin: Plugin, userId: string, api: PluginApi) {
   return { plugin, data, connected: !!data?.connected, problem, connect, disconnect };
 }
 
-const TABS = ['Todo', 'Conectores'] as const;
+const TABS = ['Todo', 'Conectores', 'MCP'] as const;
 
 export function PluginsPage({ userId }: { userId: string }) {
   const [query, setQuery] = useState('');
@@ -123,10 +124,13 @@ export function PluginsPage({ userId }: { userId: string }) {
             {TABS.map(item => <button key={item} type="button" aria-pressed={tab === item} onClick={() => setTab(item)}>{item}</button>)}
           </div>
         </div>
+        {tab !== 'MCP' && <>
         {mine.length > 0 && <><h2>Tus plugins</h2><div className="pl-list">{mine.map(row)}</div></>}
         {others.length > 0 && <><h2>Plugins populares</h2><div className="pl-grid">{others.map(row)}</div></>}
         {problems.map(problem => <p key={problem} className="pl-problem" role="alert">{problem}</p>)}
         {found.length === 0 && <p className="pl-problem">Ningún plugin coincide con tu búsqueda.</p>}
+        </>}
+        {tab !== 'Conectores' && <McpServers userId={userId} />}
       </div>
     </section>
   );

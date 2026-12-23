@@ -3,6 +3,7 @@ import { initializeInterface } from "./chat-interactions";
 import { SlidingTitle, measureTitle } from "./sliding-title";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { pickSuggestions } from "@/lib/home-suggestions";
+import { SendToChat } from "./mcp-call-card";
 import { pickPluginSuggestions, type PluginId } from "@/lib/plugin-suggestions";
 import { DotLoader } from "./dot-loader";
 import { MessageMarkdown } from "./message-markdown";
@@ -279,7 +280,9 @@ function MainPanel(props: ChatProps & { homeResetKey: number }) {
       <h1 className="home-title" id="homeTitle"></h1>
     </div>
     <div className="scroll" id="scroll" ref={scrollRef} onScroll={trackScroll}><div className="col">
+      <SendToChat.Provider value={text => void send(text)}>
       {(props.messages ?? []).map(message => <div key={message.id} className={message.role === 'user' ? 'bubble' : 'msg'}><div className="real">{message.role === 'user' ? <UserMessage content={message.content} /> : <><Thoughts text={message.thinking || (props.activeId ? loadThoughts(props.activeId, message.content) : '')} seconds={(props.activeId ? loadThoughtSeconds(props.activeId, message.content) : 0) || message.thinkingSeconds} /><MessageMarkdown text={message.content} messageId={message.id} /></>}</div></div>)}
+      </SendToChat.Provider>
       {props.pendingText && <div className="bubble"><div className="real"><UserMessage content={props.pendingText} /></div></div>}
       {props.notice && <div role="status" className="msg fallback-notice"><div className="real">{props.notice}</div></div>}
       {props.thinking && <div className="msg"><div className="real"><Thoughts text={props.thinking} live={!props.streamingText} seconds={props.thinkingSeconds} /></div></div>}

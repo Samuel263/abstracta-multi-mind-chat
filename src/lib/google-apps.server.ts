@@ -68,7 +68,7 @@ async function forget(owner: string, app: GoogleApp) {
 export async function disconnectApp(owner: string, app: GoogleApp) {
   const { secret } = await readSecret(owner, app);
   // Revocar anula todos los permisos de la app en Google: solo si no queda otro conector.
-  if (secret && !(await table().select('provider').eq('owner_id', owner).neq('provider', app).limit(1).maybeSingle()).data) {
+  if (secret && !(await table().select('provider').eq('owner_id', owner).neq('provider', app).not('provider', 'like', 'mcp:%').limit(1).maybeSingle()).data) {
     try {
       const refresh = await decryptModelKey(secret, owner, app);
       await fetch('https://oauth2.googleapis.com/revoke', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ token: refresh }), signal: AbortSignal.timeout(5_000) });

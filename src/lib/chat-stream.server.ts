@@ -71,6 +71,13 @@ export async function handleChatStream(request: Request): Promise<Response> {
     if (files) prepared.messages[prepared.messages.length - 1] = { ...message, content: `${files}\n\n${message.content}` };
   }
 
+  const withTools = prepared.messages.at(-1);
+  if (withTools) {
+    const { mcpContext } = await import('./mcp.server');
+    const tools = await mcpContext(auth.userId);
+    if (tools) prepared.messages[prepared.messages.length - 1] = { ...withTools, content: `${tools}\n\n${withTools.content}` };
+  }
+
   const encoder = new TextEncoder();
   let cancelled = false;
   request.signal?.addEventListener('abort', () => { cancelled = true; });
