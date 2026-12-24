@@ -167,7 +167,7 @@ export function PluginsPage({ userId }: { userId: string }) {
               {TABS.map(item => <button key={item} type="button" aria-pressed={tab === item} onClick={() => setTab(item)}>{t(item)}</button>)}
             </div>
           </div>
-          {mine.length > 0 && <><h2>{t("Tus plugins")}</h2><div className="pl-list">{mine.map(row)}</div></>}
+          {mine.length > 0 && <><h2>{t(tab === 'Datasets' ? 'Tus datasets' : 'Tus plugins')}</h2><div className="pl-list">{mine.map(row)}</div></>}
           {others.length > 0 && <><h2>{t("Plugins populares")}</h2><div className="pl-grid">{others.map(row)}</div></>}
           {datasets.length > 0 && <><h2>{t("Datasets")}</h2><div className="pl-grid">{datasets.map(row)}</div></>}
           {problems.map(problem => <p key={problem} className="pl-problem" role="alert">{t(problem)}</p>)}
