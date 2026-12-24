@@ -3,6 +3,7 @@ export const ROWS = `
 Elige tu idioma|Choose your language|Escolha seu idioma|Choisissez votre langue|Scegli la tua lingua|Wähle deine Sprache
 Buscar idiomas|Search languages|Buscar idiomas|Rechercher une langue|Cerca lingue|Sprachen suchen
 Idioma|Language|Idioma|Langue|Lingua|Sprache
+Ningún idioma coincide con tu búsqueda.|No language matches your search.|Nenhum idioma corresponde à busca.|Aucune langue ne correspond.|Nessuna lingua corrisponde.|Keine Sprache gefunden.
 Cerrar|Close|Fechar|Fermer|Chiudi|Schließen
 Ajustes|Settings|Configurações|Paramètres|Impostazioni|Einstellungen
 Cerrar sesión|Sign out|Sair|Se déconnecter|Esci|Abmelden

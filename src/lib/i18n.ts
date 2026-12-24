@@ -2,12 +2,12 @@ import { useSyncExternalStore } from 'react';
 import { ROWS } from './i18n-dictionary';
 
 export const LANGUAGES = [
-  { id: 'es', name: 'Español', english: 'Spanish' },
-  { id: 'en', name: 'English', english: 'English' },
-  { id: 'pt', name: 'Português', english: 'Portuguese' },
-  { id: 'fr', name: 'Français', english: 'French' },
-  { id: 'it', name: 'Italiano', english: 'Italian' },
-  { id: 'de', name: 'Deutsch', english: 'German' },
+  { id: 'es', name: 'Español (Latinoamérica)', english: 'Spanish (Latin America)' },
+  { id: 'en', name: 'English (United States)', english: 'English (United States)' },
+  { id: 'pt', name: 'Português (Brasil)', english: 'Portuguese (Brazil)' },
+  { id: 'fr', name: 'Français (France)', english: 'French (France)' },
+  { id: 'it', name: 'Italiano (Italia)', english: 'Italian (Italy)' },
+  { id: 'de', name: 'Deutsch (Deutschland)', english: 'German (Germany)' },
 ] as const;
 export type Lang = (typeof LANGUAGES)[number]['id'];
 
