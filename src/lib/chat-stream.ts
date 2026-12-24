@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { DATASET_IDS } from './datasets';
 import { parseContent } from './attachments';
 
 export const chatStreamInputSchema = z.object({
@@ -20,6 +21,7 @@ export const chatStreamInputSchema = z.object({
   slides: z.boolean().optional(),
   grokipedia: z.boolean().optional(),
   wikipedia: z.boolean().optional(),
+  datasets: z.array(z.enum(DATASET_IDS)).max(DATASET_IDS.length).optional(),
   timeZone: z.string().max(60).optional(),
   // El usuario respondió un permiso: el modelo termina ese mismo mensaje.
   resume: z.object({ messageId: z.string().uuid().nullable(), fallback: z.string().min(1).max(2000), links: z.array(z.string().url().max(500)).max(10) }).optional(),
@@ -84,7 +86,7 @@ export async function streamModelMessage(input: z.infer<typeof chatStreamInputSc
     method: 'POST',
     ...(input.signal ? { signal: input.signal } : {}),
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${input.accessToken}` },
-    body: JSON.stringify({ conversationId: input.conversationId, text: input.text, modelId: input.modelId, ...(input.failover === undefined ? {} : { failover: input.failover }), ...(input.skipFallback?.length ? { skipFallback: input.skipFallback } : {}), ...(input.vision === false ? { vision: false } : {}), ...(input.web ? { web: true } : {}), ...(input.reasoning ? { reasoning: true } : {}), ...(input.calendar ? { calendar: true, timeZone: input.timeZone } : {}), ...(input.gmail ? { gmail: true } : {}), ...(input.drive ? { drive: true } : {}), ...(input.docs ? { docs: true } : {}), ...(input.sheets ? { sheets: true } : {}), ...(input.slides ? { slides: true } : {}), ...(input.grokipedia ? { grokipedia: true } : {}), ...(input.wikipedia ? { wikipedia: true } : {}), ...(input.resume ? { resume: input.resume } : {}), ...(input.temporary ? { temporary: true, history: input.history ?? [] } : {}) }),
+    body: JSON.stringify({ conversationId: input.conversationId, text: input.text, modelId: input.modelId, ...(input.failover === undefined ? {} : { failover: input.failover }), ...(input.skipFallback?.length ? { skipFallback: input.skipFallback } : {}), ...(input.vision === false ? { vision: false } : {}), ...(input.web ? { web: true } : {}), ...(input.reasoning ? { reasoning: true } : {}), ...(input.calendar ? { calendar: true, timeZone: input.timeZone } : {}), ...(input.gmail ? { gmail: true } : {}), ...(input.drive ? { drive: true } : {}), ...(input.docs ? { docs: true } : {}), ...(input.sheets ? { sheets: true } : {}), ...(input.slides ? { slides: true } : {}), ...(input.grokipedia ? { grokipedia: true } : {}), ...(input.wikipedia ? { wikipedia: true } : {}), ...(input.datasets?.length ? { datasets: input.datasets } : {}), ...(input.resume ? { resume: input.resume } : {}), ...(input.temporary ? { temporary: true, history: input.history ?? [] } : {}) }),
   });
   if (!response.ok) {
     const body = await response.json().catch(() => undefined) as { error?: unknown } | undefined;

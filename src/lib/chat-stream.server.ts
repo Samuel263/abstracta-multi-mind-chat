@@ -1,6 +1,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/integrations/supabase/types';
 import { chatStreamInputSchema } from './chat-stream';
+import { DATASETS } from './datasets';
 import { mentionsMail } from './gmail';
 import { mentionsGrokipedia } from './grokipedia';
 import { mentionsDocs, mentionsDrive } from './google-files';
@@ -59,6 +60,7 @@ export async function handleChatStream(request: Request): Promise<Response> {
   const asked = prepared.messages.filter(message => message.role === 'user').slice(-2).map(message => message.content);
   const grok = parsed.data.grokipedia && asked.some(mentionsGrokipedia);
   const wiki = parsed.data.wikipedia && asked.some(mentionsWikipedia);
+  const datasets = (parsed.data.datasets ?? []).filter(id => asked.some(text => DATASETS[id].mention.test(text)));
   if (parsed.data.calendar && last) {
     const { calendarContext } = await import('./google-calendar.server');
     const agenda = await calendarContext(auth.userId, parsed.data.timeZone ?? 'UTC');
@@ -92,6 +94,14 @@ export async function handleChatStream(request: Request): Promise<Response> {
     const { wikipediaContext } = await import('./wikipedia.server');
     const articles = await wikipediaContext(last.content);
     if (articles) prepared.messages[prepared.messages.length - 1] = { ...latest, content: `${articles}\n\n${latest.content}` };
+  }
+
+  for (const id of datasets) {
+    const current = prepared.messages.at(-1);
+    if (!current || !last) break;
+    const { datasetContext } = await import('./datasets.server');
+    const entries = await datasetContext(id, last.content);
+    if (entries) prepared.messages[prepared.messages.length - 1] = { ...current, content: `${entries}\n\n${current.content}` };
   }
 
   const encoder = new TextEncoder();

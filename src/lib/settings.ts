@@ -31,6 +31,9 @@ export const settingsSchema = z.object({
   grokipedia: z.boolean().catch(false),
   /** Igual que Grokipedia, para Wikipedia. */
   wikipedia: z.boolean().catch(false),
+  arxiv: z.boolean().catch(false),
+  pubmed: z.boolean().catch(false),
+  openlibrary: z.boolean().catch(false),
 });
 export type Settings = z.infer<typeof settingsSchema>;
 export const DEFAULT_SETTINGS: Settings = settingsSchema.parse({});

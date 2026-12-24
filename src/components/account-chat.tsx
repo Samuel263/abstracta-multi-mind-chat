@@ -18,6 +18,7 @@ import { streamModelMessage } from '@/lib/chat-stream';
 import { loadSavedModels, saveCloudModel, updateCloudModel, loadSavedModelOptions, selectCloudModel, deleteCloudModel, importBrowserModels } from '@/lib/saved-models.functions';
 import { modelStore } from '@/lib/model-store';
 import { settingsStore } from '@/lib/settings-store';
+import { DATASET_IDS } from '@/lib/datasets';
 import { notifyReplyReady, shouldNotify } from '@/lib/notifications';
 import { loadUserSettings, saveUserSettings } from '@/lib/user-settings.functions';
 import { birthdaySchema, isChatId, needsBirthday, type ChatMessage, type ChatSummary } from '@/lib/chat-rules';
@@ -161,7 +162,7 @@ export function AccountChat() {
           if (thoughts.current && !thoughtFor.current) { thoughtFor.current = Math.max(1, Math.round((Date.now() - startedAt.current) / 1000)); setThinkingSeconds(thoughtFor.current); }
           partial.current += delta; setStreamingText(current => current + delta); },
         onReset: () => { setSearching(null); partial.current = ''; thoughts.current = ''; thoughtFor.current = 0; setThinkingSeconds(0); setStreamingText(''); setThinking(''); },
-        web: settingsStore.get().webSearch, reasoning: settingsStore.get().reasoning, calendar: settingsStore.get().googleCalendar, gmail: settingsStore.get().gmail, drive: settingsStore.get().googleDrive, docs: settingsStore.get().googleDocs, sheets: settingsStore.get().googleSheets, slides: settingsStore.get().googleSlides, grokipedia: settingsStore.get().grokipedia, wikipedia: settingsStore.get().wikipedia, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        web: settingsStore.get().webSearch, reasoning: settingsStore.get().reasoning, calendar: settingsStore.get().googleCalendar, gmail: settingsStore.get().gmail, drive: settingsStore.get().googleDrive, docs: settingsStore.get().googleDocs, sheets: settingsStore.get().googleSheets, slides: settingsStore.get().googleSlides, grokipedia: settingsStore.get().grokipedia, wikipedia: settingsStore.get().wikipedia, datasets: DATASET_IDS.filter(id => settingsStore.get()[id]), timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
         onThinking: text => { thoughts.current += text; setThinking(thoughts.current); },
         onSwitch: ({ from, to, reason }) => { switched = { from, to, reason }; setNotice(`${from} ${reason}. Probando con ${to}…`); },
       }).then(result => { if (switched) setNotice(`Esta respuesta vino de ${switched.to}: ${switched.from} ${switched.reason}.`); else setNotice(''); return { ...result, modelId: model.id, isNewChat }; })

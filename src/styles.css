@@ -1100,7 +1100,7 @@
 .pl-sk{display:block;flex:none;border-radius:6px;background-color:var(--sk-base);background-image:linear-gradient(100deg,transparent 38%,var(--sk-hi) 50%,transparent 62%);background-repeat:no-repeat;background-size:200vw 100vh;background-attachment:fixed;animation:skWave 1.7s cubic-bezier(.45,0,.25,1) infinite}
 .pl-sk-title{width:92px;height:22px;margin:5px 0 27px}
 .pl-sk-search{flex:1 1 220px;height:32px;border-radius:9px}
-.pl-sk-tabs{width:155px;height:34px;border-radius:10px}
+.pl-sk-tabs{width:240px;height:34px;border-radius:10px}
 .pl-sk-head{width:140px;height:15px;margin:34px 0 10px}
 .pl-sk-logo{width:28px;height:28px;border-radius:8px}
 .pl-sk-name{width:35%;height:13px;margin:2px 0}

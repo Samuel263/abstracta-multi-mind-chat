@@ -66,6 +66,30 @@ export const PLUGIN_SUGGESTIONS = {
     ['Isla de Pascua', 'Explícame la historia de la "Isla de Pascua" usando Wikipedia.'],
     ['Buscar un tema', 'Quiero buscar un tema en Wikipedia. Pregúntame cuál.'],
   ]),
+  arxiv: list([
+    ['Modelos de lenguaje', 'Resume los artículos de arXiv sobre "large language models".'],
+    ['Computación cuántica', '¿Qué dicen en arXiv sobre "quantum error correction"?'],
+    ['Materia oscura', 'Explícame lo que hay en arXiv sobre "dark matter".'],
+    ['Robótica', 'Busca en arXiv trabajos sobre "robot learning".'],
+    ['Visión por computador', 'Resume lo que hay en arXiv sobre "image segmentation".'],
+    ['Buscar un artículo', 'Quiero buscar artículos en arXiv. Pregúntame el tema.'],
+  ]),
+  pubmed: list([
+    ['Sueño y memoria', 'Resume los estudios de PubMed sobre "sleep memory consolidation".'],
+    ['Ejercicio y corazón', '¿Qué dice PubMed sobre "exercise cardiovascular health"?'],
+    ['Vitamina D', 'Explícame la evidencia en PubMed sobre "vitamin D supplementation".'],
+    ['Microbiota', 'Busca en PubMed estudios sobre "gut microbiome".'],
+    ['Cafeína', 'Resume lo que hay en PubMed sobre "caffeine performance".'],
+    ['Buscar un estudio', 'Quiero buscar estudios en PubMed. Pregúntame el tema.'],
+  ]),
+  openlibrary: list([
+    ['Cien años de soledad', 'Busca en Open Library "Cien años de soledad".'],
+    ['Libros de Neruda', '¿Qué libros de "Pablo Neruda" hay en Open Library?'],
+    ['Ciencia ficción', 'Recomiéndame libros de "science fiction" usando Open Library.'],
+    ['Gabriela Mistral', 'Muéstrame las obras de "Gabriela Mistral" en Open Library.'],
+    ['El Quijote', '¿Cuándo se publicó "Don Quijote" según Open Library?'],
+    ['Buscar un libro', 'Quiero buscar un libro en Open Library. Pregúntame cuál.'],
+  ]),
 };
 export type PluginId = keyof typeof PLUGIN_SUGGESTIONS;
 
