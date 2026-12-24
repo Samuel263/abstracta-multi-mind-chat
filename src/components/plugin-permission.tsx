@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { createContext, useContext, useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { ActionOutcome } from '@/lib/plugin-actions';
@@ -113,14 +114,14 @@ function Card({ docked, ...props }: Props & { docked: boolean }) {
       <dl className="perm-rows">
         {rows.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
       </dl>
-      {pending && error && <div role="alert" className="cal-error">{error}</div>}
+      {pending && error && <div role="alert" className="cal-error">{t(error)}</div>}
       {pending
         ? <div className="perm-actions">
-            <button type="button" className="perm-no" disabled={props.rejectDisabled} onClick={props.onReject}>Rechazar{docked && <kbd>Esc</kbd>}</button>
-            <button type="button" className="perm-ok" disabled={props.confirmDisabled || sent} onClick={() => { setSent(true); props.onConfirm(); }}>{saving ? 'Guardando…' : 'Confirmar'}{docked && <kbd>Ctrl ⏎</kbd>}</button>
+            <button type="button" className="perm-no" disabled={props.rejectDisabled} onClick={props.onReject}>{t("Rechazar")}{docked && <kbd>Esc</kbd>}</button>
+            <button type="button" className="perm-ok" disabled={props.confirmDisabled || sent} onClick={() => { setSent(true); props.onConfirm(); }}>{saving ? t('Guardando…') : t('Confirmar')}{docked && <kbd>Ctrl ⏎</kbd>}</button>
           </div>
         : <div role="status" className="cal-note">{status}</div>}
-      {url && <a href={url} target="_blank" rel="noopener noreferrer">Abrir en Google</a>}
+      {url && <a href={url} target="_blank" rel="noopener noreferrer">{t("Abrir en Google")}</a>}
     </div>
   );
 }

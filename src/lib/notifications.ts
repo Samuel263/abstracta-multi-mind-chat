@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import type { Settings } from './settings';
 
 /** `unsupported`: el navegador no tiene notificaciones (p. ej. iOS sin la app instalada). */
@@ -20,7 +21,7 @@ export function shouldNotify(settings: Pick<Settings, 'notifyOnComplete' | 'noti
 }
 
 export async function notifyReplyReady({ chatId, prompt, onOpen }: { chatId: string; prompt: string; onOpen: () => void }): Promise<void> {
-  const title = 'Tu respuesta está lista';
+  const title = t('Tu respuesta está lista');
   const options = {
     body: prompt.length > 90 ? `${prompt.slice(0, 89)}…` : prompt,
     icon: '/icons/icon-192.png',

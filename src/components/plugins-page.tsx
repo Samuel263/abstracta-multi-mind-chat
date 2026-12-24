@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { useEffect, useRef, useState } from 'react';
 import * as Menu from '@radix-ui/react-dropdown-menu';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -41,7 +42,7 @@ export function usePluginReturn(userId: string, openPlugins: () => void) {
     if (!userId || !back || handled.current) return;
     handled.current = true;
     openPlugins();
-    if (!back.code) { alerts.error(`No se conectó ${back.plugin.name}.`); return; }
+    if (!back.code) { alerts.error(t(`No se conectó ${back.plugin.name}.`)); return; }
     const data = { origin: window.location.origin, code: back.code, state: back.state };
     const done: Promise<unknown> = back.plugin.id === 'gmail' ? gmailFn({ data })
       : back.plugin.id === 'google-calendar' ? calendarFn({ data })
@@ -63,8 +64,8 @@ function usePlugin(plugin: Plugin, userId: string, api: PluginApi) {
   const disconnect = useMutation({ mutationFn: api.remove, onSuccess: () => client.invalidateQueries({ queryKey: statusKey(plugin.id, userId) }), onError: error => alerts.error(error.message) });
   const data = status.data;
   const problem = status.error ? status.error.message
-    : data && !data.configured ? 'Faltan GOOGLE_CLIENT_ID y GOOGLE_CLIENT_SECRET en el servidor.'
-    : data && !data.available ? 'Falta ejecutar supabase/google_calendar.sql en Supabase.' : '';
+    : data && !data.configured ? t('Faltan GOOGLE_CLIENT_ID y GOOGLE_CLIENT_SECRET en el servidor.')
+    : data && !data.available ? t('Falta ejecutar supabase/google_calendar.sql en Supabase.') : '';
   return { plugin, data, connected: !!data?.connected, problem, connect, disconnect };
 }
 
@@ -92,7 +93,7 @@ export function PluginsPage({ userId }: { userId: string }) {
     disconnect: { isPending: false, mutate: () => settingsStore.update({ [setting]: false }) },
   });
   const needle = query.trim().toLowerCase();
-  const found = [calendar, gmail, drive, docs, sheets, open(PLUGINS[5], 'grokipedia'), open(PLUGINS[6], 'wikipedia')].filter(({ plugin }) => `${plugin.name} ${plugin.description}`.toLowerCase().includes(needle));
+  const found = [calendar, gmail, drive, docs, sheets, open(PLUGINS[5], 'grokipedia'), open(PLUGINS[6], 'wikipedia')].filter(({ plugin }) => `${plugin.name} ${plugin.description} ${t(plugin.description)}`.toLowerCase().includes(needle));
   const problems = [...new Set(found.map(item => item.problem).filter(Boolean))];
 
   const row = ({ plugin, data, connected, problem, connect, disconnect }: (typeof found)[number]) => (
@@ -101,22 +102,22 @@ export function PluginsPage({ userId }: { userId: string }) {
       <img src={plugin.logo} width="28" height="28" alt="" />
       <div className="pl-txt">
         <strong>{plugin.name}</strong>
-        <span>{plugin.description}</span>
-        <span>Conector · De Abstract</span>
+        <span>{t(plugin.description)}</span>
+        <span>{t("Conector · De Abstract")}</span>
       </div>
       {connected ? (
         <Menu.Root modal={false}>
-          <Menu.Trigger asChild><button type="button" className="pl-more" aria-label={`Opciones de ${plugin.name}`}><MoreHorizontal size={18} aria-hidden="true" /></button></Menu.Trigger>
+          <Menu.Trigger asChild><button type="button" className="pl-more" aria-label={t(`Opciones de ${plugin.name}`)}><MoreHorizontal size={18} aria-hidden="true" /></button></Menu.Trigger>
           <Menu.Portal>
             <Menu.Content className="acc-menu" align="end" sideOffset={6} collisionPadding={12}>
               {plugin.id !== 'grokipedia' && plugin.id !== 'wikipedia' && <Menu.CheckboxItem className="acc-item" checked={settings[plugin.setting]} onCheckedChange={on => settingsStore.update({ [plugin.setting]: on })}>
-                <span>Usar en los chats</span><Menu.ItemIndicator><Check size={15} aria-hidden="true" /></Menu.ItemIndicator>
+                <span>{t("Usar en los chats")}</span><Menu.ItemIndicator><Check size={15} aria-hidden="true" /></Menu.ItemIndicator>
               </Menu.CheckboxItem>}
-              <Menu.Item className="acc-item" disabled={disconnect.isPending} onSelect={() => disconnect.mutate()}><span>Desconectar</span></Menu.Item>
+              <Menu.Item className="acc-item" disabled={disconnect.isPending} onSelect={() => disconnect.mutate()}><span>{t("Desconectar")}</span></Menu.Item>
             </Menu.Content>
           </Menu.Portal>
         </Menu.Root>
-      ) : <button type="button" className="pl-connect" disabled={!data || !!problem || connect.isPending} onClick={() => connect.mutate()}>Conectar</button>}
+      ) : <button type="button" className="pl-connect" disabled={!data || !!problem || connect.isPending} onClick={() => connect.mutate()}>{t("Conectar")}</button>}
     </div>
   );
   const mine = found.filter(item => item.connected), others = found.filter(item => !item.connected);
@@ -124,17 +125,17 @@ export function PluginsPage({ userId }: { userId: string }) {
   return (
     <section className="page" aria-labelledby="pl-title">
       <div className="pl-in">
-        <h1 id="pl-title">Plugins</h1>
+        <h1 id="pl-title">{t("Plugins")}</h1>
         <div className="pl-bar">
-          <label className="pl-search"><Search size={15} aria-hidden="true" /><input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Buscar" aria-label="Buscar plugins" autoComplete="off" /></label>
-          <div className="pl-tabs" role="group" aria-label="Tipo de plugin">
-            {TABS.map(item => <button key={item} type="button" aria-pressed={tab === item} onClick={() => setTab(item)}>{item}</button>)}
+          <label className="pl-search"><Search size={15} aria-hidden="true" /><input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder={t('Buscar')} aria-label={t('Buscar plugins')} autoComplete="off" /></label>
+          <div className="pl-tabs" role="group" aria-label={t('Tipo de plugin')}>
+            {TABS.map(item => <button key={item} type="button" aria-pressed={tab === item} onClick={() => setTab(item)}>{t(item)}</button>)}
           </div>
         </div>
-        {mine.length > 0 && <><h2>Tus plugins</h2><div className="pl-list">{mine.map(row)}</div></>}
-        {others.length > 0 && <><h2>Plugins populares</h2><div className="pl-grid">{others.map(row)}</div></>}
-        {problems.map(problem => <p key={problem} className="pl-problem" role="alert">{problem}</p>)}
-        {found.length === 0 && <p className="pl-problem">Ningún plugin coincide con tu búsqueda.</p>}
+        {mine.length > 0 && <><h2>{t("Tus plugins")}</h2><div className="pl-list">{mine.map(row)}</div></>}
+        {others.length > 0 && <><h2>{t("Plugins populares")}</h2><div className="pl-grid">{others.map(row)}</div></>}
+        {problems.map(problem => <p key={problem} className="pl-problem" role="alert">{t(problem)}</p>)}
+        {found.length === 0 && <p className="pl-problem">{t("Ningún plugin coincide con tu búsqueda.")}</p>}
       </div>
     </section>
   );

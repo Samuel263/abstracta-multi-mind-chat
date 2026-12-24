@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { AppTooltip } from './app-tooltip';
 import * as Dialog from '@radix-ui/react-dialog';
@@ -43,14 +44,14 @@ function Control({ def, settings }: { def: SettingDef; settings: Settings }) {
     return (
       <div className="sp-seg" role="radiogroup" aria-labelledby={`${id}-l`}>
         {(['system', 'light', 'dark'] as const).map(option => (
-          <AppTooltip key={option} content={THEME_LABELS[option]}><button type="button" role="radio" aria-checked={value === option} aria-label={THEME_LABELS[option]} className={value === option ? 'on' : ''} onClick={() => settingsStore.update({ theme: option })}>{THEME_ICONS[option]}</button></AppTooltip>
+          <AppTooltip key={option} content={t(THEME_LABELS[option])}><button type="button" role="radio" aria-checked={value === option} aria-label={t(THEME_LABELS[option])} className={value === option ? 'on' : ''} onClick={() => settingsStore.update({ theme: option })}>{THEME_ICONS[option]}</button></AppTooltip>
         ))}
       </div>
     );
   }
   return (
     <select id={id} className="sp-select" aria-labelledby={`${id}-l`} value={String(value)} onChange={event => settingsStore.update({ [def.key]: def.key === 'fontSize' ? Number(event.target.value) : event.target.value })}>
-      {def.options?.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+      {def.options?.map(option => <option key={option.value} value={option.value}>{t(option.label)}</option>)}
     </select>
   );
 }
@@ -70,8 +71,8 @@ function NotificationControl({ settings }: { settings: Settings }) {
 
 function notificationHint(): string {
   const permission = notificationState();
-  if (permission === 'denied') return ' Bloqueadas en este navegador: permítelas en los ajustes del sitio.';
-  if (permission === 'unsupported') return ' No disponibles aquí. En iPhone o iPad, agrega primero Abstract a la pantalla de inicio.';
+  if (permission === 'denied') return ` ${t('Bloqueadas en este navegador: permítelas en los ajustes del sitio.')}`;
+  if (permission === 'unsupported') return ` ${t('No disponibles aquí. En iPhone o iPad, agrega primero Abstract a la pantalla de inicio.')}`;
   return '';
 }
 
@@ -79,7 +80,7 @@ function Row({ def, settings }: { def: SettingDef; settings: Settings }) {
   const id = `sp-${def.key}`;
   return (
     <div className={`sp-row${def.control === 'switch' || def.control === 'theme' ? '' : ' stack'}`}>
-      <div className="sp-txt"><label id={`${id}-l`} htmlFor={id}>{def.label}</label>{def.description && <small>{def.description}{def.key === 'notifyOnComplete' && notificationHint()}</small>}</div>
+      <div className="sp-txt"><label id={`${id}-l`} htmlFor={id}>{t(def.label)}</label>{def.description && <small>{t(def.description)}{def.key === 'notifyOnComplete' && notificationHint()}</small>}</div>
       {def.key === 'notifyOnComplete' ? <NotificationControl settings={settings} /> : <Control def={def} settings={settings} />}
     </div>
   );
@@ -94,8 +95,8 @@ function FallbackModels({ settings }: { settings: Settings }) {
   const toggle = (id: string) => settingsStore.update({ fallbackDisabled: off.includes(id) ? off.filter(item => item !== id) : [...off.filter(item => models.some(model => model.id === item)), id] });
   return (
     <>
-      <p className="sp-sub sp-list-t">Usar como respaldo</p>
-      <p className="sp-note sp-list-d">{settings.autoFailover ? 'Los modelos apagados nunca se eligen solos. Puedes seleccionarlos tú.' : 'Activa el cambio automático de modelo para usar respaldos.'}</p>
+      <p className="sp-sub sp-list-t">{t("Usar como respaldo")}</p>
+      <p className="sp-note sp-list-d">{settings.autoFailover ? t('Los modelos apagados nunca se eligen solos. Puedes seleccionarlos tú.') : t('Activa el cambio automático de modelo para usar respaldos.')}</p>
       <div className="sp-card">
         {models.map(model => (
           <div className="sp-row" key={model.id}>
@@ -120,14 +121,14 @@ function ProfileCard({ email, displayName = 'Usuario', avatarUrl, photoBusy, pho
     <div className="sp-card">
       <div className="sp-row sp-profile">
         <div className="sp-photo">{avatarUrl ? <img src={avatarUrl} alt="" referrerPolicy="no-referrer" /> : displayName.charAt(0).toUpperCase()}</div>
-        <div className="sp-txt"><strong>{displayName}</strong>{email && <small>{email}</small>}</div>
+        <div className="sp-txt"><strong>{t(displayName)}</strong>{email && <small>{email}</small>}</div>
         <div className="sp-actions">
-          <input ref={input} type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden aria-label="Foto de perfil" onChange={event => { const file = event.target.files?.[0]; if (file) onAvatarChange?.(file); event.target.value = ''; }} />
-          <button type="button" className="sp-btn" disabled={photoBusy} onClick={() => input.current?.click()}>{photoBusy ? 'Guardando…' : 'Cambiar foto'}</button>
-          {avatarUrl && <button type="button" className="sp-btn" disabled={photoBusy} onClick={() => onAvatarRemove?.()}>Quitar</button>}
+          <input ref={input} type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden aria-label={t('Foto de perfil')} onChange={event => { const file = event.target.files?.[0]; if (file) onAvatarChange?.(file); event.target.value = ''; }} />
+          <button type="button" className="sp-btn" disabled={photoBusy} onClick={() => input.current?.click()}>{photoBusy ? t('Guardando…') : t('Cambiar foto')}</button>
+          {avatarUrl && <button type="button" className="sp-btn" disabled={photoBusy} onClick={() => onAvatarRemove?.()}>{t("Quitar")}</button>}
         </div>
       </div>
-      {photoError && <p className="sp-error" role="alert">{photoError}</p>}
+      {photoError && <p className="sp-error" role="alert">{t(photoError)}</p>}
     </div>
   );
 }
@@ -159,37 +160,37 @@ export function SettingsDialog(account: AccountSettingsProps = {}) {
       <Dialog.Portal>
         <Dialog.Overlay className="amd-overlay" />
         <Dialog.Content className="sp" aria-describedby={undefined} onCloseAutoFocus={event => { event.preventDefault(); document.querySelector<HTMLElement>('.acc-btn')?.focus(); }}>
-          <nav className="sp-nav" aria-label="Secciones de ajustes">
-            <input className="sp-search" type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Buscar ajustes" aria-label="Buscar ajustes" autoComplete="off" />
+          <nav className="sp-nav" aria-label={t('Secciones de ajustes')}>
+            <input className="sp-search" type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder={t('Buscar ajustes')} aria-label={t('Buscar ajustes')} autoComplete="off" />
             {groups.map(group => (
               <div className="sp-group" key={group}>
-                <span className="sp-group-t">{group.toUpperCase()}</span>
+                <span className="sp-group-t">{t(group).toUpperCase()}</span>
                 {SECTIONS.filter(item => item.group === group).map(item => (
-                  <button key={item.id} type="button" className={`sp-item${!searching && section === item.id ? ' on' : ''}`} aria-current={!searching && section === item.id ? 'page' : undefined} onClick={() => { setQuery(''); settingsStore.setSection(item.id); }}>{ICONS[item.id]}<span>{item.label}</span></button>
+                  <button key={item.id} type="button" className={`sp-item${!searching && section === item.id ? ' on' : ''}`} aria-current={!searching && section === item.id ? 'page' : undefined} onClick={() => { setQuery(''); settingsStore.setSection(item.id); }}>{ICONS[item.id]}<span>{t(item.label)}</span></button>
                 ))}
               </div>
             ))}
           </nav>
           <div className="sp-body">
-            <AppTooltip content="Cerrar ajustes"><Dialog.Close className="sp-x" aria-label="Cerrar ajustes"><svg {...svg} width={16} height={16}><path d="M18 6 6 18M6 6l12 12" /></svg></Dialog.Close></AppTooltip>
+            <AppTooltip content={t('Cerrar ajustes')}><Dialog.Close className="sp-x" aria-label={t('Cerrar ajustes')}><svg {...svg} width={16} height={16}><path d="M18 6 6 18M6 6l12 12" /></svg></Dialog.Close></AppTooltip>
             {searching ? (
               <>
-                <Dialog.Title className="sp-title">Resultados de búsqueda</Dialog.Title>
-                <p className="sp-sub">{total} {total === 1 ? 'ajuste' : 'ajustes'} para \u201c{query.trim()}\u201d</p>
+                <Dialog.Title className="sp-title">{t("Resultados de búsqueda")}</Dialog.Title>
+                <p className="sp-sub">{total} {total === 1 ? t('ajuste') : t('ajustes')} {t('para')} {'“'}{query.trim()}{'”'}</p>
                 {profileMatches && <ProfileCard {...account} />}
                 {results.length > 0 && <div className="sp-card">{results.map(def => <Row key={def.key} def={def} settings={settings} />)}</div>}
                 {results.some(def => def.key === 'autoFailover') && <FallbackModels settings={settings} />}
-                {total === 0 && <p className="sp-empty">Ningún ajuste coincide con tu búsqueda.</p>}
+                {total === 0 && <p className="sp-empty">{t("Ningún ajuste coincide con tu búsqueda.")}</p>}
               </>
             ) : (
               <>
-                <Dialog.Title className="sp-title">{current.label}</Dialog.Title>
-                <p className="sp-sub">{current.description}</p>
+                <Dialog.Title className="sp-title">{t(current.label)}</Dialog.Title>
+                <p className="sp-sub">{t(current.description)}</p>
                 {current.id === 'account' ? <ProfileCard {...account} /> : <div className="sp-card">{SETTING_DEFS.filter(def => def.section === current.id).map(def => <Row key={def.key} def={def} settings={settings} />)}</div>}
                 {current.id === 'models' && <FallbackModels settings={settings} />}
               </>
             )}
-            {note && <p className="sp-note" role="status">{note}</p>}
+            {note && <p className="sp-note" role="status">{t(note)}</p>}
           </div>
         </Dialog.Content>
       </Dialog.Portal>

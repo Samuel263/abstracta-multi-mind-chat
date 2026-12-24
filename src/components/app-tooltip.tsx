@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
 import * as T from "@radix-ui/react-tooltip";
 
@@ -64,7 +65,7 @@ export function AppTooltip({
             sideOffset={8}
             collisionPadding={12}
           >
-            {content}
+            {typeof content === 'string' ? t(content) : content}
           </T.Content>
         </T.Portal>
       </T.Root>

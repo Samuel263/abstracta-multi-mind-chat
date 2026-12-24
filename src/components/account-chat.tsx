@@ -76,7 +76,7 @@ export function AccountChat() {
   });
   // Chat inexistente o de otra cuenta: se avisa y se vuelve al inicio.
   useEffect(() => {
-    if (active && chatMeta.data === null) { setNotice('Ese chat no existe o no es tuyo.'); void navigate({ to: '/', replace: true }); }
+    if (active && chatMeta.data === null) { setNotice(t('Ese chat no existe o no es tuyo.')); void navigate({ to: '/', replace: true }); }
   }, [active, chatMeta.data, navigate]);
   useEffect(() => {
     if (chatMeta.data?.title) document.title = chatMeta.data.title;
@@ -129,14 +129,14 @@ export function AccountChat() {
     mutationFn: async (text: string) => {
       const signal = abort.current?.signal;
       const snapshot = modelStore.getSnapshot();
-      if (snapshot.loading) throw new Error('Tus modelos aún se están cargando. Inténtalo de nuevo en un momento.');
+      if (snapshot.loading) throw new Error(t('Tus modelos aún se están cargando. Inténtalo de nuevo en un momento.'));
       const model = modelStore.selected();
       const isTemporary = incognitoRef.current && active === null;
       const isNewChat = active === null;
-      if (!model) { modelStore.openAdd(); throw new Error('Agrega un modelo con tu API key para empezar a conversar.'); }
+      if (!model) { modelStore.openAdd(); throw new Error(t('Agrega un modelo con tu API key para empezar a conversar.')); }
       let switched: { from: string; to: string; reason: string } | null = null;
       const { data, error } = await supabase.auth.getSession();
-      if (error || !data.session) throw new Error('Tu sesión expiró. Vuelve a iniciar sesión.');
+      if (error || !data.session) throw new Error(t('Tu sesión expiró. Vuelve a iniciar sesión.'));
       // Fuera de incógnito las imágenes se suben al almacenamiento; en incógnito no salen de memoria.
       let content = text;
       const parsed = parseContent(text);
@@ -232,7 +232,7 @@ export function AccountChat() {
       const links = outcomes.flatMap(item => item.url ? [item.url] : []);
       if (!model) throw new Error(fallback);
       const { data, error } = await supabase.auth.getSession();
-      if (error || !data.session) throw new Error('Tu sesión expiró. Vuelve a iniciar sesión.');
+      if (error || !data.session) throw new Error(t('Tu sesión expiró. Vuelve a iniciar sesión.'));
       let text = '';
       const show = () => setContinuation({ messageId, chatId, text });
       show(); setNotice('');
@@ -281,19 +281,19 @@ export function AccountChat() {
     await cache.cancelQueries(); cache.clear();
     clearThoughts();
     const { error } = await supabase.auth.signOut();
-    if (error) { setValidation('No se pudo cerrar sesión. Inténtalo nuevamente.'); return; }
+    if (error) { setValidation(t('No se pudo cerrar sesión. Inténtalo nuevamente.')); return; }
     modelStore.setOwner(null);
     await navigate({ to: '/auth', replace: true });
   }
   function submitBirthday(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const parsed = birthdaySchema.safeParse(String(new FormData(event.currentTarget).get('birthday')));
-    if (!parsed.success) { setValidation(parsed.error.issues[0]?.message ?? 'Revisa la fecha.'); return; }
+    if (!parsed.success) { setValidation(parsed.error.issues[0]?.message ?? t('Revisa la fecha.')); return; }
     setValidation(''); birthday.mutate(parsed.data);
   }
   if (account.isPending) return <main className="auth-page loading-page"><span className="ws-loading-logo" role="status" aria-label={t("Preparando tu workspace")} /></main>;
-  if (account.error || !account.data) return <main className="auth-page"><section className="auth-card"><h1>{t("Tu espacio está casi listo")}</h1><p role="alert">{account.error?.message ?? t('No se pudo cargar tu cuenta.')}</p><button className="auth-primary" onClick={() => void account.refetch()}>{t("Volver a intentar")}</button><button className="auth-text-button" onClick={() => void signOut()}>{t("Cerrar sesión")}</button></section></main>;
-  if (!ready) return <main className="auth-page"><section className="auth-card"><div className="auth-eyebrow">{t("UN ÚLTIMO PASO")}</div><h1>Hola, {account.data.profile.display_name}</h1><p>{t("¿Cuándo es tu cumpleaños? Lo guardaremos en tu perfil privado y no volveremos a preguntártelo.")}</p><form onSubmit={submitBirthday}><label>{t("Tu cumpleaños")}<input name="birthday" type="date" required /></label>{(validation || birthday.error) && <p className="auth-error" role="alert">{validation || birthday.error?.message}</p>}<button className="auth-primary" disabled={birthday.isPending}>{birthday.isPending ? t('Guardando…') : t('Continuar a mi workspace')}<span aria-hidden="true">↗</span></button></form><button className="auth-text-button" onClick={() => void signOut()}>{t("Cerrar sesión")}</button></section></main>;
+  if (account.error || !account.data) return <main className="auth-page"><section className="auth-card"><h1>{t("Tu espacio está casi listo")}</h1><p role="alert">{t(account.error?.message ?? t('No se pudo cargar tu cuenta.'))}</p><button className="auth-primary" onClick={() => void account.refetch()}>{t("Volver a intentar")}</button><button className="auth-text-button" onClick={() => void signOut()}>{t("Cerrar sesión")}</button></section></main>;
+  if (!ready) return <main className="auth-page"><section className="auth-card"><div className="auth-eyebrow">{t("UN ÚLTIMO PASO")}</div><h1>{t("Hola,")} {account.data.profile.display_name}</h1><p>{t("¿Cuándo es tu cumpleaños? Lo guardaremos en tu perfil privado y no volveremos a preguntártelo.")}</p><form onSubmit={submitBirthday}><label>{t("Tu cumpleaños")}<input name="birthday" type="date" required /></label>{(validation || birthday.error) && <p className="auth-error" role="alert">{t(validation || birthday.error?.message)}</p>}<button className="auth-primary" disabled={birthday.isPending}>{birthday.isPending ? t('Guardando…') : t('Continuar a mi workspace')}<span aria-hidden="true">↗</span></button></form><button className="auth-text-button" onClick={() => void signOut()}>{t("Cerrar sesión")}</button></section></main>;
   // La respuesta en curso solo se dibuja en el chat que la pidió.
   const here = !!generating && generating.chatId === active;
   return <ChatInterface activePlugins={activePlugins} {...(onPluginsPage ? { page: <PluginsPage userId={userId ?? ''} /> } : {})} onPlugins={() => void navigate({ to: '/plugins' })} generating={send.isPending ? generating : null} {...((send.isPending && here) || (resume.isPending && resume.variables?.chatId === active) ? { onStop: () => abort.current?.abort() } : {})} continuation={continuation?.chatId === active ? continuation : null} onResolve={(messageId, outcomes) => resume.mutate({ messageId, outcomes, chatId: active })} email={profile.data?.email ?? ''} avatarUrl={profile.data?.avatarUrl ?? null} onAvatarChange={file => avatar.mutate(file)} onAvatarRemove={() => avatar.mutate(null)} photoBusy={avatar.isPending} photoError={avatar.error?.message ?? ''} displayName={account.data.profile.display_name} workspaceName={account.data.workspace.name}

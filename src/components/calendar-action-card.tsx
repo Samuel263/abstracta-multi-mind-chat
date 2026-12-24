@@ -1,3 +1,4 @@
+import { dateLocale, t } from '@/lib/i18n';
 import { useEffect, useState } from 'react';
 import { PluginPermission } from './plugin-permission';
 import { parseCalendarAction } from '@/lib/calendar-action';
@@ -6,10 +7,10 @@ import { cancelCalendarCard, confirmCalendarAction, loadCalendarCard, loadCalend
 function format(value: string) {
   const allDay = value.length === 10;
   // Las horas propuestas son locales: se muestran tal cual, sin convertir.
-  return new Intl.DateTimeFormat('es-CL', { dateStyle: 'full', ...(allDay ? {} : { timeStyle: 'short' }) }).format(new Date(allDay ? `${value}T12:00:00` : value));
+  return new Intl.DateTimeFormat(dateLocale(), { dateStyle: 'full', ...(allDay ? {} : { timeStyle: 'short' }) }).format(new Date(allDay ? `${value}T12:00:00` : value));
 }
 
-const time = (value: string) => new Intl.DateTimeFormat('es-CL', { timeStyle: 'short' }).format(new Date(value));
+const time = (value: string) => new Intl.DateTimeFormat(dateLocale(), { timeStyle: 'short' }).format(new Date(value));
 
 const DONE = { confirmed: 'Confirmado.', created: 'Evento creado.', updated: 'Evento actualizado.', exists: 'Ya estaba en tu calendario.' };
 
@@ -39,11 +40,11 @@ export function CalendarActionCard({ source, streaming = false, messageId }: { s
     let live = true;
     loadCalendarEvent({ data: { id: eventId } })
       .then(event => { if (live) setCurrent(event); })
-      .catch((failure: unknown) => { if (live) setError(failure instanceof Error ? failure.message : 'No se pudo leer el evento.'); });
+      .catch((failure: unknown) => { if (live) setError(failure instanceof Error ? failure.message : t('No se pudo leer el evento.')); });
     return () => { live = false; };
   }, [eventId]);
 
-  if (!action) return streaming ? null : <div className="cal-note">{'La propuesta de evento no es válida. Pídela de nuevo.'}</div>;
+  if (!action) return streaming ? null : <div className="cal-note">{t('La propuesta de evento no es válida. Pídela de nuevo.')}</div>;
 
   async function confirm() {
     if (!action) return;
@@ -53,7 +54,7 @@ export function CalendarActionCard({ source, streaming = false, messageId }: { s
       setState(result.status);
     } catch (failure) {
       setState('idle');
-      setError(failure instanceof Error ? failure.message : 'No se pudo guardar el evento.');
+      setError(failure instanceof Error ? failure.message : t('No se pudo guardar el evento.'));
     }
   }
   function cancel() {
@@ -71,11 +72,11 @@ export function CalendarActionCard({ source, streaming = false, messageId }: { s
   if (action.location !== undefined && (action.location || editing)) rows.push(['Lugar', action.location || '(se borra)']);
   if (action.description !== undefined && (action.description || editing)) rows.push(['Descripción', action.description || '(se borra)']);
   return (
-    <PluginPermission logo="/plugins/google-calendar.svg" ask={editing ? 'Abstract quiere editar un evento' : 'Abstract quiere crear un evento'}
-      heading={editing ? 'Editar evento' : 'Nuevo evento'} subject={action.title ?? current?.title} rows={rows}
+    <PluginPermission logo="/plugins/google-calendar.svg" ask={editing ? t('Abstract quiere editar un evento') : t('Abstract quiere crear un evento')}
+      heading={editing ? t('Editar evento') : t('Nuevo evento')} subject={action.title ?? current?.title} rows={rows}
       pending={state === 'idle' || state === 'saving'} ready={!streaming && !loading} saving={state === 'saving'}
       confirmDisabled={blocked} rejectDisabled={loading || state === 'saving'}
-      error={error} status={state === 'idle' || state === 'saving' ? '' : state === 'cancelled' ? 'Cancelado.' : DONE[state]}
+      error={error} status={state === 'idle' || state === 'saving' ? '' : state === 'cancelled' ? t('Cancelado.') : DONE[state]}
       onConfirm={() => void confirm()} onReject={cancel} />
   );
 }

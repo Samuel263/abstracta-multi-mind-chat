@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 /**
  * Tooltip delegado para elementos con `data-tip="texto"` que no son de React
  * (p. ej. botones que chat-interactions.js crea o cambia en tiempo de ejecución).
@@ -40,7 +41,7 @@ export function initDomTooltips(): () => void {
     node.className = "app-tip";
     node.setAttribute("role", "tooltip");
     node.dataset["state"] = "instant-open";
-    node.textContent = text;
+    node.textContent = t(text);
     node.style.cssText = "position:fixed;left:0;top:0;visibility:hidden";
     document.body.appendChild(node);
     const r = el.getBoundingClientRect();

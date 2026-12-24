@@ -1,4 +1,4 @@
-import { t } from '@/lib/i18n';
+import { t as tr } from '@/lib/i18n';
 import { modelStore } from '@/lib/model-store';
 import { providerLogoMarkup } from './provider-logo';
 import { createHomeLogo } from './logo-materials';
@@ -67,7 +67,7 @@ export function initializeInterface() {
   function showView(v){
     var home=v==='home';
     app.classList.toggle('view-home',home);
-    crumbEnd.textContent=home?t('Nueva conversación'):chatTitle;
+    crumbEnd.textContent=home?tr('Nueva conversación'):chatTitle;
     if(chatsItem)chatsItem.classList.toggle('active',!home);
     if(modelOpen)setModelMenu(false);
     if(!home&&incog&&app.dataset.chat==='saved')setIncognito(false);
@@ -78,14 +78,14 @@ export function initializeInterface() {
   var incog=false,homeTitle=document.getElementById('homeTitle'),incogBtn=document.getElementById('incogBtn');
   var greeting='',greetName=null;
   function rollGreeting(){var show=settingsStore.get().showNameInGreeting;greetName=show;greeting=pickGreeting({hour:new Date().getHours(),name:accName,showName:show,avoid:greeting})}
-  function setHomeTitle(){homeTitle.textContent=incog?t('Estás en modo incógnito'):greeting}
+  function setHomeTitle(){homeTitle.textContent=incog?tr('Estás en modo incógnito'):greeting}
   rollGreeting();
   function setIncognito(on){
     if(on===incog)return;
     incog=on;
     app.classList.toggle('incognito',on);
     incogBtn.setAttribute('aria-pressed',on?'true':'false');
-    incogBtn.dataset.tip=incogBtn.ariaLabel=on?t('Salir del modo incógnito (Esc)'):t('Abrir modo incógnito');
+    incogBtn.dataset.tip=incogBtn.ariaLabel=on?tr('Salir del modo incógnito (Esc)'):tr('Abrir modo incógnito');
     setHomeTitle();
     window.dispatchEvent(new CustomEvent('abstract:incognito',{detail:on}));
     clearTimeout(revT);app.classList.remove('is-revealing','is-revealing-main');void app.offsetWidth;
@@ -108,34 +108,34 @@ export function initializeInterface() {
   var modelBtn=document.querySelector('.model'),mmw=document.getElementById('mmw'),mm=document.getElementById('mm'),
       msT=document.getElementById('msT'),modelOpen=false,mmView='main',confirmId=null;
   var EFFORTS=['Low','Medium','High','Max'];
-  var ST={effort:'High'};
+  var ST={effort:tr('High')};
   function ic(d,w,cls){return '<svg class="'+cls+'" width="'+w+'" height="'+w+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>'}
   var CK=ic('<path d="M20 6 9 17l-5-5"/>',15,'ck'),PLUS=ic('<path d="M12 5v14"/><path d="M5 12h14"/>',15,'pl'),XI=ic('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',13,'xi'),PEN=ic('<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',13,'pen');
   function esc(v){return String(v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function dialogOpen(){return !!document.querySelector('.amd,.sp')}
   function renderMenu(){
     var snap=modelStore.getSnapshot(),h='';
-    if(snap.loading) h+='<div class="mm-empty" role="status">Cargando tus modelos de Cloud…</div>';
-    if(snap.pending) h+='<div class="mm-empty" role="status">Sincronizando con Cloud…</div>';
-    if(snap.error) h+='<div class="mm-empty mm-error" role="alert">'+esc(snap.error)+'</div><button class="mm-r" type="button" data-retry="1">Reintentar sincronización</button>';
+    if(snap.loading) h+='<div class="mm-empty" role="status">'+tr('Cargando tus modelos de Cloud…')+'</div>';
+    if(snap.pending) h+='<div class="mm-empty" role="status">'+tr('Sincronizando con Cloud…')+'</div>';
+    if(snap.error) h+='<div class="mm-empty mm-error" role="alert">'+esc(tr(snap.error))+'</div><button class="mm-r" type="button" data-retry="1">'+tr('Reintentar sincronización')+'</button>';
     if(!snap.models.length){
-      h+='<div class="mm-empty"><b>Conecta tu propio modelo</b><span>Usa la API key de tu proveedor (OpenAI, Anthropic, Google, OpenRouter y más). Detectamos el proveedor por ti.</span></div>';
+      h+='<div class="mm-empty"><b>'+tr('Conecta tu propio modelo')+'</b><span>'+tr('Usa la API key de tu proveedor (OpenAI, Anthropic, Google, OpenRouter y más). Detectamos el proveedor por ti.')+'</span></div>';
     }else{
       snap.models.forEach(function(m){
         var sel=m.id===snap.selectedId,ask=confirmId===m.id;
         h+='<div class="mm-line"><button class="mm-r opt'+(sel?' sel':'')+'" type="button" role="menuitemradio" aria-checked="'+sel+'" data-pick="'+esc(m.id)+'" '+(snap.pending?'disabled':'')+'>'+providerLogoMarkup(m.provider)+'<span class="mm-nm"><span class="mm-n">'+esc(m.name)+'</span><small>'+esc(providerLabel(m.provider))+'</small></span>'+CK+'</button>'
-          +'<button class="mm-del mm-edit" type="button" aria-label="Editar '+esc(m.name)+'" data-tip="Editar modelo" data-edit="'+esc(m.id)+'">'+PEN+'</button>'
-          +'<button class="mm-del'+(ask?' ask':'')+'" type="button" aria-label="'+(ask?'Confirmar: eliminar ':'Eliminar ')+esc(m.name)+'" data-tip="'+(ask?'Pulsa de nuevo para eliminar':'Eliminar modelo')+'" data-remove="'+esc(m.id)+'">'+(ask?'<span>Eliminar</span>':XI)+'</button></div>';
+          +'<button class="mm-del mm-edit" type="button" aria-label="'+tr('Editar')+' '+esc(m.name)+'" data-tip="'+tr('Editar modelo')+'" data-edit="'+esc(m.id)+'">'+PEN+'</button>'
+          +'<button class="mm-del'+(ask?' ask':'')+'" type="button" aria-label="'+tr(ask?'Confirmar: eliminar':'Eliminar')+' '+esc(m.name)+'" data-tip="'+tr(ask?'Pulsa de nuevo para eliminar':'Eliminar modelo')+'" data-remove="'+esc(m.id)+'">'+(ask?'<span>'+tr('Eliminar')+'</span>':XI)+'</button></div>';
       });
       h+='<div class="mm-sep"></div>';
     }
-    h+='<button class="mm-r mm-add" type="button" role="menuitem" data-add="1">'+PLUS+'<b>Agregar modelo propio</b></button>';
+    h+='<button class="mm-r mm-add" type="button" role="menuitem" data-add="1">'+PLUS+'<b>'+tr('Agregar modelo propio')+'</b></button>';
     mm.innerHTML=h;
   }
   function syncBtn(){
     var m=modelStore.selected();
     modelBtn.classList.toggle('empty',!m);
-    modelBtn.querySelector('span:not(.lvl)').textContent=m?m.name:'Add provider';
+    modelBtn.querySelector('span:not(.lvl)').textContent=m?m.name:tr('Add provider');
     var logo=modelBtn.querySelector('.model-provider-logo');
     if(logo) logo.innerHTML=m?providerLogoMarkup(m.provider,15):'';
     modelBtn.querySelector('.lvl').textContent=m?providerLabel(m.provider):'';
@@ -319,8 +319,8 @@ export function initializeInterface() {
   function setSb(open,save){
     app.classList.toggle('sb-closed',!open);
     sbBtn.setAttribute('aria-expanded',open?'true':'false');
-    sbBtn.setAttribute('aria-label',open?t('Contraer barra lateral'):'Expandir barra lateral');
-    sbBtn.dataset.tip=(open?'Contraer':'Expandir')+' barra lateral (Ctrl+B)';
+    sbBtn.setAttribute('aria-label',open?tr('Contraer barra lateral'):tr('Expandir barra lateral'));
+    sbBtn.dataset.tip=tr(open?'Contraer barra lateral (Ctrl+B)':'Expandir barra lateral (Ctrl+B)');
     sbEl.setAttribute('aria-hidden',open?'false':'true');
     if(save&&!mq.matches){try{localStorage.setItem(SBK,open?'open':'closed')}catch(e){}}
   }

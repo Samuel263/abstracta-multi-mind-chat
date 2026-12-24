@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { useId, useMemo, useState } from 'react';
 import type { ModelOption, ProviderId } from '@/lib/model-providers';
 import { Brain, Gift, Image, Wrench } from 'lucide-react';
@@ -53,22 +54,22 @@ export function ModelPicker({ provider, models, value, onChange, labelledBy, dis
         <button type="button" role="combobox" className="amd-input amd-select" aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? listId : undefined} aria-labelledby={labelledBy} disabled={disabled}>
           {selected
             ? <><ProviderLogo provider={provider} size={18} /><span className="amd-select-t">{selected.label}</span></>
-            : <span className="amd-select-t amd-select-ph">Selecciona un modelo</span>}
+            : <span className="amd-select-t amd-select-ph">{t("Selecciona un modelo")}</span>}
           <svg className="amd-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
         </button>
       </DropdownTrigger>
       <DropdownContent>
-        <DropdownSearch value={query} onChange={setQuery} placeholder="Buscar modelo…" />
-        <DropdownList id={listId} label="Modelos disponibles">
+        <DropdownSearch value={query} onChange={setQuery} placeholder={t('Buscar modelo…')} />
+        <DropdownList id={listId} label={t('Modelos disponibles')}>
           {filtered.slice(0, MAX_VISIBLE).map(model => (
             <DropdownItem key={model.id} title={model.label} subtitle={model.id} selected={value === model.id} icon={<ProviderLogo provider={provider} size={18} />} onSelect={() => pick(model)} meta={
               <span className="mc-badges">
-                {badgesFor(provider, model).map(({ key, label, Icon }) => <span key={key} className={`mc-${key}`} title={label} role="img" aria-label={label}><Icon size={14} aria-hidden="true" /></span>)}
+                {badgesFor(provider, model).map(({ key, label, Icon }) => <span key={key} className={`mc-${key}`} title={t(label)} role="img" aria-label={t(label)}><Icon size={14} aria-hidden="true" /></span>)}
               </span>
             } />
           ))}
-          {!filtered.length && <DropdownEmpty>Ningún modelo coincide con tu búsqueda.</DropdownEmpty>}
-          {filtered.length > MAX_VISIBLE && <DropdownEmpty>Mostrando {MAX_VISIBLE} de {filtered.length}. Sigue escribiendo para afinar.</DropdownEmpty>}
+          {!filtered.length && <DropdownEmpty>{t("Ningún modelo coincide con tu búsqueda.")}</DropdownEmpty>}
+          {filtered.length > MAX_VISIBLE && <DropdownEmpty>{t("Mostrando")} {MAX_VISIBLE} de {filtered.length}{t(". Sigue escribiendo para afinar.")}</DropdownEmpty>}
         </DropdownList>
         {legend.length > 0 && (
           <div className="mc-legend">

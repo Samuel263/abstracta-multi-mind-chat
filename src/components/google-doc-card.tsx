@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { useEffect, useState, type ReactNode } from 'react';
 import { PluginPermission } from './plugin-permission';
 import { parseDocAction } from '@/lib/google-docs-action';
@@ -29,11 +30,11 @@ export function GoogleDocCard({ source, streaming = false, messageId }: { source
     let live = true;
     loadDocTitle({ data: { id: targetId } })
       .then(doc => { if (live) setTarget(doc.title); })
-      .catch((failure: unknown) => { if (live) setError(failure instanceof Error ? failure.message : 'No se pudo leer el documento.'); });
+      .catch((failure: unknown) => { if (live) setError(failure instanceof Error ? failure.message : t('No se pudo leer el documento.')); });
     return () => { live = false; };
   }, [targetId]);
 
-  if (!action) return streaming ? null : <div className="cal-note">{'La propuesta de documento no es válida. Pídela de nuevo.'}</div>;
+  if (!action) return streaming ? null : <div className="cal-note">{t('La propuesta de documento no es válida. Pídela de nuevo.')}</div>;
 
   async function confirm() {
     if (!action) return;
@@ -43,7 +44,7 @@ export function GoogleDocCard({ source, streaming = false, messageId }: { source
       setState(result.status); setUrl(result.url ?? ''); setError(result.warning ?? '');
     } catch (failure) {
       setState('idle');
-      setError(failure instanceof Error ? failure.message : 'No se pudo guardar el documento.');
+      setError(failure instanceof Error ? failure.message : t('No se pudo guardar el documento.'));
     }
   }
   function cancel() {
@@ -57,11 +58,11 @@ export function GoogleDocCard({ source, streaming = false, messageId }: { source
   const pending = state === 'idle' || state === 'saving';
   const rows: [string, ReactNode][] = [['Documento', action.action === 'create' ? action.title : target || '…'], ['Contenido', action.content]];
   return (
-    <PluginPermission logo="/plugins/google-docs-2026.svg" ask={appending ? 'Abstract quiere añadir texto a un documento' : 'Abstract quiere crear un documento'}
-      heading={appending ? 'Añadir al documento' : 'Nuevo documento'} subject={action.action === 'create' ? action.title : target} rows={rows}
+    <PluginPermission logo="/plugins/google-docs-2026.svg" ask={appending ? t('Abstract quiere añadir texto a un documento') : t('Abstract quiere crear un documento')}
+      heading={appending ? t('Añadir al documento') : t('Nuevo documento')} subject={action.action === 'create' ? action.title : target} rows={rows}
       pending={pending} ready={!streaming && !loading} saving={state === 'saving'}
       confirmDisabled={blocked} rejectDisabled={loading || state === 'saving'}
-      error={error} status={state === 'cancelled' ? 'Cancelado.' : state === 'exists' ? 'Esta tarjeta ya se había procesado.' : 'Documento guardado.'}
+      error={error} status={state === 'cancelled' ? t('Cancelado.') : state === 'exists' ? t('Esta tarjeta ya se había procesado.') : t('Documento guardado.')}
       url={url || undefined}
       onConfirm={() => void confirm()} onReject={cancel} />
   );

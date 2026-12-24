@@ -30,11 +30,29 @@ let chosen: Lang | null = null;
 const listeners = new Set<() => void>();
 const subscribe = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; };
 
+// Las claves con {0}, {1}… cubren textos con partes variables (también los errores que llegan del servidor).
+const patterns = [...dictionary.keys()].filter(key => /\{\d\}/.test(key))
+  .sort((a, b) => b.replace(/\{\d\}/g, '').length - a.replace(/\{\d\}/g, '').length)
+  .map(key => ({ key, match: new RegExp(`^${key.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{\d\}/g, '([\\s\\S]+?)')}$`) }));
+
 /** Traduce un texto escrito en español. Si no está en el diccionario, lo devuelve igual. */
-export function t(text: string): string {
+export function t<T extends string | null | undefined>(text: T): T | string {
+  if (typeof text !== 'string' || active === 'es') return text;
   const index = LANGUAGES.findIndex(item => item.id === active);
-  return dictionary.get(text)?.[index] ?? text;
+  const exact = dictionary.get(text)?.[index];
+  if (exact !== undefined) return exact;
+  for (const { key, match } of patterns) {
+    const found = match.exec(text);
+    if (!found) continue;
+    const order = [...key.matchAll(/\{(\d)\}/g)].map(item => Number(item[1]));
+    const values: string[] = [];
+    order.forEach((slot, position) => { values[slot] = t(found[position + 1]!); });
+    return dictionary.get(key)![index]!.replace(/\{(\d)\}/g, (_, slot) => values[Number(slot)] ?? '');
+  }
+  return text;
 }
+/** Configuración regional para fechas y horas. */
+export function dateLocale(): string { return { es: 'es-CL', en: 'en-US', pt: 'pt-BR', fr: 'fr-FR', it: 'it-IT', de: 'de-DE' }[active]; }
 export function applyLang(lang: Lang) { active = lang; if (typeof document !== 'undefined') document.documentElement.lang = lang; }
 export function setLang(lang: Lang) {
   chosen = lang;

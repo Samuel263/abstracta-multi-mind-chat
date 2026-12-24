@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { AppTooltip } from './app-tooltip';
 
@@ -57,9 +58,9 @@ export function ChatDots({ box, replies }: { box: RefObject<HTMLDivElement | nul
     scroller.scrollTo({ top: Math.max(0, top), behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
   if (count < 2) return null;
-  return (<nav className="chat-dots" ref={rail} aria-label="Respuestas de la IA">
-    {replies.map((reply, index) => <AppTooltip key={reply.id} content={preview(reply.text) || `Respuesta ${index + 1}`} side="right" delay={150}>
-      <button type="button" className="chat-dot" aria-label={`Ir a la respuesta ${index + 1}`} aria-current={index === Math.min(active, count - 1) ? 'true' : undefined} onClick={() => jump(index)} />
+  return (<nav className="chat-dots" ref={rail} aria-label={t('Respuestas de la IA')}>
+    {replies.map((reply, index) => <AppTooltip key={reply.id} content={preview(reply.text) || t(`Respuesta ${index + 1}`)} side="right" delay={150}>
+      <button type="button" className="chat-dot" aria-label={t(`Ir a la respuesta ${index + 1}`)} aria-current={index === Math.min(active, count - 1) ? 'true' : undefined} onClick={() => jump(index)} />
     </AppTooltip>)}
   </nav>);
 }

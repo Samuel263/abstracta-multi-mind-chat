@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { useEffect, useState } from 'react';
 import { PluginPermission } from './plugin-permission';
 import { parseEmailAction } from '@/lib/gmail-action';
@@ -23,7 +24,7 @@ export function GmailActionCard({ source, streaming = false, messageId }: { sour
     return () => { live = false; };
   }, [stored, source]);
 
-  if (!action) return streaming ? null : <div className="cal-note">{'La propuesta de correo no es válida. Pídela de nuevo.'}</div>;
+  if (!action) return streaming ? null : <div className="cal-note">{t('La propuesta de correo no es válida. Pídela de nuevo.')}</div>;
 
   async function confirm() {
     if (!action) return;
@@ -33,7 +34,7 @@ export function GmailActionCard({ source, streaming = false, messageId }: { sour
       setState(result.status);
     } catch (failure) {
       setState('idle');
-      setError(failure instanceof Error ? failure.message : 'No se pudo completar la acción.');
+      setError(failure instanceof Error ? failure.message : t('No se pudo completar la acción.'));
     }
   }
   function cancel() {
@@ -46,8 +47,8 @@ export function GmailActionCard({ source, streaming = false, messageId }: { sour
   if (action.cc?.length) rows.push(['CC', action.cc.join(', ')]);
   rows.push(['Asunto', action.subject], ['Mensaje', action.body]);
   return (
-    <PluginPermission logo="/plugins/gmail.svg" ask={action.replyTo ? 'Abstract quiere responder un correo' : 'Abstract quiere enviar un correo'}
-      heading={action.replyTo ? 'Responder correo' : 'Nuevo correo'} subject={action.subject} rows={rows}
+    <PluginPermission logo="/plugins/gmail.svg" ask={action.replyTo ? t('Abstract quiere responder un correo') : t('Abstract quiere enviar un correo')}
+      heading={action.replyTo ? t('Responder correo') : t('Nuevo correo')} subject={action.subject} rows={rows}
       pending={pending} ready={!streaming && !loading} saving={state === 'saving'}
       confirmDisabled={streaming || loading || state === 'saving'} rejectDisabled={streaming || loading || state === 'saving'}
       error={error} status={state === 'idle' || state === 'saving' ? '' : DONE[state]} onConfirm={() => void confirm()} onReject={cancel} />

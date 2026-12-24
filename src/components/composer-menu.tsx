@@ -42,7 +42,7 @@ export function ComposerMenu({ vision, onUpload, onCapture, children }: Props) {
 
   async function capture() {
     try { const file = await captureScreen(); if (file) onCapture(file); }
-    catch (error) { alerts.error(error instanceof Error ? error.message : 'No se pudo capturar la pantalla.'); }
+    catch (error) { alerts.error(error instanceof Error ? error.message : t('No se pudo capturar la pantalla.')); }
   }
   const toggle = (key: 'webSearch' | 'reasoning', label: string, icon: ReactNode) => (
     <Menu.CheckboxItem className="acc-item" checked={settings[key]} onCheckedChange={on => settingsStore.update({ [key]: on })}>

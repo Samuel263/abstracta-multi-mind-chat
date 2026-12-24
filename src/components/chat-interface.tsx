@@ -74,7 +74,7 @@ export function ChatInterface(props: ChatProps = {}) {
     if (props.activeId) window.dispatchEvent(new Event('abstract:incognito-exit'));
     app?.classList.toggle('view-home', home);
     const crumb = document.querySelector('.crumb span:last-child');
-    if (crumb) crumb.textContent = props.page ? 'Plugins' : home ? t('Nueva conversación') : props.incognito ? t('Chat temporal') : props.chats?.find(chat => chat.id === props.activeId)?.title ?? props.activeTitle ?? t('Conversación');
+    if (crumb) crumb.textContent = props.page ? t('Plugins') : home ? t('Nueva conversación') : props.incognito ? t('Chat temporal') : props.chats?.find(chat => chat.id === props.activeId)?.title ?? props.activeTitle ?? t('Conversación');
   }, [props.activeId, props.activeTitle, props.chats, props.pendingText, props.streamingText, props.incognito, props.messages?.length, !!props.page]);
   const handleNew = () => {
     setHomeResetKey(current => current + 1);
@@ -160,7 +160,7 @@ function Sidebar(props: ChatProps) {
     </div>
     <div className={`nav-item sk-row${props.page ? ' on' : ''}`} role="button" tabIndex={0} aria-current={props.page ? 'page' : undefined} onClick={() => { props.onPlugins?.(); closeSidebarOnMobile(); }} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); props.onPlugins?.(); closeSidebarOnMobile(); } }}>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style={{"color": "var(--ic-nav-2)", "transform": "scaleY(-1)"} as CSSProperties}><path d="M3 6.5C3 5.56936 3 5.10404 3.12236 4.72746C3.36965 3.96636 3.96636 3.36965 4.72746 3.12236C5.10404 3 5.56936 3 6.5 3C7.43064 3 7.89596 3 8.27254 3.12236C9.03364 3.36965 9.63035 3.96636 9.87764 4.72746C10 5.10404 10 5.56936 10 6.5C10 7.43064 10 7.89596 9.87764 8.27254C9.63035 9.03364 9.03364 9.63035 8.27254 9.87764C7.89596 10 7.43064 10 6.5 10C5.56936 10 5.10404 10 4.72746 9.87764C3.96636 9.63035 3.36965 9.03364 3.12236 8.27254C3 7.89596 3 7.43064 3 6.5Z" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8"></path><path d="M3 17.5C3 16.5694 3 16.104 3.12236 15.7275C3.36965 14.9664 3.96636 14.3697 4.72746 14.1224C5.10404 14 5.56936 14 6.5 14C7.43064 14 7.89596 14 8.27254 14.1224C9.03364 14.3697 9.63035 14.9664 9.87764 15.7275C10 16.104 10 16.5694 10 17.5C10 18.4306 10 18.896 9.87764 19.2725C9.63035 20.0336 9.03364 20.6303 8.27254 20.8776C7.89596 21 7.43064 21 6.5 21C5.56936 21 5.10404 21 4.72746 20.8776C3.96636 20.6303 3.36965 20.0336 3.12236 19.2725C3 18.896 3 18.4306 3 17.5Z" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8"></path><path d="M14 17.5C14 16.5694 14 16.104 14.1224 15.7275C14.3697 14.9664 14.9664 14.3697 15.7275 14.1224C16.104 14 16.5694 14 17.5 14C18.4306 14 18.896 14 19.2725 14.1224C20.0336 14.3697 20.6303 14.9664 20.8776 15.7275C21 16.104 21 16.5694 21 17.5C21 18.4306 21 18.896 20.8776 19.2725C20.6303 20.0336 20.0336 20.6303 19.2725 20.8776C18.896 21 18.4306 21 17.5 21C16.5694 21 16.104 21 15.7275 20.8776C14.9664 20.6303 14.3697 20.0336 14.1224 19.2725C14 18.896 14 18.4306 14 17.5Z" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8"></path><path d="M17.5 3V10M21 6.5H14" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8"></path></svg>
-      <span>{"Plugins"}</span>
+      <span>{t("Plugins")}</span>
     </div>
 
     <div ref={list} onScroll={loadOlder} className={`sb-scroll${showAll ? ' all' : ''}`}>
@@ -170,7 +170,7 @@ function Sidebar(props: ChatProps) {
     <p className="empty-list">{t("Sin proyectos todavía")}</p>
 
     <div data-chats-heading className="section sk-row" style={{"--skw": "40px"} as CSSProperties}>
-      <span>{"Chats"}</span>
+      <span>{t("Chats")}</span>
     </div>
     {props.generating && props.generating.chatId === null && <button type="button" className="chat chats-item sk-row" onClick={() => { props.onNew?.(); closeSidebarOnMobile(); }}><span>{plainText(props.generating.text).slice(0, 60)}</span><DotLoader /></button>}
     {visibleChats.map(chat => <button key={chat.id} type="button" onPointerEnter={e => measureTitle(e.currentTarget)} onFocus={e => measureTitle(e.currentTarget)} className={`chat chats-item sk-row${props.activeId === chat.id ? ' active' : ''}`} onClick={() => { props.onSelect?.(chat.id); closeSidebarOnMobile(); }}><SlidingTitle text={chat.title} />{props.generating?.chatId === chat.id && <DotLoader />}</button>)}
@@ -183,7 +183,7 @@ function Sidebar(props: ChatProps) {
         <Menu.Trigger asChild>
           <button type="button" className="acc-btn" aria-label={t("Menú de la cuenta")}>
             <div className="avatar">{props.avatarUrl ? <img src={props.avatarUrl} alt="" referrerPolicy="no-referrer" /> : (props.displayName ?? "Usuario").charAt(0).toUpperCase()}</div>
-            <div className="acc-txt"><span className="acc-name">{props.displayName ?? "Usuario"}</span><span className="acc-sub">{"· Personal"}</span></div>
+            <div className="acc-txt"><span className="acc-name">{t(props.displayName ?? "Usuario")}</span><span className="acc-sub">{"· Personal"}</span></div>
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" style={{"flex": "none", "color": "var(--ic-chev)"} as CSSProperties}><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
           </button>
         </Menu.Trigger>
@@ -246,7 +246,7 @@ function MainPanel(props: ChatProps & { homeResetKey: number }) {
   // El difuminado del borde de los chips se calcula con su ancho: se recalcula cuando cambian las sugerencias.
   useEffect(() => { const id = requestAnimationFrame(() => window.dispatchEvent(new Event('resize'))); return () => cancelAnimationFrame(id); }, [suggestions]);
   const vision = useVision();
-  const noVision = vision.supported ? '' : `«${vision.name}» no admite imágenes. Elige otro modelo para adjuntarlas.`;
+  const noVision = vision.supported ? '' : t(`«${vision.name}» no admite imágenes. Elige otro modelo para adjuntarlas.`);
   const attachments = useAttachments(noVision);
   useEffect(() => { if (props.error) alerts.error(props.error); }, [props.error]);
   const picker = useRef<HTMLInputElement>(null);
@@ -340,7 +340,7 @@ function MainPanel(props: ChatProps & { homeResetKey: number }) {
       {attachments.images.length > 0 && <div className="attach-list">{attachments.images.map((source, index) => <div key={index} className="attach-item"><img src={source} alt={t("Imagen adjunta")} /><button type="button" aria-label={t("Quitar imagen")} onClick={() => attachments.remove(index)}>×</button></div>)}</div>}
       <div className="chips" id="chips">{suggestions.map(item => <AppTooltip key={item.title} content={item.prompt}><button className="chip" type="button" disabled={props.pending} onClick={() => void send(item.prompt)}>{item.title}</button></AppTooltip>)}</div>
       <div className="sugs" id="sugs">
-        {starters.map(item => <AppTooltip key={item.title} content={item.prompt} side="right" delay={500}><button className="sug" type="button" disabled={props.pending} onClick={() => void send(item.prompt)}>{'logo' in item ? <img src={item.logo} width="16" height="16" alt="" /> : <HugeiconsIcon icon={item.icon} size={16} strokeWidth={1.8} color={item.color} aria-hidden="true" />}<span>{item.title}</span></button></AppTooltip>)}
+        {starters.map(item => <AppTooltip key={item.title} content={t(item.prompt)} side="right" delay={500}><button className="sug" type="button" disabled={props.pending} onClick={() => void send(t(item.prompt))}>{'logo' in item ? <img src={item.logo} width="16" height="16" alt="" /> : <HugeiconsIcon icon={item.icon} size={16} strokeWidth={1.8} color={item.color} aria-hidden="true" />}<span>{t(item.title)}</span></button></AppTooltip>)}
       </div>
       <div className="wspick" id="wspick">
         <div className="wi" aria-hidden="true">{(workspaceLabel(props.workspaceName)).charAt(0).toUpperCase()}</div>
@@ -354,7 +354,7 @@ function MainPanel(props: ChatProps & { homeResetKey: number }) {
         <span className="nt"><span className="nt-l">{t("Recibe una notificación cuando Abstract termine")}</span><span className="nt-s">{t("Avisarme al terminar")}</span></span>
         <svg className="nic nic-i" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
         <span className="nspace"></span>
-        <button className="act" type="button" disabled={permission === 'denied' || permission === 'unsupported'} title={permission === 'denied' ? 'Permite las notificaciones en los ajustes del sitio del navegador' : permission === 'unsupported' ? 'En iPhone o iPad, agrega Abstract a la pantalla de inicio' : undefined} onClick={() => void enableNotifications()}>{permission === 'denied' ? t('Bloqueadas') : permission === 'unsupported' ? t('No disponible') : t('Activar')}</button>
+        <button className="act" type="button" disabled={permission === 'denied' || permission === 'unsupported'} title={permission === 'denied' ? t('Permite las notificaciones en los ajustes del sitio del navegador') : permission === 'unsupported' ? t('En iPhone o iPad, agrega Abstract a la pantalla de inicio') : undefined} onClick={() => void enableNotifications()}>{permission === 'denied' ? t('Bloqueadas') : permission === 'unsupported' ? t('No disponible') : t('Activar')}</button>
         <AppTooltip content={t("Cerrar")}><button className="x" id="noticeX" type="button" aria-label={t("Cerrar")}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></AppTooltip>
       </div>
       <div className="ring">{settings.seasonalTouches && <Snowfall />}</div>
@@ -376,7 +376,7 @@ function MainPanel(props: ChatProps & { homeResetKey: number }) {
 
       <div className="mmw" id="mmw">
         <div className="ms" id="ms">
-          <div className="ms-l"><span>{"Faster"}</span><span>{"Smarter"}</span></div>
+          <div className="ms-l"><span>{t("Faster")}</span><span>{t("Smarter")}</span></div>
           <div className="ms-t" id="msT" role="slider" tabIndex={0} aria-label={t("Velocidad frente a inteligencia")} aria-valuemin={0} aria-valuemax={3} aria-valuenow={2}>
             <div className="ms-f"><canvas id="msGL"></canvas></div><i className="ms-d" style={{"--i": "0"} as CSSProperties}></i><i className="ms-d" style={{"--i": "1"} as CSSProperties}></i><i className="ms-d" style={{"--i": "2"} as CSSProperties}></i><i className="ms-d" style={{"--i": "3"} as CSSProperties}></i><div className="ms-k"></div>
           </div>
@@ -385,13 +385,13 @@ function MainPanel(props: ChatProps & { homeResetKey: number }) {
       </div>
       <div className="a model" role="button" tabIndex={0} aria-haspopup="menu" aria-expanded="false" aria-label={t("Seleccionar modelo")}>
         <svg className="model-plus" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M13.3382 10H10.6618C9.1273 10 8.36006 10 8.08543 9.49297C7.8108 8.98594 8.21743 8.32019 9.0307 6.9887L10.3689 4.79773C11.101 3.59924 11.467 3 12 3C12.533 3 12.899 3.59924 13.6311 4.79773L14.9693 6.9887C15.7826 8.32019 16.1892 8.98594 15.9146 9.49297C15.6399 10 14.8727 10 13.3382 10Z"></path><circle cx="17.5" cy="17.5" r="3.5"></circle><path d="M9.66294 20.1111C10 19.6067 10 18.9045 10 17.5C10 16.0955 10 15.3933 9.66294 14.8889C9.51702 14.6705 9.32952 14.483 9.11114 14.3371C8.60669 14 7.90446 14 6.5 14C5.09554 14 4.39331 14 3.88886 14.3371C3.67048 14.483 3.48298 14.6705 3.33706 14.8889C3 15.3933 3 16.0955 3 17.5C3 18.9045 3 19.6067 3.33706 20.1111C3.48298 20.3295 3.67048 20.517 3.88886 20.6629C4.39331 21 5.09554 21 6.5 21C7.90446 21 8.60669 21 9.11114 20.6629C9.32952 20.517 9.51702 20.3295 9.66294 20.1111Z"></path></svg>
-        <i className="model-provider-logo" aria-hidden="true" /><span>{"Add provider"}</span><span className="lvl">{""}</span>
+        <i className="model-provider-logo" aria-hidden="true" /><span>{t("Add provider")}</span><span className="lvl">{""}</span>
         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" style={{"marginLeft": "5px", "color": "var(--model-chev)"} as CSSProperties}><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
       </div>
 
       <div className="a auto">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M18.7088 3.49534C16.8165 2.55382 14.5009 2 12 2C9.4991 2 7.1835 2.55382 5.29116 3.49534C4.36318 3.95706 3.89919 4.18792 3.4496 4.91378C3 5.63965 3 6.34248 3 7.74814V11.2371C3 16.9205 7.54236 20.0804 10.173 21.4338C10.9067 21.8113 11.2735 22 12 22C12.7265 22 13.0933 21.8113 13.8269 21.4338C16.4576 20.0804 21 16.9205 21 11.2371L21 7.74814C21 6.34249 21 5.63966 20.5504 4.91378C20.1008 4.18791 19.6368 3.95706 18.7088 3.49534Z" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.7"></path></svg>
-        <span>{"Auto"}</span>
+        <span>{t("Auto")}</span>
       </div>
       <div className="a hit mic" style={{"right": "84.5px", "top": "55.5px", "color": "var(--comp-mic)"} as CSSProperties}><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M7 6.5C7 4.01472 9.01472 2 11.5 2C13.9853 2 16 4.01472 16 6.5V11.5C16 13.9853 13.9853 16 11.5 16C9.01472 16 7 13.9853 7 11.5V6.5Z" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.7"></path><path d="M11.5 19H11.0828C7.57267 19 4.57706 16.4623 4 13M11.5 19H11.9172C15.4273 19 18.4229 16.4623 19 13M11.5 19V22" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.7"></path></svg></div>
 

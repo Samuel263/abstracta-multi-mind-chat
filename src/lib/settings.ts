@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { z } from 'zod';
 
 /** Cada campo usa `.catch` para que un valor guardado inválido o antiguo vuelva al predeterminado sin romper el resto. */
@@ -73,6 +74,9 @@ export function matchesQuery(def: SettingDef, query: string): boolean {
   // Sin tildes: «tamano» también encuentra «Tamaño».
   const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
   const needle = plain(query.trim());
+  // Busca tanto en español como en el idioma elegido.
+  const translated = plain(`${t(def.label)} ${def.description ? t(def.description) : ''}`);
+  if (translated.includes(needle)) return true;
   if (!needle) return true;
   const section = SECTIONS.find(item => item.id === def.section)?.label ?? '';
   return [def.label, def.description ?? '', def.keywords, section].some(text => plain(text).includes(needle));

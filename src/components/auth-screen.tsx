@@ -56,7 +56,7 @@ export function AuthScreen() {
       <span className="login-logo" role="img" aria-label="Abstract" />
       <h1>{register ? t('Crea tu cuenta') : t('Bienvenido de nuevo')}</h1>
       <button className="login-google" type="button" disabled={pending} onClick={() => void google()}><GoogleIcon />{register ? t('Registrarse con Google') : t('Continuar con Google')}</button>
-      <div className="login-or" role="separator"><span>o</span></div>
+      <div className="login-or" role="separator"><span>{t('o')}</span></div>
       <form onSubmit={submit}>
         {register && <><label htmlFor="auth-name">{t("Nombre")}</label><input id="auth-name" name="name" autoComplete="name" maxLength={80} required value={name} onChange={e => setName(e.target.value)} /></>}
         <label htmlFor="auth-email">{t("Correo")}</label>
@@ -67,8 +67,8 @@ export function AuthScreen() {
           <button type="button" aria-label={visible ? t('Ocultar contraseña') : t('Mostrar contraseña')} aria-pressed={visible} onClick={() => setVisible(!visible)}><EyeIcon off={visible} /></button>
         </div>
         {register && <small>{t("Mínimo 6 caracteres.")}</small>}
-        {error && <p className="login-error" role="alert">{error}</p>}
-        {notice && <p role="status">{notice}</p>}
+        {error && <p className="login-error" role="alert">{t(error)}</p>}
+        {notice && <p role="status">{t(notice)}</p>}
         <button className="login-submit" disabled={pending || !complete}>{pending ? t('Un momento…') : register ? t('Crear cuenta') : t('Iniciar sesión')}</button>
       </form>
       <p className="login-switch">{register ? t('¿Ya tienes cuenta?') : t('¿No tienes cuenta?')} <button type="button" disabled={pending} onClick={() => { setRegister(!register); setVisible(false); setError(''); setNotice(''); }}>{register ? t('Inicia sesión') : t('Regístrate')}</button></p>

@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { useEffect, useState } from 'react';
 
 // Meridianos de la cara visible: de un borde al otro siguiendo el seno del giro.
@@ -39,7 +40,7 @@ function Globe({ still }: { still: boolean }) {
 export function SearchStatus({ query }: { query: string }) {
   const [still, setStill] = useState(false);
   useEffect(() => { setStill(!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches); }, []);
-  const label = query ? `Buscando ${query}` : 'Buscando en la web';
+  const label = query ? t(`Buscando ${query}`) : t('Buscando en la web');
   const row = (hidden: boolean) => (
     <span className={hidden ? 'search-row search-wave' : 'search-row'} aria-hidden={hidden || undefined}>
       <Globe still={still} />

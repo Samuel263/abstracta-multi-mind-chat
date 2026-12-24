@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { useEffect, useRef, useState, type DragEvent } from 'react';
 import { MAX_IMAGES, MAX_INLINE_CHARS } from '@/lib/attachments';
 import { toAttachment } from '@/lib/attachments-client';
@@ -22,11 +23,11 @@ export function useAttachments(blocked = '') {
       try {
         const next = await toAttachment(file);
         const total = current.current.reduce((sum, item) => sum + item.length, next.length);
-        if (current.current.length >= MAX_IMAGES) throw new Error(`Puedes adjuntar hasta ${MAX_IMAGES} imágenes.`);
-        if (total > MAX_INLINE_CHARS) throw new Error('Las imágenes juntas pesan demasiado.');
+        if (current.current.length >= MAX_IMAGES) throw new Error(t(`Puedes adjuntar hasta ${MAX_IMAGES} imágenes.`));
+        if (total > MAX_INLINE_CHARS) throw new Error(t('Las imágenes juntas pesan demasiado.'));
         current.current = [...current.current, next];
         setImages(current.current);
-      } catch (failure) { alerts.error(failure instanceof Error ? failure.message : 'No se pudo adjuntar la imagen.'); }
+      } catch (failure) { alerts.error(failure instanceof Error ? failure.message : t('No se pudo adjuntar la imagen.')); }
     }
   }
 
