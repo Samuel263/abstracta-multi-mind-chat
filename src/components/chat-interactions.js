@@ -77,7 +77,7 @@ export function initializeInterface() {
   var incog=false,homeTitle=document.getElementById('homeTitle'),incogBtn=document.getElementById('incogBtn');
   var greeting='',greetName=null;
   function rollGreeting(){var show=settingsStore.get().showNameInGreeting;greetName=show;greeting=pickGreeting({hour:new Date().getHours(),name:accName,showName:show,avoid:greeting})}
-  function setHomeTitle(){homeTitle.textContent=incog?'You\u2019re incognito':greeting}
+  function setHomeTitle(){homeTitle.textContent=incog?'Estás en modo incógnito':greeting}
   rollGreeting();
   function setIncognito(on){
     if(on===incog)return;

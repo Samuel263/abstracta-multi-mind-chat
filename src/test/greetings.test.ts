@@ -7,18 +7,18 @@ describe('Saludos según la hora', () => {
   });
   it('mañana: incluye los saludos de Claude adaptados a Abstract', () => {
     const list = greetingsFor('morning');
-    expect(list).toEqual(expect.arrayContaining(['Good morning', 'Good morning, {name}', 'Coffee and Abstract time?']));
+    expect(list).toEqual(expect.arrayContaining(['Buenos días', 'Buenos días, {name}', '¿Hora de un café y Abstract?']));
   });
-  it('tarde y noche tienen sus propios saludos, y "night owl" solo de madrugada', () => {
-    expect(greetingsFor('afternoon')).toEqual(expect.arrayContaining(['Good afternoon', 'Good afternoon, {name}']));
-    expect(greetingsFor('evening')).toEqual(expect.arrayContaining(['Evening', 'Good evening, {name}', 'How was your day?', 'How was your day, {name}?']));
-    expect(greetingsFor('evening')).not.toContain('Hello, night owl');
-    expect(greetingsFor('late-night')).toContain('Hello, night owl');
-    expect(greetingsFor('late-night')).toContain('What\u2019s on your mind tonight?');
+  it('tarde y noche tienen sus propios saludos, y "búho nocturno" solo de madrugada', () => {
+    expect(greetingsFor('afternoon')).toEqual(expect.arrayContaining(['Buenas tardes', 'Buenas tardes, {name}']));
+    expect(greetingsFor('evening')).toEqual(expect.arrayContaining(['Buenas noches', 'Buenas noches, {name}', '¿Qué tal tu día?', '¿Qué tal tu día, {name}?']));
+    expect(greetingsFor('evening')).not.toContain('Hola, búho nocturno');
+    expect(greetingsFor('late-night')).toContain('Hola, búho nocturno');
+    expect(greetingsFor('late-night')).toContain('¿Qué tienes en mente esta noche?');
   });
   it('reemplaza {name} por el nombre de pila', () => {
     const seen = new Set(Array.from({ length: 40 }, (_, index) => pickGreeting({ hour: 8, name: 'Samuel Cáceres', random: () => index / 40 })));
-    expect(seen.has('Good morning, Samuel')).toBe(true);
+    expect(seen.has('Buenos días, Samuel')).toBe(true);
     expect([...seen].some(text => text.includes('{name}') || text.includes('Cáceres'))).toBe(false);
   });
   it('sin nombre usable (desactivado, vacío o "Usuario") solo usa saludos sin nombre', () => {
@@ -32,7 +32,7 @@ describe('Saludos según la hora', () => {
     }
   });
   it('no repite el saludo anterior mientras haya otros', () => {
-    for (let index = 0; index < 30; index += 1) expect(pickGreeting({ hour: 9, name: 'Ana', avoid: 'Good morning', random: () => index / 30 })).not.toBe('Good morning');
+    for (let index = 0; index < 30; index += 1) expect(pickGreeting({ hour: 9, name: 'Ana', avoid: 'Buenos días', random: () => index / 30 })).not.toBe('Buenos días');
   });
   it('siempre devuelve algo, incluso con random en el borde', () => {
     expect(pickGreeting({ hour: 15, name: 'Ana', random: () => 0.999999 })).toBeTruthy();

@@ -99,7 +99,7 @@ describe('Saludo de la pantalla de inicio', () => {
     render(<ChatInterface displayName="Ana Pérez" />);
     act(() => { vi.advanceTimersByTime(3500); });
     const title = () => document.getElementById('homeTitle')?.textContent ?? '';
-    expect(title()).toMatch(/^(Good|Morning|Coffee|Rise|Afternoon|Hope|Evening|How|What|Hello)/);
+    expect(title()).toMatch(/^(Buen|¿|Arriba|Espero|Qué|Hola)/);
     expect(title()).not.toContain('Pérez');
     act(() => settingsStore.update({ showNameInGreeting: false }));
     expect(title()).not.toContain('Ana');

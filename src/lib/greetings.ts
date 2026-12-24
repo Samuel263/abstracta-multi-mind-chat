@@ -1,8 +1,8 @@
 /** Saludos de la pantalla de inicio, según la hora local. `{name}` se reemplaza por el nombre de pila. */
-const MORNING = ['Good morning', 'Good morning, {name}', 'Morning, {name}', 'Coffee and Abstract time?', 'Rise and shine, {name}'];
-const AFTERNOON = ['Good afternoon', 'Good afternoon, {name}', 'Afternoon, {name}', 'Hope your afternoon is going well'];
-const EVENING = ['Evening', 'Evening, {name}', 'Good evening', 'Good evening, {name}', 'How was your day?', 'How was your day, {name}?', 'What\u2019s on your mind tonight?'];
-const LATE_NIGHT_EXTRA = ['Hello, night owl'];
+const MORNING = ['Buenos días', 'Buenos días, {name}', 'Buen día, {name}', '¿Hora de un café y Abstract?', 'Arriba y con ganas, {name}'];
+const AFTERNOON = ['Buenas tardes', 'Buenas tardes, {name}', '¿Qué tal la tarde, {name}?', 'Espero que tengas una buena tarde'];
+const EVENING = ['Buenas noches', 'Buenas noches, {name}', 'Qué gusto verte', 'Qué gusto verte, {name}', '¿Qué tal tu día?', '¿Qué tal tu día, {name}?', '¿Qué tienes en mente esta noche?'];
+const LATE_NIGHT_EXTRA = ['Hola, búho nocturno'];
 
 export type DayPart = 'morning' | 'afternoon' | 'evening' | 'late-night';
 
@@ -41,5 +41,5 @@ export function pickGreeting({ hour, name, showName = true, avoid, random = Math
   const fresh = all.filter(text => text !== avoid);
   const pool = fresh.length ? fresh : all;
   const index = Math.min(pool.length - 1, Math.floor(random() * pool.length));
-  return pool[index] ?? 'Hello';
+  return pool[index] ?? 'Hola';
 }
