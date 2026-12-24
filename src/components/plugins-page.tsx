@@ -17,6 +17,7 @@ const PLUGINS = [
   { id: 'google-drive', prefix: 'gdrive.', name: 'Google Drive', logo: '/plugins/google-drive.svg', description: 'Deja que la IA busque y lea tus archivos', setting: 'googleDrive' },
   { id: 'google-docs', prefix: 'gdocs.', name: 'Google Docs', logo: '/plugins/google-docs-2026.svg', description: 'Deja que la IA lea, cree y amplíe documentos', setting: 'googleDocs' },
   { id: 'google-sheets', prefix: 'gsheets.', name: 'Google Sheets', logo: '/plugins/google-sheets-2026.svg', description: 'Deja que la IA lea, cree y amplíe hojas de cálculo', setting: 'googleSheets' },
+  { id: 'google-slides', prefix: 'gslides.', name: 'Google Slides', logo: '/plugins/google-slides.svg', description: 'Deja que la IA lea, cree y amplíe presentaciones', setting: 'googleSlides' },
   { id: 'grokipedia', prefix: 'grokipedia.', name: 'Grokipedia', logo: '/plugins/grokipedia.svg', description: 'Consulta la enciclopedia cuando la nombras', setting: 'grokipedia' },
   { id: 'wikipedia', prefix: 'wikipedia.', name: 'Wikipedia', logo: '/plugins/wikipedia.svg', description: 'Consulta la enciclopedia libre cuando la nombras', setting: 'wikipedia' },
 ] as const;
@@ -78,7 +79,7 @@ export function PluginsPage({ userId }: { userId: string }) {
   const calendarLoad = useServerFn(loadCalendarStatus), calendarStart = useServerFn(startCalendarAuth), calendarRemove = useServerFn(removeCalendar);
   const gmailLoad = useServerFn(loadGmailStatus), gmailStart = useServerFn(startGmailAuth), gmailRemove = useServerFn(removeGmail);
   const appLoad = useServerFn(loadAppStatus), appStart = useServerFn(startAppAuth), appRemove = useServerFn(removeApp);
-  const appApi = (app: 'google-drive' | 'google-docs' | 'google-sheets'): PluginApi => ({
+  const appApi = (app: 'google-drive' | 'google-docs' | 'google-sheets' | 'google-slides'): PluginApi => ({
     load: () => appLoad({ data: { app } }), start: origin => appStart({ data: { app, origin } }), remove: () => appRemove({ data: { app } }),
   });
   const calendar = usePlugin(PLUGINS[0], userId, { load: () => calendarLoad(), start: origin => calendarStart({ data: { origin } }), remove: () => calendarRemove() });
@@ -86,6 +87,7 @@ export function PluginsPage({ userId }: { userId: string }) {
   const drive = usePlugin(PLUGINS[2], userId, appApi('google-drive'));
   const docs = usePlugin(PLUGINS[3], userId, appApi('google-docs'));
   const sheets = usePlugin(PLUGINS[4], userId, appApi('google-sheets'));
+  const slides = usePlugin(PLUGINS[5], userId, appApi('google-slides'));
   // Sin cuenta: conectar es solo activar el ajuste.
   const open = (plugin: Plugin, setting: 'grokipedia' | 'wikipedia') => ({
     plugin, data: { configured: true, available: true, connected: settings[setting] }, connected: settings[setting], problem: '',
@@ -93,7 +95,7 @@ export function PluginsPage({ userId }: { userId: string }) {
     disconnect: { isPending: false, mutate: () => settingsStore.update({ [setting]: false }) },
   });
   const needle = query.trim().toLowerCase();
-  const found = [calendar, gmail, drive, docs, sheets, open(PLUGINS[5], 'grokipedia'), open(PLUGINS[6], 'wikipedia')].filter(({ plugin }) => `${plugin.name} ${plugin.description} ${t(plugin.description)}`.toLowerCase().includes(needle));
+  const found = [calendar, gmail, drive, docs, sheets, slides, open(PLUGINS[6], 'grokipedia'), open(PLUGINS[7], 'wikipedia')].filter(({ plugin }) => `${plugin.name} ${plugin.description} ${t(plugin.description)}`.toLowerCase().includes(needle));
   const problems = [...new Set(found.map(item => item.problem).filter(Boolean))];
 
   const row = ({ plugin, data, connected, problem, connect, disconnect }: (typeof found)[number]) => (

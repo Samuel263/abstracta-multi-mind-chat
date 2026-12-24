@@ -1,5 +1,5 @@
 /** Bloques de acción de los plugins y lo que pasa cuando el usuario los responde. */
-const BLOCK = /^```(?:calendar-event|gmail-email|google-doc|google-sheet)[ \t]*\n[\s\S]*?\n```[ \t]*$/gm;
+const BLOCK = /^```(?:calendar-event|gmail-email|google-doc|google-sheet|google-slides)[ \t]*\n[\s\S]*?\n```[ \t]*$/gm;
 
 /** La respuesta termina en su última acción: la IA espera al usuario antes de seguir. */
 export function trimAfterActions(reply: string): string {

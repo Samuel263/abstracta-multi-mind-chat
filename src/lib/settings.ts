@@ -26,6 +26,7 @@ export const settingsSchema = z.object({
   googleDrive: z.boolean().catch(true),
   googleDocs: z.boolean().catch(true),
   googleSheets: z.boolean().catch(true),
+  googleSlides: z.boolean().catch(true),
   /** Consultar Grokipedia cuando el mensaje la nombra. No necesita cuenta: se activa en Plugins. */
   grokipedia: z.boolean().catch(false),
   /** Igual que Grokipedia, para Wikipedia. */

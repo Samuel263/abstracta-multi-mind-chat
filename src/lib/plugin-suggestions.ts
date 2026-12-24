@@ -42,6 +42,14 @@ export const PLUGIN_SUGGESTIONS = {
     ['Agregar filas', 'Quiero agregar filas a una planilla. Pídeme el enlace de Google Sheets y los datos.'],
     ['Calendario de tareas', 'Crea en Google Sheets una planilla de tareas con responsables y fechas.'],
   ]),
+  'google-slides': list([
+    ['Crear una presentación', 'Quiero crear una presentación en Google Slides. Pregúntame sobre qué.'],
+    ['Pitch de proyecto', 'Ayúdame a crear en Google Slides un pitch de mi proyecto. Pregúntame los detalles.'],
+    ['Clase en diapositivas', 'Quiero preparar una clase en Google Slides. Pregúntame el tema.'],
+    ['Propuesta comercial', 'Crea en Google Slides una plantilla de propuesta comercial.'],
+    ['Revisar diapositivas', 'Quiero que revises una presentación. Pídeme el enlace de Google Slides.'],
+    ['Ampliar una presentación', 'Quiero agregar diapositivas. Pídeme el enlace de Google Slides y el tema.'],
+  ]),
   grokipedia: list([
     ['Agujeros negros', 'Resume qué dice Grokipedia sobre "agujeros negros".'],
     ['Inteligencia artificial', 'Explícame qué dice Grokipedia sobre "artificial intelligence".'],

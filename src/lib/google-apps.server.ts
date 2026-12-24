@@ -5,11 +5,13 @@ import { credentials, sign, token } from './google-calendar.server';
 import { driveQuery, formatDoc, formatFiles, linkedDocId, type DriveFile, type GoogleDoc } from './google-files';
 import { SHEETS_INSTRUCTIONS, formatSheet, linkedSheet, sheetRange, type SheetAction } from './google-sheets';
 import { DOCS_INSTRUCTIONS, type DocAction } from './google-docs-action';
+import { SLIDES_INSTRUCTIONS, formatPresentation, linkedPresentationId, slideRequests, type Presentation, type SlideAction } from './google-slides';
 
 export const APPS = {
   'google-drive': { name: 'Google Drive', prefix: 'gdrive', scope: 'https://www.googleapis.com/auth/drive.readonly' },
   'google-docs': { name: 'Google Docs', prefix: 'gdocs', scope: 'https://www.googleapis.com/auth/documents' },
   'google-sheets': { name: 'Google Sheets', prefix: 'gsheets', scope: 'https://www.googleapis.com/auth/spreadsheets' },
+  'google-slides': { name: 'Google Slides', prefix: 'gslides', scope: 'https://www.googleapis.com/auth/presentations' },
 } as const;
 export type GoogleApp = keyof typeof APPS;
 
@@ -146,7 +148,7 @@ export async function readDocCard(owner: string, messageId: string, action: DocA
 }
 
 /** Anota la tarjeta una sola vez: la clave única impide repetir la acción. */
-async function claim(owner: string, messageId: string, action: DocAction | SheetAction, status: 'confirmed' | 'cancelled', key: string) {
+async function claim(owner: string, messageId: string, action: DocAction | SheetAction | SlideAction, status: 'confirmed' | 'cancelled', key: string) {
   const none = { duplicate: false, release: async () => {}, link: async (_url: string) => {} };
   const message = await admin().from('messages').select('id').eq('id', messageId).eq('owner_id', owner).maybeSingle();
   if (!message.data) return none;
@@ -250,6 +252,69 @@ export async function applySheetAction(owner: string, action: SheetAction, messa
     throw error;
   }
   const url = `https://docs.google.com/spreadsheets/d/${id}/edit`;
+  await card?.link(url);
+  return { status: 'done', url, ...(warning ? { warning } : {}) };
+}
+
+const SLIDES = 'https://slides.googleapis.com/v1/presentations';
+
+export async function slidesContext(owner: string, text: string): Promise<string> {
+  const id = linkedPresentationId(text);
+  try {
+    if (!credentials() || !(await readSecret(owner, 'google-slides')).secret) return '';
+    const access = await accessFor(owner, 'google-slides');
+    if (!id) return SLIDES_INSTRUCTIONS;
+    return `${formatPresentation(await (await call(access, `${SLIDES}/${id}`)).json() as Presentation)}\n${SLIDES_INSTRUCTIONS}`;
+  } catch { return formatPresentation(null); }
+}
+
+export async function presentationTitle(owner: string, id: string) {
+  const access = await accessFor(owner, 'google-slides');
+  const data = await (await call(access, `${SLIDES}/${id}?fields=title`)).json() as Presentation;
+  return { title: data.title ?? '(sin título)' };
+}
+
+const slideKey = (action: SlideAction) => sign(`gslides-card.${JSON.stringify(action)}`);
+
+export async function readSlideCard(owner: string, messageId: string, action: SlideAction): Promise<DocCard> {
+  const result = await cards().select('status, action').eq('owner_id', owner).eq('message_id', messageId).eq('card_key', await slideKey(action)).maybeSingle();
+  const row = result.data as { status: string; action: { url?: string } } | null;
+  return { status: !row ? null : row.status === 'cancelled' ? 'cancelled' : 'done', url: row?.action.url };
+}
+
+export async function cancelSlide(owner: string, messageId: string, action: SlideAction) {
+  await claim(owner, messageId, action, 'cancelled', await slideKey(action));
+}
+
+/** Solo se llama cuando el usuario confirma la tarjeta. */
+export async function applySlideAction(owner: string, action: SlideAction, messageId?: string): Promise<{ status: 'done' | 'exists'; url?: string; warning?: string }> {
+  const access = await accessFor(owner, 'google-slides');
+  const card = messageId ? await claim(owner, messageId, action, 'confirmed', await slideKey(action)) : null;
+  if (card?.duplicate) return { status: 'exists' };
+  let id: string;
+  let warning: string | undefined;
+  try {
+    let blank: string | undefined;
+    if (action.action === 'append') id = action.presentationId;
+    else {
+      const created = await (await call(access, SLIDES, { title: action.title })).json() as Presentation;
+      id = created.presentationId!;
+      // Google crea la presentación con una portada vacía: se reemplaza por las diapositivas pedidas.
+      blank = created.slides?.[0]?.objectId;
+    }
+    try {
+      const requests = [...slideRequests(action.slides, Date.now().toString(36)), ...(blank ? [{ deleteObject: { objectId: blank } }] : [])];
+      await call(access, `${SLIDES}/${id}:batchUpdate`, { requests });
+    } catch (error) {
+      if (action.action === 'append') throw error;
+      // La presentación ya existe: repetir crearía otra, así que se entrega con el aviso.
+      warning = 'La presentación se creó, pero quedó vacía.';
+    }
+  } catch (error) {
+    await card?.release();
+    throw error;
+  }
+  const url = `https://docs.google.com/presentation/d/${id}/edit`;
   await card?.link(url);
   return { status: 'done', url, ...(warning ? { warning } : {}) };
 }

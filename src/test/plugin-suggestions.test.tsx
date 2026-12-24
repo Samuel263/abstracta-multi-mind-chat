@@ -4,6 +4,7 @@ import { ChatInterface } from '@/components/chat-interface';
 import { mentionsMail } from '@/lib/gmail';
 import { mentionsDocs, mentionsDrive } from '@/lib/google-files';
 import { mentionsSheets, parseSheetAction, linkedSheet } from '@/lib/google-sheets';
+import { mentionsSlides, parseSlideAction, linkedPresentationId, slideRequests } from '@/lib/google-slides';
 import { PLUGIN_SUGGESTIONS, pickPluginSuggestions } from '@/lib/plugin-suggestions';
 
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
@@ -22,6 +23,14 @@ describe('sugerencias de plugins', () => {
     expect(linkedSheet(`https://docs.google.com/spreadsheets/d/${id}/edit#gid=42`)).toEqual({ id, gid: 42 });
     expect(parseSheetAction('{"action":"create","title":"T","rows":[["a",1]]}')).not.toBeNull();
     expect(parseSheetAction('{"action":"create","title":"T","rows":[]}')).toBeNull();
+  });
+  it('Slides reconoce sus sugerencias, enlaces y acciones', () => {
+    for (const item of PLUGIN_SUGGESTIONS['google-slides']) expect(mentionsSlides([item.prompt])).toBe(true);
+    const id = 'a'.repeat(30);
+    expect(linkedPresentationId(`https://docs.google.com/presentation/d/${id}/edit`)).toBe(id);
+    expect(parseSlideAction('{"action":"create","title":"T","slides":[{"title":"a","bullets":["b"]}]}')).not.toBeNull();
+    expect(parseSlideAction('{"action":"create","title":"T","slides":[]}')).toBeNull();
+    expect(slideRequests([{ title: 'a' }], 'x')).toHaveLength(2);
   });
   it('solo aparecen con 3 o más, de plugins distintos', () => {
     expect(pickPluginSuggestions(['gmail', 'google-docs'])).toBeNull();

@@ -3,8 +3,9 @@ import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { sheetActionSchema, spreadsheetIdSchema } from './google-sheets';
 import { docActionSchema, docIdSchema } from './google-docs-action';
+import { presentationIdSchema, slideActionSchema } from './google-slides';
 
-const app = z.enum(['google-drive', 'google-docs', 'google-sheets']);
+const app = z.enum(['google-drive', 'google-docs', 'google-sheets', 'google-slides']);
 const origin = z.string().url().max(200);
 const card = z.object({ messageId: z.string().uuid(), action: docActionSchema });
 
@@ -60,5 +61,24 @@ export const loadSheetCard = createServerFn({ method: 'POST' }).middleware([requ
 export const cancelSheetCard = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(sheetCard).handler(async ({ context, data }) => {
   const { cancelSheet } = await import('./google-apps.server');
   await cancelSheet(context.userId, data.messageId, data.action);
+  return { status: 'cancelled' as const };
+});
+
+const slideCard = z.object({ messageId: z.string().uuid(), action: slideActionSchema });
+export const loadSlideTitle = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(z.object({ id: presentationIdSchema })).handler(async ({ context, data }) => {
+  const { presentationTitle } = await import('./google-apps.server');
+  return presentationTitle(context.userId, data.id);
+});
+export const confirmSlideAction = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(z.object({ action: slideActionSchema, messageId: z.string().uuid().optional() })).handler(async ({ context, data }) => {
+  const { applySlideAction } = await import('./google-apps.server');
+  return applySlideAction(context.userId, data.action, data.messageId);
+});
+export const loadSlideCard = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(slideCard).handler(async ({ context, data }) => {
+  const { readSlideCard } = await import('./google-apps.server');
+  return readSlideCard(context.userId, data.messageId, data.action);
+});
+export const cancelSlideCard = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(slideCard).handler(async ({ context, data }) => {
+  const { cancelSlide } = await import('./google-apps.server');
+  await cancelSlide(context.userId, data.messageId, data.action);
   return { status: 'cancelled' as const };
 });
