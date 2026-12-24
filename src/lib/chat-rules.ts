@@ -26,7 +26,7 @@ export function demoReply(input: string) {
   if (/gracias/i.test(input)) return '¡De nada! Esta es una respuesta de prueba programada. ¿Qué más quieres probar?';
   return 'He recibido tu mensaje. Esta es una respuesta programada de prueba: no estoy conectado a un modelo de IA real.';
 }
-export interface ChatSummary { id: string; title: string }
+export interface ChatSummary { id: string; title: string; unread?: boolean }
 export interface ChatMessage { id: string; role: string; content: string; thinking?: string; thinkingSeconds?: number }
 
 /** Los chats se identifican por el uuid de su conversación (la URL es /c/<uuid>). */

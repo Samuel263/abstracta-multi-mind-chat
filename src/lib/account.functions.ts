@@ -21,9 +21,17 @@ export const saveBirthday = createServerFn({ method: 'POST' }).middleware([requi
   return { saved: true };
 });
 export const loadChats = createServerFn({ method: 'GET' }).middleware([requireSupabaseAuth]).inputValidator(z.object({ offset: z.number().int().nonnegative() })).handler(async ({ context, data }) => {
-  const result = await database(context.supabase).from('conversations').select('id,title').eq('owner_id', context.userId).order('created_at', { ascending: false }).order('id').range(data.offset, data.offset + 29);
+  const query = (columns: string) => database(context.supabase).from('conversations').select(columns).eq('owner_id', context.userId).order('created_at', { ascending: false }).order('id').range(data.offset, data.offset + 29);
+  let result = await query('id,title,unread');
+  // Sin supabase/unread_messages.sql no existe la columna: los chats se cargan igual.
+  if (missingThoughtColumns(result.error)) result = await query('id,title');
   if (result.error) throw new Error('No se pudieron cargar tus chats.');
-  return result.data as ChatSummary[];
+  return result.data as unknown as ChatSummary[];
+});
+export const markChatRead = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(z.object({ id: z.string().uuid() })).handler(async ({ context, data }) => {
+  const result = await database(context.supabase).from('conversations').update({ unread: false }).eq('id', data.id).eq('owner_id', context.userId);
+  if (result.error && !missingThoughtColumns(result.error)) throw new Error('No se pudo marcar el chat como leído.');
+  return { read: true };
 });
 export const loadChat = createServerFn({ method: 'GET' }).middleware([requireSupabaseAuth]).inputValidator(z.object({ id: z.string().uuid() })).handler(async ({ context, data }) => {
   // Solo devuelve el chat si es del usuario; si no existe o es de otra persona, null (sin distinguir cuál).

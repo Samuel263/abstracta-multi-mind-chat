@@ -230,6 +230,7 @@ Abstract quiere crear una presentación|Abstract wants to create a presentation|
 Añadir a la presentación|Add to presentation|Adicionar à apresentação|Ajouter à la présentation|Aggiungi alla presentazione|Zur Präsentation hinzufügen
 Nueva presentación|New presentation|Nova apresentação|Nouvelle présentation|Nuova presentazione|Neue Präsentation
 Cargando…|Loading…|Carregando…|Chargement…|Caricamento…|Wird geladen…
+Sin leer|Unread|Não lido|Non lu|Non letto|Ungelesen
 Presentación guardada.|Presentation saved.|Apresentação salva.|Présentation enregistrée.|Presentazione salvata.|Präsentation gespeichert.
 Presentación|Presentation|Apresentação|Présentation|Presentazione|Präsentation
 La presentación se creó, pero quedó vacía.|The presentation was created but is empty.|A apresentação foi criada, mas está vazia.|Présentation créée, mais vide.|Presentazione creata ma vuota.|Präsentation erstellt, aber leer.

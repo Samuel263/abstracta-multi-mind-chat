@@ -6,7 +6,8 @@ import { useServerFn } from '@tanstack/react-start';
 import { supabase } from '@/integrations/supabase/client';
 import { PluginsPage, usePluginReturn } from './plugins-page';
 import { useActivePlugins } from './use-active-plugins';
-import { loadAccount, loadChat, loadChats, loadMessages, saveBirthday } from '@/lib/account.functions';
+import { usePageVisible } from '@/hooks/use-page-visible';
+import { loadAccount, loadChat, loadChats, loadMessages, markChatRead, saveBirthday } from '@/lib/account.functions';
 import { detectModelProvider } from '@/lib/models.functions';
 import { generateChatSuggestions, loadChatSuggestions } from '@/lib/chat-suggestions.functions';
 import { loadProfile, removeAvatar, uploadAvatar } from '@/lib/avatar';
@@ -32,7 +33,7 @@ const MESSAGE_PAGE = 100;
 export function AccountChat() {
   const navigate = useNavigate();
   const cache = useQueryClient();
-  const accountFn = useServerFn(loadAccount), chatsFn = useServerFn(loadChats), messagesFn = useServerFn(loadMessages), chatFn = useServerFn(loadChat);
+  const accountFn = useServerFn(loadAccount), chatsFn = useServerFn(loadChats), messagesFn = useServerFn(loadMessages), chatFn = useServerFn(loadChat), markReadFn = useServerFn(markChatRead);
   const birthdayFn = useServerFn(saveBirthday), detectFn = useServerFn(detectModelProvider);
   const suggestionsFn = useServerFn(loadChatSuggestions), generateSuggestionsFn = useServerFn(generateChatSuggestions), generateTitleFn = useServerFn(generateChatTitle);
   const loadModelsFn = useServerFn(loadSavedModels), saveModelFn = useServerFn(saveCloudModel), selectModelFn = useServerFn(selectCloudModel), deleteModelFn = useServerFn(deleteCloudModel), updateModelFn = useServerFn(updateCloudModel), modelOptionsFn = useServerFn(loadSavedModelOptions), importModelsFn = useServerFn(importBrowserModels);
@@ -67,6 +68,14 @@ export function AccountChat() {
   const suggestions = useQuery({ queryKey: ['suggestions', active], queryFn: () => suggestionsFn({ data: { id: active ?? '' } }), enabled: ready && !!active, retry: false, staleTime: Infinity, refetchOnWindowFocus: false });
   const birthday = useMutation({ mutationFn: (value: string) => birthdayFn({ data: value }), onSuccess: async () => { await cache.invalidateQueries({ queryKey: ['account'] }); } });
   const userId = account.data?.userId;
+  // Leído = el chat está abierto, con sus mensajes cargados y la pestaña a la vista.
+  const visible = usePageVisible();
+  const activeUnread = !!chats.data?.pages.flat().find(chat => chat.id === active)?.unread;
+  useEffect(() => {
+    if (!active || !visible || !messages.data) return;
+    cache.setQueryData<{ pages: ChatSummary[][]; pageParams: unknown[] }>(['chats'], old => old && { ...old, pages: old.pages.map(page => page.map(chat => chat.id === active && chat.unread ? { ...chat, unread: false } : chat)) });
+    void markReadFn({ data: { id: active } }).catch(() => undefined);
+  }, [active, visible, messages.dataUpdatedAt, activeUnread]); // eslint-disable-line react-hooks/exhaustive-deps
   usePluginReturn(userId ?? '', () => void navigate({ to: '/plugins', replace: true }));
   const activePlugins = useActivePlugins(userId ?? '');
   const profile = useQuery({ queryKey: ['profile', userId], queryFn: loadProfile, enabled: !!userId });
@@ -209,7 +218,7 @@ export function AccountChat() {
         } else if (!result.isNewChat) {
           // El usuario cambió de chat mientras se generaba: se actualiza sin sacarlo de donde está.
           await cache.resetQueries({ queryKey: ['messages', id] });
-        } else {
+        } else if (activeRef.current === null && !window.location.pathname.startsWith('/plugins')) {
           // Chat nuevo: deja sus mensajes listos antes de abrirlo para que no parpadee vacío.
           await cache.fetchInfiniteQuery(messagesQuery(id));
           await navigate({ to: '/c/$chatId', params: { chatId: id } });

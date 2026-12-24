@@ -173,7 +173,7 @@ function Sidebar(props: ChatProps) {
       <span>{t("Chats")}</span>
     </div>
     {props.generating && props.generating.chatId === null && <button type="button" className="chat chats-item sk-row" onClick={() => { props.onNew?.(); closeSidebarOnMobile(); }}><span>{plainText(props.generating.text).slice(0, 60)}</span><DotLoader /></button>}
-    {visibleChats.map(chat => <button key={chat.id} type="button" onPointerEnter={e => measureTitle(e.currentTarget)} onFocus={e => measureTitle(e.currentTarget)} className={`chat chats-item sk-row${props.activeId === chat.id ? ' active' : ''}`} onClick={() => { props.onSelect?.(chat.id); closeSidebarOnMobile(); }}><SlidingTitle text={chat.title} />{props.generating?.chatId === chat.id && <DotLoader />}</button>)}
+    {visibleChats.map(chat => <button key={chat.id} type="button" onPointerEnter={e => measureTitle(e.currentTarget)} onFocus={e => measureTitle(e.currentTarget)} className={`chat chats-item sk-row${props.activeId === chat.id ? ' active' : ''}`} onClick={() => { props.onSelect?.(chat.id); closeSidebarOnMobile(); }}><SlidingTitle text={chat.title} />{props.generating?.chatId === chat.id ? <DotLoader /> : chat.unread && <span className="unread-dot" role="img" aria-label={t('Sin leer')} />}</button>)}
     {!props.chats?.length && !props.generating && <p className="empty-list">{t("Sin chats todavía")}</p>}
     {(showAll ? chats.length > fit : hiddenChats || props.hasMoreChats) && <button type="button" className="sb-more" onClick={() => { if (showAll && list.current) list.current.scrollTop = 0; setShowAll(!showAll); }}>{showAll ? t('Ver menos') : t('Ver más')}</button>}
     </div>
