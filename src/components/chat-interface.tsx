@@ -8,6 +8,7 @@ import { DotLoader } from "./dot-loader";
 import { MessageMarkdown } from "./message-markdown";
 import { ComposerMenu } from "./composer-menu";
 import { Thoughts } from "./thoughts";
+import { ThinkingLabel } from "./thinking-label";
 import { loadThoughtSeconds, loadThoughts } from "@/lib/thoughts";
 import { AddModelDialog, type DetectResult } from "./add-model-dialog";
 import { EditModelDialog } from "./edit-model-dialog";
@@ -319,7 +320,7 @@ function MainPanel(props: ChatProps & { homeResetKey: number }) {
       {props.thinking && <div className="msg"><div className="real"><Thoughts text={props.thinking} live={!props.streamingText} seconds={props.thinkingSeconds} /></div></div>}
       {props.streamingText && <StreamingMessage text={trimAfterActions(props.streamingText)} />}
       {props.searching != null && <SearchStatus query={props.searching} />}
-      {props.pending && props.searching == null && !props.streamingText && !props.thinking && !props.continuation?.text && <div role="status" className="msg"><div className="real thoughts">Pensando…</div></div>}
+      {props.pending && props.searching == null && !props.streamingText && !props.thinking && !props.continuation?.text && <div role="status" className="msg"><div className="real thoughts"><ThinkingLabel /></div></div>}
       {asking && <div role="status" className="msg"><div className="real thoughts">Esperando tu respuesta…</div></div>}
       {props.hasMoreMessages && <button className="auth-text-button" onClick={props.onMoreMessages}>Más mensajes</button>}
     </div></div></PermissionDock.Provider>
