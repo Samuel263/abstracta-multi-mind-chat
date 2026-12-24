@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { isChatId } from '@/lib/chat-rules';
@@ -30,15 +31,15 @@ export function AuthScreen() {
       const result = register
         ? await supabase.auth.signUp({ email: email.trim(), password, options: { data: { display_name: name.trim() }, emailRedirectTo: window.location.origin } })
         : await supabase.auth.signInWithPassword({ email: email.trim(), password });
-      if (result.error) { setError(register ? 'No se pudo crear la cuenta. Revisa los datos o prueba con otro correo.' : 'No pudimos iniciar sesión. Revisa tu correo y contraseña.'); return; }
+      if (result.error) { setError(register ? t('No se pudo crear la cuenta. Revisa los datos o prueba con otro correo.') : t('No pudimos iniciar sesión. Revisa tu correo y contraseña.')); return; }
       if (!result.data.session) {
-        if (register) setNotice('Revisa tu correo y confirma tu cuenta con el enlace recibido. Después podrás iniciar sesión.');
-        else setError('No pudimos iniciar sesión. Inténtalo nuevamente.');
+        if (register) setNotice(t('Revisa tu correo y confirma tu cuenta con el enlace recibido. Después podrás iniciar sesión.'));
+        else setError(t('No pudimos iniciar sesión. Inténtalo nuevamente.'));
         return;
       }
       const chatId = redirectChatId();
       await (chatId ? navigate({ to: '/c/$chatId', params: { chatId }, replace: true }) : navigate({ to: '/', replace: true }));
-    } catch { setError('No se pudo conectar. Inténtalo nuevamente.'); }
+    } catch { setError(t('No se pudo conectar. Inténtalo nuevamente.')); }
     finally { setPending(false); }
   }
   async function google() {
@@ -46,31 +47,31 @@ export function AuthScreen() {
     try {
       const chatId = redirectChatId();
       const { error: oauthError } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${window.location.origin}${chatId ? `/c/${chatId}` : '/'}` } });
-      if (oauthError) { setError('No se pudo continuar con Google. Inténtalo nuevamente.'); setPending(false); }
-    } catch { setError('No se pudo conectar. Inténtalo nuevamente.'); setPending(false); }
+      if (oauthError) { setError(t('No se pudo continuar con Google. Inténtalo nuevamente.')); setPending(false); }
+    } catch { setError(t('No se pudo conectar. Inténtalo nuevamente.')); setPending(false); }
   }
   const complete = email.trim() !== '' && password.length >= 6 && (!register || name.trim() !== '');
   return <main className="login">
     <section className="login-box">
       <span className="login-logo" role="img" aria-label="Abstract" />
-      <h1>{register ? 'Crea tu cuenta' : 'Bienvenido de nuevo'}</h1>
-      <button className="login-google" type="button" disabled={pending} onClick={() => void google()}><GoogleIcon />{register ? 'Registrarse con Google' : 'Continuar con Google'}</button>
+      <h1>{register ? t('Crea tu cuenta') : t('Bienvenido de nuevo')}</h1>
+      <button className="login-google" type="button" disabled={pending} onClick={() => void google()}><GoogleIcon />{register ? t('Registrarse con Google') : t('Continuar con Google')}</button>
       <div className="login-or" role="separator"><span>o</span></div>
       <form onSubmit={submit}>
-        {register && <><label htmlFor="auth-name">Nombre</label><input id="auth-name" name="name" autoComplete="name" maxLength={80} required value={name} onChange={e => setName(e.target.value)} /></>}
-        <label htmlFor="auth-email">Correo</label>
+        {register && <><label htmlFor="auth-name">{t("Nombre")}</label><input id="auth-name" name="name" autoComplete="name" maxLength={80} required value={name} onChange={e => setName(e.target.value)} /></>}
+        <label htmlFor="auth-email">{t("Correo")}</label>
         <input id="auth-email" name="email" type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} />
-        <label htmlFor="auth-password">Contraseña</label>
+        <label htmlFor="auth-password">{t("Contraseña")}</label>
         <div className="login-password">
           <input id="auth-password" name="password" type={visible ? 'text' : 'password'} minLength={6} autoComplete={register ? 'new-password' : 'current-password'} required value={password} onChange={e => setPassword(e.target.value)} />
-          <button type="button" aria-label={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'} aria-pressed={visible} onClick={() => setVisible(!visible)}><EyeIcon off={visible} /></button>
+          <button type="button" aria-label={visible ? t('Ocultar contraseña') : t('Mostrar contraseña')} aria-pressed={visible} onClick={() => setVisible(!visible)}><EyeIcon off={visible} /></button>
         </div>
-        {register && <small>Mínimo 6 caracteres.</small>}
+        {register && <small>{t("Mínimo 6 caracteres.")}</small>}
         {error && <p className="login-error" role="alert">{error}</p>}
         {notice && <p role="status">{notice}</p>}
-        <button className="login-submit" disabled={pending || !complete}>{pending ? 'Un momento…' : register ? 'Crear cuenta' : 'Iniciar sesión'}</button>
+        <button className="login-submit" disabled={pending || !complete}>{pending ? t('Un momento…') : register ? t('Crear cuenta') : t('Iniciar sesión')}</button>
       </form>
-      <p className="login-switch">{register ? '¿Ya tienes cuenta?' : '¿No tienes cuenta?'} <button type="button" disabled={pending} onClick={() => { setRegister(!register); setVisible(false); setError(''); setNotice(''); }}>{register ? 'Inicia sesión' : 'Regístrate'}</button></p>
+      <p className="login-switch">{register ? t('¿Ya tienes cuenta?') : t('¿No tienes cuenta?')} <button type="button" disabled={pending} onClick={() => { setRegister(!register); setVisible(false); setError(''); setNotice(''); }}>{register ? t('Inicia sesión') : t('Regístrate')}</button></p>
     </section>
   </main>;
 }

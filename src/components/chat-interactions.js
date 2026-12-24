@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { modelStore } from '@/lib/model-store';
 import { providerLogoMarkup } from './provider-logo';
 import { createHomeLogo } from './logo-materials';
@@ -66,7 +67,7 @@ export function initializeInterface() {
   function showView(v){
     var home=v==='home';
     app.classList.toggle('view-home',home);
-    crumbEnd.textContent=home?'Nueva conversación':chatTitle;
+    crumbEnd.textContent=home?t('Nueva conversación'):chatTitle;
     if(chatsItem)chatsItem.classList.toggle('active',!home);
     if(modelOpen)setModelMenu(false);
     if(!home&&incog&&app.dataset.chat==='saved')setIncognito(false);
@@ -77,14 +78,14 @@ export function initializeInterface() {
   var incog=false,homeTitle=document.getElementById('homeTitle'),incogBtn=document.getElementById('incogBtn');
   var greeting='',greetName=null;
   function rollGreeting(){var show=settingsStore.get().showNameInGreeting;greetName=show;greeting=pickGreeting({hour:new Date().getHours(),name:accName,showName:show,avoid:greeting})}
-  function setHomeTitle(){homeTitle.textContent=incog?'Estás en modo incógnito':greeting}
+  function setHomeTitle(){homeTitle.textContent=incog?t('Estás en modo incógnito'):greeting}
   rollGreeting();
   function setIncognito(on){
     if(on===incog)return;
     incog=on;
     app.classList.toggle('incognito',on);
     incogBtn.setAttribute('aria-pressed',on?'true':'false');
-    incogBtn.dataset.tip=incogBtn.ariaLabel=on?'Salir del modo incógnito (Esc)':'Abrir modo incógnito';
+    incogBtn.dataset.tip=incogBtn.ariaLabel=on?t('Salir del modo incógnito (Esc)'):t('Abrir modo incógnito');
     setHomeTitle();
     window.dispatchEvent(new CustomEvent('abstract:incognito',{detail:on}));
     clearTimeout(revT);app.classList.remove('is-revealing','is-revealing-main');void app.offsetWidth;
@@ -318,7 +319,7 @@ export function initializeInterface() {
   function setSb(open,save){
     app.classList.toggle('sb-closed',!open);
     sbBtn.setAttribute('aria-expanded',open?'true':'false');
-    sbBtn.setAttribute('aria-label',open?'Contraer barra lateral':'Expandir barra lateral');
+    sbBtn.setAttribute('aria-label',open?t('Contraer barra lateral'):'Expandir barra lateral');
     sbBtn.dataset.tip=(open?'Contraer':'Expandir')+' barra lateral (Ctrl+B)';
     sbEl.setAttribute('aria-hidden',open?'false':'true');
     if(save&&!mq.matches){try{localStorage.setItem(SBK,open?'open':'closed')}catch(e){}}

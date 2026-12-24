@@ -1140,3 +1140,15 @@
 .app .main:has(.cw[data-permission]) .scroll{bottom:calc(var(--perm-h,0px) + 121px + var(--sab))}
 .app .main:has(.cw[data-permission]) .to-end{bottom:calc(var(--perm-h,0px) + 129px + var(--sab))}
 .app .main:has(.cw.has-attachments[data-permission]) .scroll{bottom:calc(var(--perm-h,0px) + 251px + var(--sab))}
+
+/* Selector de idioma */
+.lang-overlay { position: fixed; inset: 0; z-index: 90; background: rgb(0 0 0 / 0.5); }
+.lang-dialog { position: fixed; z-index: 91; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(720px, calc(100vw - 24px)); max-height: min(550px, calc(100dvh - 24px)); display: flex; flex-direction: column; gap: 16px; padding: 22px; border-radius: 16px; border: 1px solid rgb(127 127 127 / 0.25); background: #17171b; color: #f2f2f4; }
+:root[data-theme="light"] .lang-dialog { background: #fff; color: #1b1b1f; }
+.lang-head { display: flex; justify-content: space-between; align-items: center; font-size: 18px; font-weight: 600; }
+.lang-head button { cursor: pointer; padding: 4px 8px; }
+.lang-dialog input { width: 100%; padding: 8px 12px; border-radius: 10px; border: 1px solid rgb(127 127 127 / 0.35); background: transparent; color: inherit; }
+.lang-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 4px; overflow-y: auto; }
+.lang-grid button { display: flex; flex-direction: column; align-items: flex-start; padding: 10px 12px; border-radius: 10px; cursor: pointer; }
+.lang-grid button:hover, .lang-grid button[aria-pressed="true"] { background: rgb(127 127 127 / 0.16); }
+.lang-grid small { opacity: 0.6; }

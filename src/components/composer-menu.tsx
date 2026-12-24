@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import * as Menu from '@radix-ui/react-dropdown-menu';
 import { Brain, Camera, Check, Globe, Upload } from 'lucide-react';
@@ -55,12 +56,12 @@ export function ComposerMenu({ vision, onUpload, onCapture, children }: Props) {
       <Menu.Trigger asChild>{children}</Menu.Trigger>
       <Menu.Portal>
         <Menu.Content className="acc-menu" side="top" align="start" sideOffset={8} collisionPadding={12}>
-          {vision && <Menu.Item className="acc-item" onSelect={onUpload}><Upload size={15} aria-hidden="true" /><span>Subir</span><kbd>Ctrl+U</kbd></Menu.Item>}
-          {vision && canCapture() && <Menu.Item className="acc-item" onSelect={() => void capture()}><Camera size={15} aria-hidden="true" /><span>Tomar captura de pantalla</span></Menu.Item>}
+          {vision && <Menu.Item className="acc-item" onSelect={onUpload}><Upload size={15} aria-hidden="true" /><span>{t("Subir")}</span><kbd>Ctrl+U</kbd></Menu.Item>}
+          {vision && canCapture() && <Menu.Item className="acc-item" onSelect={() => void capture()}><Camera size={15} aria-hidden="true" /><span>{t("Tomar captura de pantalla")}</span></Menu.Item>}
           {vision && hasToggles && <Menu.Separator className="acc-sep" />}
-          {features.web && toggle('webSearch', 'Búsqueda web', <Globe size={15} aria-hidden="true" />)}
-          {features.reasoning && toggle('reasoning', 'Razonamiento', <Brain size={15} aria-hidden="true" />)}
-          {!vision && !hasToggles && <Menu.Label className="acc-email">Este modelo no tiene opciones extra</Menu.Label>}
+          {features.web && toggle('webSearch', t('Búsqueda web'), <Globe size={15} aria-hidden="true" />)}
+          {features.reasoning && toggle('reasoning', t('Razonamiento'), <Brain size={15} aria-hidden="true" />)}
+          {!vision && !hasToggles && <Menu.Label className="acc-email">{t("Este modelo no tiene opciones extra")}</Menu.Label>}
         </Menu.Content>
       </Menu.Portal>
     </Menu.Root>

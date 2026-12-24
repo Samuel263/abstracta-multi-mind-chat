@@ -1,3 +1,5 @@
+import { Fragment } from "react";
+import { applyLang, useLang } from "../lib/i18n";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -136,6 +138,8 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 function RootComponent() {
+  const lang = useLang();
+  applyLang(lang);
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
   useEffect(() => {
@@ -160,7 +164,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <Fragment key={lang}><Outlet /></Fragment>
     </QueryClientProvider>
   );
 }

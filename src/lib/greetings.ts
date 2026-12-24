@@ -1,3 +1,5 @@
+import { t } from './i18n';
+
 /** Saludos de la pantalla de inicio, según la hora local. `{name}` se reemplaza por el nombre de pila. */
 const MORNING = ['Buenos días', 'Buenos días, {name}', 'Buen día, {name}', '¿Hora de un café y Abstract?', 'Arriba y con ganas, {name}'];
 const AFTERNOON = ['Buenas tardes', 'Buenas tardes, {name}', '¿Qué tal la tarde, {name}?', 'Espero que tengas una buena tarde'];
@@ -37,7 +39,7 @@ export interface GreetingInput {
 
 export function pickGreeting({ hour, name, showName = true, avoid, random = Math.random }: GreetingInput): string {
   const who = showName ? firstName(name) : null;
-  const all = greetingsFor(dayPart(hour)).filter(text => who !== null || !text.includes('{name}')).map(text => who ? text.replace('{name}', who) : text);
+  const all = greetingsFor(dayPart(hour)).filter(text => who !== null || !text.includes('{name}')).map(text => who ? t(text).replace('{name}', who) : t(text));
   const fresh = all.filter(text => text !== avoid);
   const pool = fresh.length ? fresh : all;
   const index = Math.min(pool.length - 1, Math.floor(random() * pool.length));
