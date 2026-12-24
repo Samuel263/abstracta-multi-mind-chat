@@ -183,7 +183,7 @@ function Sidebar(props: ChatProps) {
         <Menu.Trigger asChild>
           <button type="button" className="acc-btn" aria-label={t("Menú de la cuenta")}>
             <div className="avatar">{props.avatarUrl ? <img src={props.avatarUrl} alt="" referrerPolicy="no-referrer" /> : (props.displayName ?? "Usuario").charAt(0).toUpperCase()}</div>
-            <div className="acc-txt"><span className="acc-name">{t(props.displayName ?? "Usuario")}</span><span className="acc-sub">{"· Personal"}</span></div>
+            <div className="acc-txt"><span className="acc-name">{t(props.displayName ?? "Usuario")}</span><span className="acc-sub">{"· Free"}</span></div>
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" style={{"flex": "none", "color": "var(--ic-chev)"} as CSSProperties}><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
           </button>
         </Menu.Trigger>

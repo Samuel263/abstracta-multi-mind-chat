@@ -277,41 +277,41 @@ Dataset · De Abstract|Dataset · By Abstract|Dataset · Da Abstract|Jeu de donn
 Consulta artículos científicos cuando la nombras|Checks scientific papers when you name it|Consulta artigos científicos quando você a cita|Consulte des articles scientifiques quand vous la nommez|Consulta articoli scientifici quando la nomini|Nutzt wissenschaftliche Artikel, wenn du sie nennst
 Consulta estudios de medicina y salud cuando la nombras|Checks medical and health studies when you name it|Consulta estudos de medicina e saúde quando você a cita|Consulte des études de santé quand vous la nommez|Consulta studi di medicina e salute quando la nomini|Nutzt Medizin- und Gesundheitsstudien, wenn du sie nennst
 Consulta libros y autores cuando la nombras|Checks books and authors when you name it|Consulta livros e autores quando você a cita|Consulte livres et auteurs quand vous la nommez|Consulta libri e autori quando la nomini|Nutzt Bücher und Autoren, wenn du sie nennst
-Modelos de lenguaje|Language models|Language models|Language models|Language models|Language models
-Resume los artículos de arXiv sobre "large language models".|Summarize the arXiv papers on "large language models".|Summarize the arXiv papers on "large language models".|Summarize the arXiv papers on "large language models".|Summarize the arXiv papers on "large language models".|Summarize the arXiv papers on "large language models".
-¿Qué dicen en arXiv sobre "quantum error correction"?|What does arXiv say about "quantum error correction"?|What does arXiv say about "quantum error correction"?|What does arXiv say about "quantum error correction"?|What does arXiv say about "quantum error correction"?|What does arXiv say about "quantum error correction"?
-Materia oscura|Dark matter|Dark matter|Dark matter|Dark matter|Dark matter
-Explícame lo que hay en arXiv sobre "dark matter".|Explain what arXiv has on "dark matter".|Explain what arXiv has on "dark matter".|Explain what arXiv has on "dark matter".|Explain what arXiv has on "dark matter".|Explain what arXiv has on "dark matter".
-Robótica|Robotics|Robotics|Robotics|Robotics|Robotics
-Busca en arXiv trabajos sobre "robot learning".|Search arXiv for work on "robot learning".|Search arXiv for work on "robot learning".|Search arXiv for work on "robot learning".|Search arXiv for work on "robot learning".|Search arXiv for work on "robot learning".
-Visión por computador|Computer vision|Computer vision|Computer vision|Computer vision|Computer vision
-Resume lo que hay en arXiv sobre "image segmentation".|Summarize what arXiv has on "image segmentation".|Summarize what arXiv has on "image segmentation".|Summarize what arXiv has on "image segmentation".|Summarize what arXiv has on "image segmentation".|Summarize what arXiv has on "image segmentation".
-Buscar un artículo|Find a paper|Find a paper|Find a paper|Find a paper|Find a paper
-Quiero buscar artículos en arXiv. Pregúntame el tema.|I want to search arXiv papers. Ask me the topic.|I want to search arXiv papers. Ask me the topic.|I want to search arXiv papers. Ask me the topic.|I want to search arXiv papers. Ask me the topic.|I want to search arXiv papers. Ask me the topic.
-Sueño y memoria|Sleep and memory|Sleep and memory|Sleep and memory|Sleep and memory|Sleep and memory
-Resume los estudios de PubMed sobre "sleep memory consolidation".|Summarize the PubMed studies on "sleep memory consolidation".|Summarize the PubMed studies on "sleep memory consolidation".|Summarize the PubMed studies on "sleep memory consolidation".|Summarize the PubMed studies on "sleep memory consolidation".|Summarize the PubMed studies on "sleep memory consolidation".
-Ejercicio y corazón|Exercise and heart|Exercise and heart|Exercise and heart|Exercise and heart|Exercise and heart
-¿Qué dice PubMed sobre "exercise cardiovascular health"?|What does PubMed say about "exercise cardiovascular health"?|What does PubMed say about "exercise cardiovascular health"?|What does PubMed say about "exercise cardiovascular health"?|What does PubMed say about "exercise cardiovascular health"?|What does PubMed say about "exercise cardiovascular health"?
-Vitamina D|Vitamin D|Vitamin D|Vitamin D|Vitamin D|Vitamin D
-Explícame la evidencia en PubMed sobre "vitamin D supplementation".|Explain the PubMed evidence on "vitamin D supplementation".|Explain the PubMed evidence on "vitamin D supplementation".|Explain the PubMed evidence on "vitamin D supplementation".|Explain the PubMed evidence on "vitamin D supplementation".|Explain the PubMed evidence on "vitamin D supplementation".
-Microbiota|Microbiome|Microbiome|Microbiome|Microbiome|Microbiome
-Busca en PubMed estudios sobre "gut microbiome".|Search PubMed for studies on "gut microbiome".|Search PubMed for studies on "gut microbiome".|Search PubMed for studies on "gut microbiome".|Search PubMed for studies on "gut microbiome".|Search PubMed for studies on "gut microbiome".
-Cafeína|Caffeine|Caffeine|Caffeine|Caffeine|Caffeine
-Resume lo que hay en PubMed sobre "caffeine performance".|Summarize what PubMed has on "caffeine performance".|Summarize what PubMed has on "caffeine performance".|Summarize what PubMed has on "caffeine performance".|Summarize what PubMed has on "caffeine performance".|Summarize what PubMed has on "caffeine performance".
-Buscar un estudio|Find a study|Find a study|Find a study|Find a study|Find a study
-Quiero buscar estudios en PubMed. Pregúntame el tema.|I want to search PubMed studies. Ask me the topic.|I want to search PubMed studies. Ask me the topic.|I want to search PubMed studies. Ask me the topic.|I want to search PubMed studies. Ask me the topic.|I want to search PubMed studies. Ask me the topic.
-Cien años de soledad|One Hundred Years of Solitude|One Hundred Years of Solitude|One Hundred Years of Solitude|One Hundred Years of Solitude|One Hundred Years of Solitude
-Busca en Open Library "Cien años de soledad".|Search Open Library for "Cien años de soledad".|Search Open Library for "Cien años de soledad".|Search Open Library for "Cien años de soledad".|Search Open Library for "Cien años de soledad".|Search Open Library for "Cien años de soledad".
-Libros de Neruda|Books by Neruda|Books by Neruda|Books by Neruda|Books by Neruda|Books by Neruda
-¿Qué libros de "Pablo Neruda" hay en Open Library?|Which books by "Pablo Neruda" are in Open Library?|Which books by "Pablo Neruda" are in Open Library?|Which books by "Pablo Neruda" are in Open Library?|Which books by "Pablo Neruda" are in Open Library?|Which books by "Pablo Neruda" are in Open Library?
-Ciencia ficción|Science fiction|Science fiction|Science fiction|Science fiction|Science fiction
-Recomiéndame libros de "science fiction" usando Open Library.|Recommend "science fiction" books using Open Library.|Recommend "science fiction" books using Open Library.|Recommend "science fiction" books using Open Library.|Recommend "science fiction" books using Open Library.|Recommend "science fiction" books using Open Library.
+Modelos de lenguaje|Language models|Modelos de linguagem|Modèles de langage|Modelli linguistici|Sprachmodelle
+Resume los artículos de arXiv sobre "large language models".|Summarize the arXiv papers on "large language models".|Resuma os artigos do arXiv sobre "large language models".|Résume les articles d’arXiv sur "large language models".|Riassumi gli articoli di arXiv su "large language models".|Fasse die arXiv-Artikel zu "large language models" zusammen.
+¿Qué dicen en arXiv sobre "quantum error correction"?|What does arXiv say about "quantum error correction"?|O que o arXiv diz sobre "quantum error correction"?|Que dit arXiv sur "quantum error correction" ?|Cosa dice arXiv su "quantum error correction"?|Was steht auf arXiv zu "quantum error correction"?
+Materia oscura|Dark matter|Matéria escura|Matière noire|Materia oscura|Dunkle Materie
+Explícame lo que hay en arXiv sobre "dark matter".|Explain what arXiv has on "dark matter".|Explique o que há no arXiv sobre "dark matter".|Explique ce qu’arXiv contient sur "dark matter".|Spiegami cosa c’è su arXiv su "dark matter".|Erkläre, was es auf arXiv zu "dark matter" gibt.
+Robótica|Robotics|Robótica|Robotique|Robotica|Robotik
+Busca en arXiv trabajos sobre "robot learning".|Search arXiv for work on "robot learning".|Busque no arXiv trabalhos sobre "robot learning".|Cherche sur arXiv des travaux sur "robot learning".|Cerca su arXiv lavori su "robot learning".|Suche auf arXiv Arbeiten zu "robot learning".
+Visión por computador|Computer vision|Visão computacional|Vision par ordinateur|Visione artificiale|Computer Vision
+Resume lo que hay en arXiv sobre "image segmentation".|Summarize what arXiv has on "image segmentation".|Resuma o que há no arXiv sobre "image segmentation".|Résume ce qu’arXiv contient sur "image segmentation".|Riassumi cosa c’è su arXiv su "image segmentation".|Fasse zusammen, was es auf arXiv zu "image segmentation" gibt.
+Buscar un artículo|Find a paper|Buscar um artigo|Chercher un article|Cerca un articolo|Artikel suchen
+Quiero buscar artículos en arXiv. Pregúntame el tema.|I want to search arXiv papers. Ask me the topic.|Quero buscar artigos no arXiv. Pergunte o tema.|Je veux chercher des articles sur arXiv. Demande-moi le sujet.|Voglio cercare articoli su arXiv. Chiedimi l’argomento.|Ich möchte Artikel auf arXiv suchen. Frag mich nach dem Thema.
+Sueño y memoria|Sleep and memory|Sono e memória|Sommeil et mémoire|Sonno e memoria|Schlaf und Gedächtnis
+Resume los estudios de PubMed sobre "sleep memory consolidation".|Summarize the PubMed studies on "sleep memory consolidation".|Resuma os estudos do PubMed sobre "sleep memory consolidation".|Résume les études de PubMed sur "sleep memory consolidation".|Riassumi gli studi di PubMed su "sleep memory consolidation".|Fasse die PubMed-Studien zu "sleep memory consolidation" zusammen.
+Ejercicio y corazón|Exercise and heart|Exercício e coração|Exercice et cœur|Esercizio e cuore|Sport und Herz
+¿Qué dice PubMed sobre "exercise cardiovascular health"?|What does PubMed say about "exercise cardiovascular health"?|O que o PubMed diz sobre "exercise cardiovascular health"?|Que dit PubMed sur "exercise cardiovascular health" ?|Cosa dice PubMed su "exercise cardiovascular health"?|Was sagt PubMed zu "exercise cardiovascular health"?
+Vitamina D|Vitamin D|Vitamina D|Vitamine D|Vitamina D|Vitamin D
+Explícame la evidencia en PubMed sobre "vitamin D supplementation".|Explain the PubMed evidence on "vitamin D supplementation".|Explique as evidências no PubMed sobre "vitamin D supplementation".|Explique les preuves de PubMed sur "vitamin D supplementation".|Spiegami le evidenze di PubMed su "vitamin D supplementation".|Erkläre die Evidenz auf PubMed zu "vitamin D supplementation".
+Microbiota|Microbiome|Microbiota|Microbiote|Microbiota|Mikrobiom
+Busca en PubMed estudios sobre "gut microbiome".|Search PubMed for studies on "gut microbiome".|Busque no PubMed estudos sobre "gut microbiome".|Cherche sur PubMed des études sur "gut microbiome".|Cerca su PubMed studi su "gut microbiome".|Suche auf PubMed Studien zu "gut microbiome".
+Cafeína|Caffeine|Cafeína|Caféine|Caffeina|Koffein
+Resume lo que hay en PubMed sobre "caffeine performance".|Summarize what PubMed has on "caffeine performance".|Resuma o que há no PubMed sobre "caffeine performance".|Résume ce que PubMed contient sur "caffeine performance".|Riassumi cosa c’è su PubMed su "caffeine performance".|Fasse zusammen, was es auf PubMed zu "caffeine performance" gibt.
+Buscar un estudio|Find a study|Buscar um estudo|Chercher une étude|Cerca uno studio|Studie suchen
+Quiero buscar estudios en PubMed. Pregúntame el tema.|I want to search PubMed studies. Ask me the topic.|Quero buscar estudos no PubMed. Pergunte o tema.|Je veux chercher des études sur PubMed. Demande-moi le sujet.|Voglio cercare studi su PubMed. Chiedimi l’argomento.|Ich möchte Studien auf PubMed suchen. Frag mich nach dem Thema.
+Cien años de soledad|One Hundred Years of Solitude|Cem anos de solidão|Cent ans de solitude|Cent’anni di solitudine|Hundert Jahre Einsamkeit
+Busca en Open Library "Cien años de soledad".|Search Open Library for "Cien años de soledad".|Busque "Cien años de soledad" na Open Library.|Cherche "Cien años de soledad" sur Open Library.|Cerca "Cien años de soledad" su Open Library.|Suche "Cien años de soledad" in der Open Library.
+Libros de Neruda|Books by Neruda|Livros de Neruda|Livres de Neruda|Libri di Neruda|Bücher von Neruda
+¿Qué libros de "Pablo Neruda" hay en Open Library?|Which books by "Pablo Neruda" are in Open Library?|Quais livros de "Pablo Neruda" há na Open Library?|Quels livres de "Pablo Neruda" y a-t-il sur Open Library ?|Quali libri di "Pablo Neruda" ci sono su Open Library?|Welche Bücher von "Pablo Neruda" gibt es in der Open Library?
+Ciencia ficción|Science fiction|Ficção científica|Science-fiction|Fantascienza|Science-Fiction
+Recomiéndame libros de "science fiction" usando Open Library.|Recommend "science fiction" books using Open Library.|Recomende livros de "science fiction" usando a Open Library.|Recommande-moi des livres de "science fiction" avec Open Library.|Consigliami libri di "science fiction" usando Open Library.|Empfiehl mir "science fiction"-Bücher mit der Open Library.
 Gabriela Mistral|Gabriela Mistral|Gabriela Mistral|Gabriela Mistral|Gabriela Mistral|Gabriela Mistral
-Muéstrame las obras de "Gabriela Mistral" en Open Library.|Show me works by "Gabriela Mistral" in Open Library.|Show me works by "Gabriela Mistral" in Open Library.|Show me works by "Gabriela Mistral" in Open Library.|Show me works by "Gabriela Mistral" in Open Library.|Show me works by "Gabriela Mistral" in Open Library.
-El Quijote|Don Quixote|Don Quixote|Don Quixote|Don Quixote|Don Quixote
-¿Cuándo se publicó "Don Quijote" según Open Library?|When was "Don Quijote" published according to Open Library?|When was "Don Quijote" published according to Open Library?|When was "Don Quijote" published according to Open Library?|When was "Don Quijote" published according to Open Library?|When was "Don Quijote" published according to Open Library?
-Buscar un libro|Find a book|Find a book|Find a book|Find a book|Find a book
-Quiero buscar un libro en Open Library. Pregúntame cuál.|I want to find a book in Open Library. Ask me which one.|I want to find a book in Open Library. Ask me which one.|I want to find a book in Open Library. Ask me which one.|I want to find a book in Open Library. Ask me which one.|I want to find a book in Open Library. Ask me which one.
+Muéstrame las obras de "Gabriela Mistral" en Open Library.|Show me works by "Gabriela Mistral" in Open Library.|Mostre as obras de "Gabriela Mistral" na Open Library.|Montre-moi les œuvres de "Gabriela Mistral" sur Open Library.|Mostrami le opere di "Gabriela Mistral" su Open Library.|Zeig mir die Werke von "Gabriela Mistral" in der Open Library.
+El Quijote|Don Quixote|Dom Quixote|Don Quichotte|Don Chisciotte|Don Quijote
+¿Cuándo se publicó "Don Quijote" según Open Library?|When was "Don Quijote" published according to Open Library?|Quando "Don Quijote" foi publicado segundo a Open Library?|Quand "Don Quijote" a-t-il été publié selon Open Library ?|Quando è stato pubblicato "Don Quijote" secondo Open Library?|Wann erschien "Don Quijote" laut Open Library?
+Buscar un libro|Find a book|Buscar um livro|Chercher un livre|Cerca un libro|Buch suchen
+Quiero buscar un libro en Open Library. Pregúntame cuál.|I want to find a book in Open Library. Ask me which one.|Quero buscar um livro na Open Library. Pergunte qual.|Je veux chercher un livre sur Open Library. Demande-moi lequel.|Voglio cercare un libro su Open Library. Chiedimi quale.|Ich möchte ein Buch in der Open Library suchen. Frag mich, welches.
 Tus datasets|Your datasets|Seus datasets|Vos jeux de données|I tuoi dataset|Deine Datensätze
 Todo|All|Tudo|Tout|Tutto|Alle
 Conectores|Connectors|Conectores|Connecteurs|Connettori|Konnektoren
@@ -614,76 +614,76 @@ Usuario|User|Usuário|Utilisateur|Utente|Benutzer
 Consulta revistas de acceso abierto cuando la nombras|Checks open access journals when you name it|Consulta revistas de acesso aberto quando você a cita|Consulte des revues en libre accès quand vous la nommez|Consulta riviste ad accesso aperto quando la nomini|Nutzt Open-Access-Zeitschriften, wenn du sie nennst
 Consulta datos y software de investigación cuando la nombras|Checks research data and software when you name it|Consulta dados e software de pesquisa quando você a cita|Consulte données et logiciels de recherche quand vous la nommez|Consulta dati e software di ricerca quando la nomini|Nutzt Forschungsdaten und -software, wenn du sie nennst
 Consulta datos estructurados cuando la nombras|Checks structured data when you name it|Consulta dados estruturados quando você a cita|Consulte des données structurées quand vous la nommez|Consulta dati strutturati quando la nomini|Nutzt strukturierte Daten, wenn du sie nennst
-Cambio climático|Climate change|Climate change|Climate change|Climate change|Climate change
-Educación digital|Digital education|Digital education|Digital education|Digital education|Digital education
-Salud mental|Mental health|Mental health|Mental health|Mental health|Mental health
-Energía solar|Solar energy|Solar energy|Solar energy|Solar energy|Solar energy
-Agricultura|Agriculture|Agriculture|Agriculture|Agriculture|Agriculture
-Buscar en revistas|Search journals|Search journals|Search journals|Search journals|Search journals
-Datos de océanos|Ocean data|Ocean data|Ocean data|Ocean data|Ocean data
-Software científico|Scientific software|Scientific software|Scientific software|Scientific software|Scientific software
-Biodiversidad|Biodiversity|Biodiversity|Biodiversity|Biodiversity|Biodiversity
-Terremotos|Earthquakes|Earthquakes|Earthquakes|Earthquakes|Earthquakes
-Astronomía|Astronomy|Astronomy|Astronomy|Astronomy|Astronomy
-Buscar datos|Search data|Search data|Search data|Search data|Search data
-Cordillera|Mountain range|Mountain range|Mountain range|Mountain range|Mountain range
-Júpiter|Jupiter|Jupiter|Jupiter|Jupiter|Jupiter
-Buscar una entidad|Search an entity|Search an entity|Search an entity|Search an entity|Search an entity
-Resume los artículos de DOAJ sobre "climate change adaptation".|Summarize the DOAJ articles on "climate change adaptation".|Summarize the DOAJ articles on "climate change adaptation".|Summarize the DOAJ articles on "climate change adaptation".|Summarize the DOAJ articles on "climate change adaptation".|Summarize the DOAJ articles on "climate change adaptation".
-¿Qué dice DOAJ sobre "online learning"?|What does DOAJ say about "online learning"?|What does DOAJ say about "online learning"?|What does DOAJ say about "online learning"?|What does DOAJ say about "online learning"?|What does DOAJ say about "online learning"?
-Explícame lo que hay en DOAJ sobre "adolescent mental health".|Explain what DOAJ has on "adolescent mental health".|Explain what DOAJ has on "adolescent mental health".|Explain what DOAJ has on "adolescent mental health".|Explain what DOAJ has on "adolescent mental health".|Explain what DOAJ has on "adolescent mental health".
-Busca en DOAJ artículos sobre "solar energy".|Search DOAJ for articles on "solar energy".|Search DOAJ for articles on "solar energy".|Search DOAJ for articles on "solar energy".|Search DOAJ for articles on "solar energy".|Search DOAJ for articles on "solar energy".
-Resume lo que hay en DOAJ sobre "sustainable agriculture".|Summarize what DOAJ has on "sustainable agriculture".|Summarize what DOAJ has on "sustainable agriculture".|Summarize what DOAJ has on "sustainable agriculture".|Summarize what DOAJ has on "sustainable agriculture".|Summarize what DOAJ has on "sustainable agriculture".
-Quiero buscar artículos en DOAJ. Pregúntame el tema.|I want to search DOAJ articles. Ask me the topic.|I want to search DOAJ articles. Ask me the topic.|I want to search DOAJ articles. Ask me the topic.|I want to search DOAJ articles. Ask me the topic.|I want to search DOAJ articles. Ask me the topic.
-Busca en Zenodo datos sobre "ocean temperature".|Search Zenodo for data on "ocean temperature".|Search Zenodo for data on "ocean temperature".|Search Zenodo for data on "ocean temperature".|Search Zenodo for data on "ocean temperature".|Search Zenodo for data on "ocean temperature".
-¿Qué hay en Zenodo sobre "python simulation"?|What is on Zenodo about "python simulation"?|What is on Zenodo about "python simulation"?|What is on Zenodo about "python simulation"?|What is on Zenodo about "python simulation"?|What is on Zenodo about "python simulation"?
-Resume lo que hay en Zenodo sobre "biodiversity dataset".|Summarize what Zenodo has on "biodiversity dataset".|Summarize what Zenodo has on "biodiversity dataset".|Summarize what Zenodo has on "biodiversity dataset".|Summarize what Zenodo has on "biodiversity dataset".|Summarize what Zenodo has on "biodiversity dataset".
-Busca en Zenodo "earthquake catalog".|Search Zenodo for "earthquake catalog".|Search Zenodo for "earthquake catalog".|Search Zenodo for "earthquake catalog".|Search Zenodo for "earthquake catalog".|Search Zenodo for "earthquake catalog".
-Muéstrame registros de Zenodo sobre "exoplanet data".|Show me Zenodo records on "exoplanet data".|Show me Zenodo records on "exoplanet data".|Show me Zenodo records on "exoplanet data".|Show me Zenodo records on "exoplanet data".|Show me Zenodo records on "exoplanet data".
-Quiero buscar datos en Zenodo. Pregúntame el tema.|I want to search Zenodo data. Ask me the topic.|I want to search Zenodo data. Ask me the topic.|I want to search Zenodo data. Ask me the topic.|I want to search Zenodo data. Ask me the topic.|I want to search Zenodo data. Ask me the topic.
-¿Qué dice Wikidata sobre "Chile"?|What does Wikidata say about "Chile"?|What does Wikidata say about "Chile"?|What does Wikidata say about "Chile"?|What does Wikidata say about "Chile"?|What does Wikidata say about "Chile"?
-Busca en Wikidata a "Marie Curie".|Search Wikidata for "Marie Curie".|Search Wikidata for "Marie Curie".|Search Wikidata for "Marie Curie".|Search Wikidata for "Marie Curie".|Search Wikidata for "Marie Curie".
-¿Qué es "cordillera de los Andes" según Wikidata?|What is "cordillera de los Andes" according to Wikidata?|What is "cordillera de los Andes" according to Wikidata?|What is "cordillera de los Andes" according to Wikidata?|What is "cordillera de los Andes" according to Wikidata?|What is "cordillera de los Andes" according to Wikidata?
-Busca en Wikidata a "Pablo Neruda".|Search Wikidata for "Pablo Neruda".|Search Wikidata for "Pablo Neruda".|Search Wikidata for "Pablo Neruda".|Search Wikidata for "Pablo Neruda".|Search Wikidata for "Pablo Neruda".
-Muéstrame qué hay en Wikidata sobre "Júpiter".|Show me what Wikidata has on "Júpiter".|Show me what Wikidata has on "Júpiter".|Show me what Wikidata has on "Júpiter".|Show me what Wikidata has on "Júpiter".|Show me what Wikidata has on "Júpiter".
-Quiero buscar algo en Wikidata. Pregúntame qué.|I want to search Wikidata. Ask me what.|I want to search Wikidata. Ask me what.|I want to search Wikidata. Ask me what.|I want to search Wikidata. Ask me what.|I want to search Wikidata. Ask me what.
+Cambio climático|Climate change|Mudanças climáticas|Changement climatique|Cambiamento climatico|Klimawandel
+Educación digital|Digital education|Educação digital|Éducation numérique|Istruzione digitale|Digitale Bildung
+Salud mental|Mental health|Saúde mental|Santé mentale|Salute mentale|Psychische Gesundheit
+Energía solar|Solar energy|Energia solar|Énergie solaire|Energia solare|Solarenergie
+Agricultura|Agriculture|Agricultura|Agriculture|Agricoltura|Landwirtschaft
+Buscar en revistas|Search journals|Buscar em revistas|Chercher dans les revues|Cerca nelle riviste|Zeitschriften durchsuchen
+Datos de océanos|Ocean data|Dados oceânicos|Données océaniques|Dati sugli oceani|Ozeandaten
+Software científico|Scientific software|Software científico|Logiciel scientifique|Software scientifico|Forschungssoftware
+Biodiversidad|Biodiversity|Biodiversidade|Biodiversité|Biodiversità|Biodiversität
+Terremotos|Earthquakes|Terremotos|Séismes|Terremoti|Erdbeben
+Astronomía|Astronomy|Astronomia|Astronomie|Astronomia|Astronomie
+Buscar datos|Search data|Buscar dados|Chercher des données|Cerca dati|Daten suchen
+Cordillera|Mountain range|Cordilheira|Cordillère|Cordigliera|Gebirgskette
+Júpiter|Jupiter|Júpiter|Jupiter|Giove|Jupiter
+Buscar una entidad|Search an entity|Buscar uma entidade|Chercher une entité|Cerca un’entità|Eintrag suchen
+Resume los artículos de DOAJ sobre "climate change adaptation".|Summarize the DOAJ articles on "climate change adaptation".|Resuma os artigos do DOAJ sobre "climate change adaptation".|Résume les articles du DOAJ sur "climate change adaptation".|Riassumi gli articoli di DOAJ su "climate change adaptation".|Fasse die DOAJ-Artikel zu "climate change adaptation" zusammen.
+¿Qué dice DOAJ sobre "online learning"?|What does DOAJ say about "online learning"?|O que o DOAJ diz sobre "online learning"?|Que dit le DOAJ sur "online learning" ?|Cosa dice DOAJ su "online learning"?|Was sagt DOAJ zu "online learning"?
+Explícame lo que hay en DOAJ sobre "adolescent mental health".|Explain what DOAJ has on "adolescent mental health".|Explique o que há no DOAJ sobre "adolescent mental health".|Explique ce que le DOAJ contient sur "adolescent mental health".|Spiegami cosa c’è su DOAJ su "adolescent mental health".|Erkläre, was es im DOAJ zu "adolescent mental health" gibt.
+Busca en DOAJ artículos sobre "solar energy".|Search DOAJ for articles on "solar energy".|Busque no DOAJ artigos sobre "solar energy".|Cherche dans le DOAJ des articles sur "solar energy".|Cerca su DOAJ articoli su "solar energy".|Suche im DOAJ Artikel zu "solar energy".
+Resume lo que hay en DOAJ sobre "sustainable agriculture".|Summarize what DOAJ has on "sustainable agriculture".|Resuma o que há no DOAJ sobre "sustainable agriculture".|Résume ce que le DOAJ contient sur "sustainable agriculture".|Riassumi cosa c’è su DOAJ su "sustainable agriculture".|Fasse zusammen, was es im DOAJ zu "sustainable agriculture" gibt.
+Quiero buscar artículos en DOAJ. Pregúntame el tema.|I want to search DOAJ articles. Ask me the topic.|Quero buscar artigos no DOAJ. Pergunte o tema.|Je veux chercher des articles dans le DOAJ. Demande-moi le sujet.|Voglio cercare articoli su DOAJ. Chiedimi l’argomento.|Ich möchte Artikel im DOAJ suchen. Frag mich nach dem Thema.
+Busca en Zenodo datos sobre "ocean temperature".|Search Zenodo for data on "ocean temperature".|Busque no Zenodo dados sobre "ocean temperature".|Cherche sur Zenodo des données sur "ocean temperature".|Cerca su Zenodo dati su "ocean temperature".|Suche auf Zenodo Daten zu "ocean temperature".
+¿Qué hay en Zenodo sobre "python simulation"?|What is on Zenodo about "python simulation"?|O que há no Zenodo sobre "python simulation"?|Qu’y a-t-il sur Zenodo à propos de "python simulation" ?|Cosa c’è su Zenodo su "python simulation"?|Was gibt es auf Zenodo zu "python simulation"?
+Resume lo que hay en Zenodo sobre "biodiversity dataset".|Summarize what Zenodo has on "biodiversity dataset".|Resuma o que há no Zenodo sobre "biodiversity dataset".|Résume ce que Zenodo contient sur "biodiversity dataset".|Riassumi cosa c’è su Zenodo su "biodiversity dataset".|Fasse zusammen, was es auf Zenodo zu "biodiversity dataset" gibt.
+Busca en Zenodo "earthquake catalog".|Search Zenodo for "earthquake catalog".|Busque "earthquake catalog" no Zenodo.|Cherche "earthquake catalog" sur Zenodo.|Cerca "earthquake catalog" su Zenodo.|Suche auf Zenodo nach "earthquake catalog".
+Muéstrame registros de Zenodo sobre "exoplanet data".|Show me Zenodo records on "exoplanet data".|Mostre registros do Zenodo sobre "exoplanet data".|Montre-moi des dépôts Zenodo sur "exoplanet data".|Mostrami record di Zenodo su "exoplanet data".|Zeig mir Zenodo-Einträge zu "exoplanet data".
+Quiero buscar datos en Zenodo. Pregúntame el tema.|I want to search Zenodo data. Ask me the topic.|Quero buscar dados no Zenodo. Pergunte o tema.|Je veux chercher des données sur Zenodo. Demande-moi le sujet.|Voglio cercare dati su Zenodo. Chiedimi l’argomento.|Ich möchte Daten auf Zenodo suchen. Frag mich nach dem Thema.
+¿Qué dice Wikidata sobre "Chile"?|What does Wikidata say about "Chile"?|O que o Wikidata diz sobre "Chile"?|Que dit Wikidata sur "Chile" ?|Cosa dice Wikidata su "Chile"?|Was sagt Wikidata über "Chile"?
+Busca en Wikidata a "Marie Curie".|Search Wikidata for "Marie Curie".|Busque "Marie Curie" no Wikidata.|Cherche "Marie Curie" sur Wikidata.|Cerca "Marie Curie" su Wikidata.|Suche "Marie Curie" auf Wikidata.
+¿Qué es "cordillera de los Andes" según Wikidata?|What is "cordillera de los Andes" according to Wikidata?|O que é "cordillera de los Andes" segundo o Wikidata?|Qu’est-ce que "cordillera de los Andes" selon Wikidata ?|Cos’è "cordillera de los Andes" secondo Wikidata?|Was ist "cordillera de los Andes" laut Wikidata?
+Busca en Wikidata a "Pablo Neruda".|Search Wikidata for "Pablo Neruda".|Busque "Pablo Neruda" no Wikidata.|Cherche "Pablo Neruda" sur Wikidata.|Cerca "Pablo Neruda" su Wikidata.|Suche "Pablo Neruda" auf Wikidata.
+Muéstrame qué hay en Wikidata sobre "Júpiter".|Show me what Wikidata has on "Júpiter".|Mostre o que há no Wikidata sobre "Júpiter".|Montre-moi ce que Wikidata contient sur "Júpiter".|Mostrami cosa c’è su Wikidata su "Júpiter".|Zeig mir, was Wikidata zu "Júpiter" enthält.
+Quiero buscar algo en Wikidata. Pregúntame qué.|I want to search Wikidata. Ask me what.|Quero buscar algo no Wikidata. Pergunte o quê.|Je veux chercher quelque chose sur Wikidata. Demande-moi quoi.|Voglio cercare qualcosa su Wikidata. Chiedimi cosa.|Ich möchte etwas auf Wikidata suchen. Frag mich, was.
 Consulta preguntas y respuestas de programación cuando la nombras|Search programming questions and answers when you mention it|Consulta perguntas e respostas de programação quando você a menciona|Consulte des questions et réponses de programmation quand vous la nommez|Consulta domande e risposte di programmazione quando la nomini|Durchsucht Programmierfragen und -antworten, wenn du es erwähnst
-Errores de React|React errors|React errors|React errors|React errors|React errors
-Busca en Stack Overflow "react hydration mismatch".|Search Stack Overflow for "react hydration mismatch".|Search Stack Overflow for "react hydration mismatch".|Search Stack Overflow for "react hydration mismatch".|Search Stack Overflow for "react hydration mismatch".|Search Stack Overflow for "react hydration mismatch".
-Python asíncrono|Async Python|Async Python|Async Python|Async Python|Async Python
-¿Qué dice Stack Overflow sobre "python asyncio gather"?|What does Stack Overflow say about "python asyncio gather"?|What does Stack Overflow say about "python asyncio gather"?|What does Stack Overflow say about "python asyncio gather"?|What does Stack Overflow say about "python asyncio gather"?|What does Stack Overflow say about "python asyncio gather"?
-Deshacer en Git|Undo in Git|Undo in Git|Undo in Git|Undo in Git|Undo in Git
-Busca en Stack Overflow "git undo last commit".|Search Stack Overflow for "git undo last commit".|Search Stack Overflow for "git undo last commit".|Search Stack Overflow for "git undo last commit".|Search Stack Overflow for "git undo last commit".|Search Stack Overflow for "git undo last commit".
-Consultas SQL|SQL queries|SQL queries|SQL queries|SQL queries|SQL queries
-Muéstrame respuestas de Stack Overflow sobre "sql left join".|Show me Stack Overflow answers about "sql left join".|Show me Stack Overflow answers about "sql left join".|Show me Stack Overflow answers about "sql left join".|Show me Stack Overflow answers about "sql left join".|Show me Stack Overflow answers about "sql left join".
-Tipos en TypeScript|TypeScript types|TypeScript types|TypeScript types|TypeScript types|TypeScript types
-Busca en Stack Overflow "typescript generics".|Search Stack Overflow for "typescript generics".|Search Stack Overflow for "typescript generics".|Search Stack Overflow for "typescript generics".|Search Stack Overflow for "typescript generics".|Search Stack Overflow for "typescript generics".
-Buscar una solución|Find a fix|Find a fix|Find a fix|Find a fix|Find a fix
-Quiero buscar en Stack Overflow. Pregúntame el problema.|I want to search Stack Overflow. Ask me the problem.|I want to search Stack Overflow. Ask me the problem.|I want to search Stack Overflow. Ask me the problem.|I want to search Stack Overflow. Ask me the problem.|I want to search Stack Overflow. Ask me the problem.
+Errores de React|React errors|Erros de React|Erreurs React|Errori di React|React-Fehler
+Busca en Stack Overflow "react hydration mismatch".|Search Stack Overflow for "react hydration mismatch".|Busque "react hydration mismatch" no Stack Overflow.|Cherche "react hydration mismatch" sur Stack Overflow.|Cerca "react hydration mismatch" su Stack Overflow.|Suche auf Stack Overflow nach "react hydration mismatch".
+Python asíncrono|Async Python|Python assíncrono|Python asynchrone|Python asincrono|Asynchrones Python
+¿Qué dice Stack Overflow sobre "python asyncio gather"?|What does Stack Overflow say about "python asyncio gather"?|O que o Stack Overflow diz sobre "python asyncio gather"?|Que dit Stack Overflow sur "python asyncio gather" ?|Cosa dice Stack Overflow su "python asyncio gather"?|Was sagt Stack Overflow zu "python asyncio gather"?
+Deshacer en Git|Undo in Git|Desfazer no Git|Annuler dans Git|Annullare in Git|Rückgängig in Git
+Busca en Stack Overflow "git undo last commit".|Search Stack Overflow for "git undo last commit".|Busque "git undo last commit" no Stack Overflow.|Cherche "git undo last commit" sur Stack Overflow.|Cerca "git undo last commit" su Stack Overflow.|Suche auf Stack Overflow nach "git undo last commit".
+Consultas SQL|SQL queries|Consultas SQL|Requêtes SQL|Query SQL|SQL-Abfragen
+Muéstrame respuestas de Stack Overflow sobre "sql left join".|Show me Stack Overflow answers about "sql left join".|Mostre respostas do Stack Overflow sobre "sql left join".|Montre-moi des réponses de Stack Overflow sur "sql left join".|Mostrami risposte di Stack Overflow su "sql left join".|Zeig mir Antworten von Stack Overflow zu "sql left join".
+Tipos en TypeScript|TypeScript types|Tipos em TypeScript|Types TypeScript|Tipi in TypeScript|TypeScript-Typen
+Busca en Stack Overflow "typescript generics".|Search Stack Overflow for "typescript generics".|Busque "typescript generics" no Stack Overflow.|Cherche "typescript generics" sur Stack Overflow.|Cerca "typescript generics" su Stack Overflow.|Suche auf Stack Overflow nach "typescript generics".
+Buscar una solución|Find a fix|Buscar uma solução|Chercher une solution|Cerca una soluzione|Lösung suchen
+Quiero buscar en Stack Overflow. Pregúntame el problema.|I want to search Stack Overflow. Ask me the problem.|Quero buscar no Stack Overflow. Pergunte o problema.|Je veux chercher sur Stack Overflow. Demande-moi le problème.|Voglio cercare su Stack Overflow. Chiedimi il problema.|Ich möchte auf Stack Overflow suchen. Frag mich nach dem Problem.
 Consulta noticias y debates de tecnología cuando la nombras|Search tech news and discussions when you mention it|Consulta notícias e debates de tecnologia quando você a menciona|Consulte l’actualité et les débats tech quand vous la nommez|Consulta notizie e discussioni tech quando la nomini|Durchsucht Tech-News und Diskussionen, wenn du sie erwähnst
-Modelos locales|Local models|Local models|Local models|Local models|Local models
-Busca en Hacker News "local LLM".|Search Hacker News for "local LLM".|Search Hacker News for "local LLM".|Search Hacker News for "local LLM".|Search Hacker News for "local LLM".|Search Hacker News for "local LLM".
-Lenguaje Rust|Rust language|Rust language|Rust language|Rust language|Rust language
-¿Qué se ha dicho en Hacker News sobre "rust"?|What has Hacker News said about "rust"?|What has Hacker News said about "rust"?|What has Hacker News said about "rust"?|What has Hacker News said about "rust"?|What has Hacker News said about "rust"?
-Proyectos nuevos|New projects|New projects|New projects|New projects|New projects
-Muéstrame en Hacker News "Show HN AI".|Show me "Show HN AI" on Hacker News.|Show me "Show HN AI" on Hacker News.|Show me "Show HN AI" on Hacker News.|Show me "Show HN AI" on Hacker News.|Show me "Show HN AI" on Hacker News.
-Bases de datos|Databases|Databases|Databases|Databases|Databases
-Busca en Hacker News "postgres".|Search Hacker News for "postgres".|Search Hacker News for "postgres".|Search Hacker News for "postgres".|Search Hacker News for "postgres".|Search Hacker News for "postgres".
+Modelos locales|Local models|Modelos locais|Modèles locaux|Modelli locali|Lokale Modelle
+Busca en Hacker News "local LLM".|Search Hacker News for "local LLM".|Busque "local LLM" no Hacker News.|Cherche "local LLM" sur Hacker News.|Cerca "local LLM" su Hacker News.|Suche auf Hacker News nach "local LLM".
+Lenguaje Rust|Rust language|Linguagem Rust|Langage Rust|Linguaggio Rust|Programmiersprache Rust
+¿Qué se ha dicho en Hacker News sobre "rust"?|What has Hacker News said about "rust"?|O que se disse no Hacker News sobre "rust"?|Qu’a-t-on dit sur Hacker News à propos de "rust" ?|Cosa si è detto su Hacker News di "rust"?|Was wurde auf Hacker News über "rust" gesagt?
+Proyectos nuevos|New projects|Projetos novos|Nouveaux projets|Nuovi progetti|Neue Projekte
+Muéstrame en Hacker News "Show HN AI".|Show me "Show HN AI" on Hacker News.|Mostre "Show HN AI" no Hacker News.|Montre-moi "Show HN AI" sur Hacker News.|Mostrami "Show HN AI" su Hacker News.|Zeig mir "Show HN AI" auf Hacker News.
+Bases de datos|Databases|Bancos de dados|Bases de données|Database|Datenbanken
+Busca en Hacker News "postgres".|Search Hacker News for "postgres".|Busque "postgres" no Hacker News.|Cherche "postgres" sur Hacker News.|Cerca "postgres" su Hacker News.|Suche auf Hacker News nach "postgres".
 Startups|Startups|Startups|Startups|Startups|Startups
-Resume lo que hay en Hacker News sobre "startup advice".|Summarize what Hacker News has on "startup advice".|Summarize what Hacker News has on "startup advice".|Summarize what Hacker News has on "startup advice".|Summarize what Hacker News has on "startup advice".|Summarize what Hacker News has on "startup advice".
-Buscar un debate|Find a discussion|Find a discussion|Find a discussion|Find a discussion|Find a discussion
-Quiero buscar en Hacker News. Pregúntame el tema.|I want to search Hacker News. Ask me the topic.|I want to search Hacker News. Ask me the topic.|I want to search Hacker News. Ask me the topic.|I want to search Hacker News. Ask me the topic.|I want to search Hacker News. Ask me the topic.
+Resume lo que hay en Hacker News sobre "startup advice".|Summarize what Hacker News has on "startup advice".|Resuma o que há no Hacker News sobre "startup advice".|Résume ce que Hacker News contient sur "startup advice".|Riassumi cosa c’è su Hacker News su "startup advice".|Fasse zusammen, was es auf Hacker News zu "startup advice" gibt.
+Buscar un debate|Find a discussion|Buscar uma discussão|Chercher un débat|Cerca una discussione|Diskussion suchen
+Quiero buscar en Hacker News. Pregúntame el tema.|I want to search Hacker News. Ask me the topic.|Quero buscar no Hacker News. Pergunte o tema.|Je veux chercher sur Hacker News. Demande-moi le sujet.|Voglio cercare su Hacker News. Chiedimi l’argomento.|Ich möchte auf Hacker News suchen. Frag mich nach dem Thema.
 Consulta modelos y datasets de IA cuando la nombras|Search AI models and datasets when you mention it|Consulta modelos e datasets de IA quando você a menciona|Consulte des modèles et jeux de données d’IA quand vous la nommez|Consulta modelli e dataset di IA quando la nomini|Durchsucht KI-Modelle und Datensätze, wenn du es erwähnst
-Modelos Whisper|Whisper models|Whisper models|Whisper models|Whisper models|Whisper models
-Busca en Hugging Face "whisper".|Search Hugging Face for "whisper".|Search Hugging Face for "whisper".|Search Hugging Face for "whisper".|Search Hugging Face for "whisper".|Search Hugging Face for "whisper".
-Modelos Llama|Llama models|Llama models|Llama models|Llama models|Llama models
-¿Qué modelos "llama" hay en Hugging Face?|Which "llama" models are on Hugging Face?|Which "llama" models are on Hugging Face?|Which "llama" models are on Hugging Face?|Which "llama" models are on Hugging Face?|Which "llama" models are on Hugging Face?
+Modelos Whisper|Whisper models|Modelos Whisper|Modèles Whisper|Modelli Whisper|Whisper-Modelle
+Busca en Hugging Face "whisper".|Search Hugging Face for "whisper".|Busque "whisper" no Hugging Face.|Cherche "whisper" sur Hugging Face.|Cerca "whisper" su Hugging Face.|Suche auf Hugging Face nach "whisper".
+Modelos Llama|Llama models|Modelos Llama|Modèles Llama|Modelli Llama|Llama-Modelle
+¿Qué modelos "llama" hay en Hugging Face?|Which "llama" models are on Hugging Face?|Quais modelos "llama" há no Hugging Face?|Quels modèles "llama" y a-t-il sur Hugging Face ?|Quali modelli "llama" ci sono su Hugging Face?|Welche "llama"-Modelle gibt es auf Hugging Face?
 Embeddings|Embeddings|Embeddings|Embeddings|Embeddings|Embeddings
-Muéstrame en Hugging Face modelos "bge".|Show me "bge" models on Hugging Face.|Show me "bge" models on Hugging Face.|Show me "bge" models on Hugging Face.|Show me "bge" models on Hugging Face.|Show me "bge" models on Hugging Face.
-Imágenes|Images|Images|Images|Images|Images
-Busca en Hugging Face "stable diffusion".|Search Hugging Face for "stable diffusion".|Search Hugging Face for "stable diffusion".|Search Hugging Face for "stable diffusion".|Search Hugging Face for "stable diffusion".|Search Hugging Face for "stable diffusion".
-Datos en español|Spanish data|Spanish data|Spanish data|Spanish data|Spanish data
-Busca en Hugging Face "spanish datasets".|Search Hugging Face for "spanish datasets".|Search Hugging Face for "spanish datasets".|Search Hugging Face for "spanish datasets".|Search Hugging Face for "spanish datasets".|Search Hugging Face for "spanish datasets".
-Buscar un modelo|Find a model|Find a model|Find a model|Find a model|Find a model
-Quiero buscar en Hugging Face. Pregúntame qué.|I want to search Hugging Face. Ask me what.|I want to search Hugging Face. Ask me what.|I want to search Hugging Face. Ask me what.|I want to search Hugging Face. Ask me what.|I want to search Hugging Face. Ask me what.
+Muéstrame en Hugging Face modelos "bge".|Show me "bge" models on Hugging Face.|Mostre modelos "bge" no Hugging Face.|Montre-moi des modèles "bge" sur Hugging Face.|Mostrami i modelli "bge" su Hugging Face.|Zeig mir "bge"-Modelle auf Hugging Face.
+Imágenes|Images|Imagens|Images|Immagini|Bilder
+Busca en Hugging Face "stable diffusion".|Search Hugging Face for "stable diffusion".|Busque "stable diffusion" no Hugging Face.|Cherche "stable diffusion" sur Hugging Face.|Cerca "stable diffusion" su Hugging Face.|Suche auf Hugging Face nach "stable diffusion".
+Datos en español|Spanish data|Dados em espanhol|Données en espagnol|Dati in spagnolo|Spanische Daten
+Busca en Hugging Face "spanish datasets".|Search Hugging Face for "spanish datasets".|Busque "spanish datasets" no Hugging Face.|Cherche "spanish datasets" sur Hugging Face.|Cerca "spanish datasets" su Hugging Face.|Suche auf Hugging Face nach "spanish datasets".
+Buscar un modelo|Find a model|Buscar um modelo|Chercher un modèle|Cerca un modello|Modell suchen
+Quiero buscar en Hugging Face. Pregúntame qué.|I want to search Hugging Face. Ask me what.|Quero buscar no Hugging Face. Pergunte o quê.|Je veux chercher sur Hugging Face. Demande-moi quoi.|Voglio cercare su Hugging Face. Chiedimi cosa.|Ich möchte auf Hugging Face suchen. Frag mich, was.
 `;
