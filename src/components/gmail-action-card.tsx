@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { parseEmailAction, type EmailMode } from '@/lib/gmail-action';
+import { PluginPermission } from './plugin-permission';
+import { parseEmailAction } from '@/lib/gmail-action';
 import { cancelEmailCard, confirmEmailAction, loadEmailCard } from '@/lib/gmail.functions';
 
 const DONE = { sent: 'Correo enviado.', drafted: 'Borrador guardado en Gmail.', exists: 'Esta tarjeta ya se había procesado.', cancelled: 'Cancelado.' };
@@ -24,11 +25,11 @@ export function GmailActionCard({ source, streaming = false, messageId }: { sour
 
   if (!action) return <div className="cal-card cal-note">{streaming ? 'Preparando correo…' : 'La propuesta de correo no es válida. Pídela de nuevo.'}</div>;
 
-  async function confirm(mode: EmailMode) {
+  async function confirm() {
     if (!action) return;
     setState('saving'); setError('');
     try {
-      const result = await confirmEmailAction({ data: { action, mode, ...(stored ? { messageId: stored } : {}) } });
+      const result = await confirmEmailAction({ data: { action, mode: 'send', ...(stored ? { messageId: stored } : {}) } });
       setState(result.status);
     } catch (failure) {
       setState('idle');
@@ -39,22 +40,16 @@ export function GmailActionCard({ source, streaming = false, messageId }: { sour
     setState('cancelled');
     if (stored && action) void cancelEmailCard({ data: { messageId: stored, action } }).catch(() => undefined);
   }
-  const blocked = streaming || (!!stored && !checked) || state === 'saving';
+  const loading = !!stored && !checked;
+  const pending = state === 'idle' || state === 'saving';
+  const rows: [string, string][] = [['Para', action.to.join(', ')]];
+  if (action.cc?.length) rows.push(['CC', action.cc.join(', ')]);
+  rows.push(['Asunto', action.subject], ['Mensaje', action.body]);
   return (
-    <div className="cal-card">
-      <div className="cal-head"><img src="/plugins/gmail.svg" width="18" height="18" alt="" />{action.replyTo ? 'Responder correo' : 'Nuevo correo'}</div>
-      <div className="cal-note">Para: {action.to.join(', ')}</div>
-      {!!action.cc?.length && <div className="cal-note">CC: {action.cc.join(', ')}</div>}
-      <div className="cal-title">{action.subject}</div>
-      <div style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{action.body}</div>
-      {error && <div role="alert" className="cal-error">{error}</div>}
-      {state === 'idle' || state === 'saving'
-        ? <div className="cal-actions">
-            <button type="button" className="cal-ok" disabled={blocked} onClick={() => void confirm('send')}>Enviar</button>
-            <button type="button" disabled={blocked} onClick={() => void confirm('draft')}>Guardar borrador</button>
-            <button type="button" disabled={blocked} onClick={cancel}>Cancelar</button>
-          </div>
-        : <div role="status" className="cal-note">{DONE[state]}</div>}
-    </div>
+    <PluginPermission logo="/plugins/gmail.svg" ask={action.replyTo ? 'Abstract quiere responder un correo' : 'Abstract quiere enviar un correo'}
+      heading={action.replyTo ? 'Responder correo' : 'Nuevo correo'} subject={action.subject} rows={rows}
+      pending={pending} ready={!streaming && !loading} saving={state === 'saving'}
+      confirmDisabled={streaming || loading || state === 'saving'} rejectDisabled={streaming || loading || state === 'saving'}
+      error={error} status={state === 'idle' || state === 'saving' ? '' : DONE[state]} onConfirm={() => void confirm()} onReject={cancel} />
   );
 }

@@ -1,4 +1,4 @@
-import { useMemo, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useMemo, useEffect, useRef, useState, type CSSProperties, type ReactNode, useSyncExternalStore } from "react";
 import { initializeInterface } from "./chat-interactions";
 import { SlidingTitle, measureTitle } from "./sliding-title";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -20,6 +20,7 @@ import { AppTooltip } from "./app-tooltip";
 import { SearchStatus } from "./search-status";
 import { ChatDots } from "./chat-dots";
 import { UserMessage } from "./user-message";
+import { createPermissionQueue, PermissionDock } from "./plugin-permission";
 import { useAttachments } from "./use-attachments";
 import { useVision } from "./use-vision";
 import { AppToaster } from "./app-toaster";
@@ -273,6 +274,22 @@ function MainPanel(props: ChatProps & { homeResetKey: number }) {
     // Mientras llega una respuesta se salta directo: una animación se quedaría corta.
     box.scrollTo({ top: box.scrollHeight, behavior: props.pending ? 'auto' : 'smooth' });
   }
+  // Permisos de plugins: se muestran sobre el composer y ocultan sugerencias y aviso mientras tanto.
+  const [queue] = useState(createPermissionQueue);
+  const asking = !!useSyncExternalStore(queue.subscribe, queue.head, queue.head);
+  const [dockElement, setDockElement] = useState<HTMLDivElement | null>(null);
+  const dock = useMemo(() => ({ queue, element: dockElement }), [queue, dockElement]);
+  useEffect(() => {
+    if (!dockElement || typeof ResizeObserver === 'undefined') return;
+    // La conversación deja libre el alto de la tarjeta.
+    const observer = new ResizeObserver(() => {
+      dockElement.closest<HTMLElement>('.main')?.style.setProperty('--perm-h', `${dockElement.offsetHeight}px`);
+      const box = scrollRef.current;
+      if (box && follow.current) box.scrollTop = box.scrollHeight;
+    });
+    observer.observe(dockElement);
+    return () => observer.disconnect();
+  }, [dockElement]);
   // Un punto por respuesta, incluida la que está llegando.
   const replies = (props.messages ?? []).filter(message => message.role !== 'user').map(message => ({ id: message.id, text: message.content }));
   if (props.streamingText) replies.push({ id: 'streaming', text: props.streamingText });
@@ -285,7 +302,7 @@ function MainPanel(props: ChatProps & { homeResetKey: number }) {
       </div>
       <h1 className="home-title" id="homeTitle"></h1>
     </div>
-    <div className="scroll" id="scroll" ref={scrollRef} onScroll={trackScroll}><div className="col">
+    <PermissionDock.Provider value={dock}><div className="scroll" id="scroll" ref={scrollRef} onScroll={trackScroll}><div className="col">
       {(props.messages ?? []).map(message => <div key={message.id} className={message.role === 'user' ? 'bubble' : 'msg'} {...(message.role === 'user' ? {} : { 'data-ai': '' })}><div className="real">{message.role === 'user' ? <UserMessage content={message.content} /> : <><Thoughts text={message.thinking || (props.activeId ? loadThoughts(props.activeId, message.content) : '')} seconds={(props.activeId ? loadThoughtSeconds(props.activeId, message.content) : 0) || message.thinkingSeconds} /><MessageMarkdown text={message.content} messageId={message.id} /></>}</div></div>)}
       {props.pendingText && <div className="bubble"><div className="real"><UserMessage content={props.pendingText} /></div></div>}
       {props.notice && <div role="status" className="msg fallback-notice"><div className="real">{props.notice}</div></div>}
@@ -294,11 +311,12 @@ function MainPanel(props: ChatProps & { homeResetKey: number }) {
       {props.searching != null && <SearchStatus query={props.searching} />}
       {props.pending && props.searching == null && !props.streamingText && !props.thinking && <div role="status" className="msg"><div className="real thoughts">Pensando…</div></div>}
       {props.hasMoreMessages && <button className="auth-text-button" onClick={props.onMoreMessages}>Más mensajes</button>}
-    </div></div>
+    </div></div></PermissionDock.Provider>
     <ChatDots box={scrollRef} replies={replies} />
     <button className={`to-end${awayFromEnd ? ' show' : ''}${suggestions.length ? ' has-chips' : ''}`} aria-hidden={!awayFromEnd} tabIndex={awayFromEnd ? 0 : -1} type="button" aria-label="Ir al final del chat" onClick={scrollToEnd}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v14" /><path d="m6 13 6 6 6-6" /></svg></button>
 
-    <div className={`cw${attachments.images.length ? ' has-attachments' : ''}`} data-notify={notifying ? 'on' : undefined}>
+    <div className={`cw${attachments.images.length ? ' has-attachments' : ''}`} data-notify={notifying ? 'on' : undefined} data-permission={asking ? 'on' : undefined}>
+      <div className="perm-dock" ref={setDockElement} />
       {attachments.images.length > 0 && <div className="attach-list">{attachments.images.map((source, index) => <div key={index} className="attach-item"><img src={source} alt="Imagen adjunta" /><button type="button" aria-label="Quitar imagen" onClick={() => attachments.remove(index)}>×</button></div>)}</div>}
       <div className="chips" id="chips">{suggestions.map(item => <AppTooltip key={item.title} content={item.prompt}><button className="chip" type="button" disabled={props.pending} onClick={() => void send(item.prompt)}>{item.title}</button></AppTooltip>)}</div>
       <div className="sugs" id="sugs">

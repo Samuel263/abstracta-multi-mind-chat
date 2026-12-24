@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { PluginPermission } from './plugin-permission';
 import { parseSheetAction } from '@/lib/google-sheets';
 import { cancelSheetCard, confirmSheetAction, loadSheetCard, loadSheetTitle } from '@/lib/google-apps.functions';
 
@@ -50,25 +51,21 @@ export function GoogleSheetCard({ source, streaming = false, messageId }: { sour
     if (stored && action) void cancelSheetCard({ data: { messageId: stored, action } }).catch(() => undefined);
   }
   const appending = action.action === 'append';
-  // Sin saber en qué hoja se escribe no se puede confirmar.
-  const blocked = streaming || (!!stored && !checked) || state === 'saving' || (appending && !target);
+  // Sin saber dónde se escribe no se puede confirmar.
+  const loading = !!stored && !checked;
+  const blocked = streaming || loading || state === 'saving' || (appending && !target);
+  const pending = state === 'idle' || state === 'saving';
+  const rows: [string, ReactNode][] = [['Hoja', action.action === 'create' ? action.title : target || '…']];
+  if (action.action === 'append' && action.sheet) rows.push(['Pestaña', action.sheet]);
+  // Se muestran todas las filas: es exactamente lo que se escribirá.
+  rows.push(['Filas', <div className="md-table"><table><tbody>{action.rows.map((row, index) => <tr key={index}>{row.map((value, column) => <td key={column}>{String(value)}</td>)}</tr>)}</tbody></table></div>]);
   return (
-    <div className="cal-card">
-      <div className="cal-head"><img src="/plugins/google-sheets-2026.svg" width="18" height="18" alt="" />{appending ? 'Agregar filas' : 'Nueva hoja de cálculo'}</div>
-      <div className="cal-title">{action.action === 'create' ? action.title : target}</div>
-      {action.action === 'append' && action.sheet && <div className="cal-note">Pestaña: {action.sheet}</div>}
-      {/* Se muestran todas las filas: es exactamente lo que se escribirá. */}
-      <div className="md-table" style={{ maxHeight: 240, overflow: 'auto' }}>
-        <table><tbody>{action.rows.map((row, index) => <tr key={index}>{row.map((value, column) => <td key={column}>{String(value)}</td>)}</tr>)}</tbody></table>
-      </div>
-      {error && <div role="alert" className="cal-error">{error}</div>}
-      {state === 'idle' || state === 'saving'
-        ? <div className="cal-actions">
-            <button type="button" className="cal-ok" disabled={blocked} onClick={() => void confirm()}>{state === 'saving' ? 'Guardando…' : 'Confirmar'}</button>
-            <button type="button" disabled={state === 'saving' || (!!stored && !checked)} onClick={cancel}>Cancelar</button>
-          </div>
-        : <div role="status" className="cal-note">{state === 'cancelled' ? 'Cancelado.' : state === 'exists' ? 'Esta tarjeta ya se había procesado.' : 'Hoja guardada.'}</div>}
-      {url && <a href={url} target="_blank" rel="noopener noreferrer">Abrir en Google Sheets</a>}
-    </div>
+    <PluginPermission logo="/plugins/google-sheets-2026.svg" ask={appending ? 'Abstract quiere agregar filas a una hoja' : 'Abstract quiere crear una hoja de cálculo'}
+      heading={appending ? 'Agregar filas' : 'Nueva hoja de cálculo'} subject={action.action === 'create' ? action.title : target} rows={rows}
+      pending={pending} ready={!streaming && !loading} saving={state === 'saving'}
+      confirmDisabled={blocked} rejectDisabled={loading || state === 'saving'}
+      error={error} status={state === 'cancelled' ? 'Cancelado.' : state === 'exists' ? 'Esta tarjeta ya se había procesado.' : 'Hoja guardada.'}
+      link={url ? <a href={url} target="_blank" rel="noopener noreferrer">Abrir en Google Sheets</a> : null}
+      onConfirm={() => void confirm()} onReject={cancel} />
   );
 }

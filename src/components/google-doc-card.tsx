@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { PluginPermission } from './plugin-permission';
 import { parseDocAction } from '@/lib/google-docs-action';
 import { cancelDocCard, confirmDocAction, loadDocCard, loadDocTitle } from '@/lib/google-apps.functions';
 
@@ -50,21 +51,18 @@ export function GoogleDocCard({ source, streaming = false, messageId }: { source
     if (stored && action) void cancelDocCard({ data: { messageId: stored, action } }).catch(() => undefined);
   }
   const appending = action.action === 'append';
-  // Sin saber en qué documento se escribe no se puede confirmar.
-  const blocked = streaming || (!!stored && !checked) || state === 'saving' || (appending && !target);
+  // Sin saber dónde se escribe no se puede confirmar.
+  const loading = !!stored && !checked;
+  const blocked = streaming || loading || state === 'saving' || (appending && !target);
+  const pending = state === 'idle' || state === 'saving';
+  const rows: [string, ReactNode][] = [['Documento', action.action === 'create' ? action.title : target || '…'], ['Contenido', action.content]];
   return (
-    <div className="cal-card">
-      <div className="cal-head"><img src="/plugins/google-docs-2026.svg" width="18" height="18" alt="" />{appending ? 'Añadir al documento' : 'Nuevo documento'}</div>
-      <div className="cal-title">{action.action === 'create' ? action.title : target}</div>
-      <div style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', maxHeight: 240, overflowY: 'auto' }}>{action.content}</div>
-      {error && <div role="alert" className="cal-error">{error}</div>}
-      {state === 'idle' || state === 'saving'
-        ? <div className="cal-actions">
-            <button type="button" className="cal-ok" disabled={blocked} onClick={() => void confirm()}>{state === 'saving' ? 'Guardando…' : 'Confirmar'}</button>
-            <button type="button" disabled={state === 'saving' || (!!stored && !checked)} onClick={cancel}>Cancelar</button>
-          </div>
-        : <div role="status" className="cal-note">{state === 'cancelled' ? 'Cancelado.' : state === 'exists' ? 'Esta tarjeta ya se había procesado.' : 'Documento guardado.'}</div>}
-      {url && <a href={url} target="_blank" rel="noopener noreferrer">Abrir en Google Docs</a>}
-    </div>
+    <PluginPermission logo="/plugins/google-docs-2026.svg" ask={appending ? 'Abstract quiere añadir texto a un documento' : 'Abstract quiere crear un documento'}
+      heading={appending ? 'Añadir al documento' : 'Nuevo documento'} subject={action.action === 'create' ? action.title : target} rows={rows}
+      pending={pending} ready={!streaming && !loading} saving={state === 'saving'}
+      confirmDisabled={blocked} rejectDisabled={loading || state === 'saving'}
+      error={error} status={state === 'cancelled' ? 'Cancelado.' : state === 'exists' ? 'Esta tarjeta ya se había procesado.' : 'Documento guardado.'}
+      link={url ? <a href={url} target="_blank" rel="noopener noreferrer">Abrir en Google Docs</a> : null}
+      onConfirm={() => void confirm()} onReject={cancel} />
   );
 }

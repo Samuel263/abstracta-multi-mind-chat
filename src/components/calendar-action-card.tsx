@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { PluginPermission } from './plugin-permission';
 import { parseCalendarAction } from '@/lib/calendar-action';
 import { cancelCalendarCard, confirmCalendarAction, loadCalendarCard, loadCalendarEvent } from '@/lib/google-calendar.functions';
 
@@ -63,22 +64,18 @@ export function CalendarActionCard({ source, streaming = false, messageId }: { s
   // Sin saber qué evento se edita no se puede confirmar.
   const loading = !!stored && !checked;
   const blocked = streaming || loading || state === 'saving' || (editing && !current);
+  const rows: [string, string][] = [];
+  if (editing && current) rows.push(['Evento', `${current.title}${current.start ? ` · ${format(current.start.slice(0, current.start.includes('T') ? 16 : 10))}` : ''}`]);
+  if (action.title) rows.push(['Título', action.title]);
+  if (action.start) rows.push(['Fecha', `${format(action.start)}${action.end && action.end !== action.start ? ` → ${action.end.length > 10 && action.end.slice(0, 10) === action.start.slice(0, 10) ? time(action.end) : format(action.end)}` : ''}${!action.end && action.start.length > 10 ? ' (1 hora)' : ''}`]);
+  if (action.location !== undefined && (action.location || editing)) rows.push(['Lugar', action.location || '(se borra)']);
+  if (action.description !== undefined && (action.description || editing)) rows.push(['Descripción', action.description || '(se borra)']);
   return (
-    <div className="cal-card">
-      <div className="cal-head"><img src="/plugins/google-calendar.svg" width="18" height="18" alt="" />{editing ? 'Editar evento' : 'Nuevo evento'}</div>
-      {editing && current && <div className="cal-note">{current.title}{current.start && ` · ${format(current.start.slice(0, current.start.includes('T') ? 16 : 10))}`}</div>}
-      {action.title && <div className="cal-title">{action.title}</div>}
-      {action.start && <div>{format(action.start)}{action.end && action.end !== action.start && ` → ${action.end.length > 10 && action.end.slice(0, 10) === action.start.slice(0, 10) ? time(action.end) : format(action.end)}`}{!action.end && action.start.length > 10 && ' (1 hora)'}</div>}
-      {action.location !== undefined && (action.location || editing) && <div className="cal-note">Lugar: {action.location || '(se borra)'}</div>}
-      {action.description !== undefined && (action.description || editing) && <div className="cal-note">{action.description || 'Descripción: (se borra)'}</div>}
-      {error && (state === 'idle' || state === 'saving') && <div role="alert" className="cal-error">{error}</div>}
-      {state === 'cancelled' ? <div className="cal-note">Cancelado.</div>
-        : state === 'idle' || state === 'saving'
-          ? <div className="cal-actions">
-              <button type="button" className="cal-ok" disabled={blocked} onClick={() => void confirm()}>{state === 'saving' ? 'Guardando…' : 'Confirmar'}</button>
-              <button type="button" disabled={loading || state === 'saving'} onClick={cancel}>Cancelar</button>
-            </div>
-          : <div role="status" className="cal-note">{DONE[state]}</div>}
-    </div>
+    <PluginPermission logo="/plugins/google-calendar.svg" ask={editing ? 'Abstract quiere editar un evento' : 'Abstract quiere crear un evento'}
+      heading={editing ? 'Editar evento' : 'Nuevo evento'} subject={action.title ?? current?.title} rows={rows}
+      pending={state === 'idle' || state === 'saving'} ready={!streaming && !loading} saving={state === 'saving'}
+      confirmDisabled={blocked} rejectDisabled={loading || state === 'saving'}
+      error={error} status={state === 'idle' || state === 'saving' ? '' : state === 'cancelled' ? 'Cancelado.' : DONE[state]}
+      onConfirm={() => void confirm()} onReject={cancel} />
   );
 }
