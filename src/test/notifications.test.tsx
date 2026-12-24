@@ -13,7 +13,7 @@ function stubNotification(permission: NotificationPermission, answer: Notificati
 beforeEach(() => { localStorage.clear(); settingsStore.reset(); });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); settingsStore.reset(); });
 const openPanel = () => { render(<SettingsDialog />); act(() => settingsStore.openPanel()); };
-const toggle = () => screen.getByRole('switch', { name: 'Notify me when a reply is ready' });
+const toggle = () => screen.getByRole('switch', { name: 'Avisarme cuando haya respuesta' });
 
 describe('Notificaciones', () => {
   it('pide permiso al activar y lo guarda si se concede', async () => {

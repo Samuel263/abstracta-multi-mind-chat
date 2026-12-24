@@ -9,10 +9,10 @@ import { providerLabel } from '@/lib/model-providers';
 import { notificationState, requestNotificationPermission } from '@/lib/notifications';
 
 const NOTE: Partial<Record<SyncState, string>> = {
-  synced: 'Saved to your account.',
-  syncing: 'Saving…',
-  unavailable: 'Cloud sync isn\u2019t set up yet. Your settings are saved on this device.',
-  error: 'Couldn\u2019t sync with the cloud. Your settings are saved on this device.',
+  synced: 'Guardado en tu cuenta.',
+  syncing: 'Guardando…',
+  unavailable: 'La sincronización en la nube aún no está configurada. Tus ajustes se guardan en este dispositivo.',
+  error: 'No se pudo sincronizar con la nube. Tus ajustes se guardan en este dispositivo.',
 };
 
 export function useSettings() {
@@ -31,7 +31,7 @@ const THEME_ICONS = {
   light: <svg {...svg}><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" /></svg>,
   dark: <svg {...svg}><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z" /></svg>,
 };
-const THEME_LABELS = { system: 'System', light: 'Light', dark: 'Dark' } as const;
+const THEME_LABELS = { system: 'Sistema', light: 'Claro', dark: 'Oscuro' } as const;
 
 function Control({ def, settings }: { def: SettingDef; settings: Settings }) {
   const id = `sp-${def.key}`;
@@ -70,8 +70,8 @@ function NotificationControl({ settings }: { settings: Settings }) {
 
 function notificationHint(): string {
   const permission = notificationState();
-  if (permission === 'denied') return ' Blocked in this browser: allow notifications in the site settings.';
-  if (permission === 'unsupported') return ' Not supported here. On iPhone or iPad, add Abstract to the Home Screen first.';
+  if (permission === 'denied') return ' Bloqueadas en este navegador: permítelas en los ajustes del sitio.';
+  if (permission === 'unsupported') return ' No disponibles aquí. En iPhone o iPad, agrega primero Abstract a la pantalla de inicio.';
   return '';
 }
 
@@ -94,8 +94,8 @@ function FallbackModels({ settings }: { settings: Settings }) {
   const toggle = (id: string) => settingsStore.update({ fallbackDisabled: off.includes(id) ? off.filter(item => item !== id) : [...off.filter(item => models.some(model => model.id === item)), id] });
   return (
     <>
-      <p className="sp-sub sp-list-t">Use as backup</p>
-      <p className="sp-note sp-list-d">{settings.autoFailover ? 'Turned-off models are never picked automatically. You can still select them yourself.' : 'Turn on automatic model failover to use backups.'}</p>
+      <p className="sp-sub sp-list-t">Usar como respaldo</p>
+      <p className="sp-note sp-list-d">{settings.autoFailover ? 'Los modelos apagados nunca se eligen solos. Puedes seleccionarlos tú.' : 'Activa el cambio automático de modelo para usar respaldos.'}</p>
       <div className="sp-card">
         {models.map(model => (
           <div className="sp-row" key={model.id}>
@@ -122,9 +122,9 @@ function ProfileCard({ email, displayName = 'Usuario', avatarUrl, photoBusy, pho
         <div className="sp-photo">{avatarUrl ? <img src={avatarUrl} alt="" referrerPolicy="no-referrer" /> : displayName.charAt(0).toUpperCase()}</div>
         <div className="sp-txt"><strong>{displayName}</strong>{email && <small>{email}</small>}</div>
         <div className="sp-actions">
-          <input ref={input} type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden aria-label="Profile photo" onChange={event => { const file = event.target.files?.[0]; if (file) onAvatarChange?.(file); event.target.value = ''; }} />
-          <button type="button" className="sp-btn" disabled={photoBusy} onClick={() => input.current?.click()}>{photoBusy ? 'Saving…' : 'Change photo'}</button>
-          {avatarUrl && <button type="button" className="sp-btn" disabled={photoBusy} onClick={() => onAvatarRemove?.()}>Remove</button>}
+          <input ref={input} type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden aria-label="Foto de perfil" onChange={event => { const file = event.target.files?.[0]; if (file) onAvatarChange?.(file); event.target.value = ''; }} />
+          <button type="button" className="sp-btn" disabled={photoBusy} onClick={() => input.current?.click()}>{photoBusy ? 'Guardando…' : 'Cambiar foto'}</button>
+          {avatarUrl && <button type="button" className="sp-btn" disabled={photoBusy} onClick={() => onAvatarRemove?.()}>Quitar</button>}
         </div>
       </div>
       {photoError && <p className="sp-error" role="alert">{photoError}</p>}
@@ -151,7 +151,7 @@ export function SettingsDialog(account: AccountSettingsProps = {}) {
   const results = useMemo(() => SETTING_DEFS.filter(def => matchesQuery(def, query)), [query]);
   const groups = [...new Set(SECTIONS.map(item => item.group))];
   const note = current.id === 'account' && !searching ? undefined : NOTE[sync];
-  const profileMatches = searching && 'profile photo avatar picture account foto perfil'.includes(query.trim().toLowerCase());
+  const profileMatches = searching && 'profile photo avatar picture account foto perfil cuenta imagen'.includes(query.trim().toLowerCase());
   const total = results.length + (profileMatches ? 1 : 0);
 
   return (
@@ -159,8 +159,8 @@ export function SettingsDialog(account: AccountSettingsProps = {}) {
       <Dialog.Portal>
         <Dialog.Overlay className="amd-overlay" />
         <Dialog.Content className="sp" aria-describedby={undefined} onCloseAutoFocus={event => { event.preventDefault(); document.querySelector<HTMLElement>('.acc-btn')?.focus(); }}>
-          <nav className="sp-nav" aria-label="Settings sections">
-            <input className="sp-search" type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search settings" aria-label="Search settings" autoComplete="off" />
+          <nav className="sp-nav" aria-label="Secciones de ajustes">
+            <input className="sp-search" type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Buscar ajustes" aria-label="Buscar ajustes" autoComplete="off" />
             {groups.map(group => (
               <div className="sp-group" key={group}>
                 <span className="sp-group-t">{group.toUpperCase()}</span>
@@ -171,15 +171,15 @@ export function SettingsDialog(account: AccountSettingsProps = {}) {
             ))}
           </nav>
           <div className="sp-body">
-            <AppTooltip content="Close settings"><Dialog.Close className="sp-x" aria-label="Close settings"><svg {...svg} width={16} height={16}><path d="M18 6 6 18M6 6l12 12" /></svg></Dialog.Close></AppTooltip>
+            <AppTooltip content="Cerrar ajustes"><Dialog.Close className="sp-x" aria-label="Cerrar ajustes"><svg {...svg} width={16} height={16}><path d="M18 6 6 18M6 6l12 12" /></svg></Dialog.Close></AppTooltip>
             {searching ? (
               <>
-                <Dialog.Title className="sp-title">Search results</Dialog.Title>
-                <p className="sp-sub">{total} {total === 1 ? 'setting' : 'settings'} for \u201c{query.trim()}\u201d</p>
+                <Dialog.Title className="sp-title">Resultados de búsqueda</Dialog.Title>
+                <p className="sp-sub">{total} {total === 1 ? 'ajuste' : 'ajustes'} para \u201c{query.trim()}\u201d</p>
                 {profileMatches && <ProfileCard {...account} />}
                 {results.length > 0 && <div className="sp-card">{results.map(def => <Row key={def.key} def={def} settings={settings} />)}</div>}
                 {results.some(def => def.key === 'autoFailover') && <FallbackModels settings={settings} />}
-                {total === 0 && <p className="sp-empty">No settings match your search.</p>}
+                {total === 0 && <p className="sp-empty">Ningún ajuste coincide con tu búsqueda.</p>}
               </>
             ) : (
               <>

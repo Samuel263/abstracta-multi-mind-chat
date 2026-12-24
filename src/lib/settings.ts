@@ -37,10 +37,10 @@ export function parseSettings(raw: unknown): Settings {
 export type SectionId = 'account' | 'general' | 'appearance' | 'models';
 export interface SectionDef { id: SectionId; group: string; label: string; description: string }
 export const SECTIONS: SectionDef[] = [
-  { id: 'account', group: 'Account', label: 'Profile', description: 'Your photo and account details.' },
-  { id: 'general', group: 'Preferences', label: 'General', description: 'Everyday behavior of the chat.' },
-  { id: 'appearance', group: 'Preferences', label: 'Appearance', description: 'Configure the visual theme and display preferences.' },
-  { id: 'models', group: 'AI', label: 'Models & Usage', description: 'How Abstract uses the models you connected.' },
+  { id: 'account', group: 'Cuenta', label: 'Perfil', description: 'Tu foto y los datos de tu cuenta.' },
+  { id: 'general', group: 'Preferencias', label: 'General', description: 'Comportamiento diario del chat.' },
+  { id: 'appearance', group: 'Preferencias', label: 'Apariencia', description: 'Configura el tema visual y las preferencias de pantalla.' },
+  { id: 'models', group: 'IA', label: 'Modelos y uso', description: 'Cómo usa Abstract los modelos que conectaste.' },
 ];
 
 export type ControlKind = 'theme' | 'select' | 'switch';
@@ -54,24 +54,26 @@ export interface SettingDef {
   options?: { value: string; label: string }[];
 }
 export const SETTING_DEFS: SettingDef[] = [
-  { key: 'showNameInGreeting', section: 'general', label: 'Use my name in greetings', description: 'The home screen can greet you by your first name.', keywords: 'welcome hello home name', control: 'switch' },
-  { key: 'enterToSend', section: 'general', label: 'Send with Enter', description: 'Turn off to send with Ctrl/\u2318 + Enter and use Enter for new lines.', keywords: 'keyboard shortcut return newline submit', control: 'switch' },
-  { key: 'notifyOnComplete', section: 'general', label: 'Notify me when a reply is ready', description: 'Get a system notification when the AI finishes, while Abstract is open.', keywords: 'notification alert notificaciones aviso push', control: 'switch' },
-  { key: 'notifyWhen', section: 'general', label: 'When to notify', keywords: 'notification background always notificaciones', control: 'select', options: [
-    { value: 'background', label: 'Only when I\u2019m away' }, { value: 'always', label: 'Always' },
+  { key: 'showNameInGreeting', section: 'general', label: 'Usar mi nombre en los saludos', description: 'La pantalla de inicio puede saludarte por tu nombre.', keywords: 'welcome hello home name bienvenida saludo nombre inicio', control: 'switch' },
+  { key: 'enterToSend', section: 'general', label: 'Enviar con Enter', description: 'Desactívalo para enviar con Ctrl/\u2318 + Enter y usar Enter para saltar de línea.', keywords: 'keyboard shortcut return newline submit teclado atajo línea', control: 'switch' },
+  { key: 'notifyOnComplete', section: 'general', label: 'Avisarme cuando haya respuesta', description: 'Recibe una notificación del sistema cuando la IA termine, con Abstract abierto.', keywords: 'notification alert notificaciones aviso push', control: 'switch' },
+  { key: 'notifyWhen', section: 'general', label: 'Cuándo avisar', keywords: 'notification background always notificaciones', control: 'select', options: [
+    { value: 'background', label: 'Solo cuando no esté' }, { value: 'always', label: 'Siempre' },
   ] },
-  { key: 'theme', section: 'appearance', label: 'Theme', keywords: 'dark light system mode color', control: 'theme' },
-  { key: 'font', section: 'appearance', label: 'Font', keywords: 'typeface serif mono system', control: 'select', options: [
-    { value: 'default', label: 'Inter' }, { value: 'system', label: 'System UI' }, { value: 'serif', label: 'Serif' }, { value: 'mono', label: 'Monospace' },
+  { key: 'theme', section: 'appearance', label: 'Tema', keywords: 'dark light system mode color oscuro claro sistema modo', control: 'theme' },
+  { key: 'font', section: 'appearance', label: 'Fuente', keywords: 'typeface serif mono system letra tipografía', control: 'select', options: [
+    { value: 'default', label: 'Inter' }, { value: 'system', label: 'Del sistema' }, { value: 'serif', label: 'Con serifa' }, { value: 'mono', label: 'Monoespaciada' },
   ] },
-  { key: 'fontSize', section: 'appearance', label: 'Font size', description: 'Size of the text in chat messages.', keywords: 'text size zoom bigger smaller', control: 'select', options: [13, 15, 16, 17, 18].map(size => ({ value: String(size), label: `${size}px` })) },
-  { key: 'seasonalTouches', section: 'appearance', label: 'Seasonal touches', description: 'Frost and snow on the message box and logo.', keywords: 'snow frost winter christmas holiday effect nieve escarcha', control: 'switch' },
-  { key: 'autoFailover', section: 'models', label: 'Automatic model failover', description: 'If a model fails, retry with your other saved models and providers.', keywords: 'fallback backup provider retry error switch', control: 'switch' },
+  { key: 'fontSize', section: 'appearance', label: 'Tamaño de letra', description: 'Tamaño del texto en los mensajes del chat.', keywords: 'text size zoom bigger smaller fuente texto grande pequeño', control: 'select', options: [13, 15, 16, 17, 18].map(size => ({ value: String(size), label: `${size}px` })) },
+  { key: 'seasonalTouches', section: 'appearance', label: 'Detalles de temporada', description: 'Escarcha y nieve en el cuadro de mensaje y el logo.', keywords: 'snow frost winter christmas holiday effect nieve escarcha invierno navidad', control: 'switch' },
+  { key: 'autoFailover', section: 'models', label: 'Cambio automático de modelo', description: 'Si un modelo falla, se reintenta con tus otros modelos y proveedores guardados.', keywords: 'fallback backup provider retry error switch respaldo proveedor reintentar', control: 'switch' },
 ];
 
 export function matchesQuery(def: SettingDef, query: string): boolean {
-  const needle = query.trim().toLowerCase();
+  // Sin tildes: «tamano» también encuentra «Tamaño».
+  const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  const needle = plain(query.trim());
   if (!needle) return true;
   const section = SECTIONS.find(item => item.id === def.section)?.label ?? '';
-  return [def.label, def.description ?? '', def.keywords, section].some(text => text.toLowerCase().includes(needle));
+  return [def.label, def.description ?? '', def.keywords, section].some(text => plain(text).includes(needle));
 }

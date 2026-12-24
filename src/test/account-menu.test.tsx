@@ -14,12 +14,12 @@ describe('cuenta', () => {
     expect(screen.queryByText(/foto|photo/i)).toBeNull();
   });
 
-  it('permite cambiar la foto desde Settings > Profile', () => {
+  it('permite cambiar la foto desde Ajustes > Perfil', () => {
     const onAvatarChange = vi.fn();
     render(<ChatInterface email="lucia@example.com" onAvatarChange={onAvatarChange} />);
     act(() => settingsStore.openPanel('account'));
     const file = new File(['x'], 'foto.png', { type: 'image/png' });
-    fireEvent.change(screen.getByLabelText('Profile photo'), { target: { files: [file] } });
+    fireEvent.change(screen.getByLabelText('Foto de perfil'), { target: { files: [file] } });
     expect(onAvatarChange).toHaveBeenCalledWith(file);
   });
 });

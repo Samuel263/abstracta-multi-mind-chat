@@ -68,23 +68,23 @@ describe('Panel de ajustes', () => {
     render(<SettingsDialog />);
     act(() => settingsStore.openPanel());
     expect(screen.getByRole('heading', { name: 'General' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Appearance' }));
-    fireEvent.click(screen.getByRole('radio', { name: 'Light' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Apariencia' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Claro' }));
     expect(settingsStore.get().theme).toBe('light');
-    fireEvent.change(screen.getByLabelText('Font size'), { target: { value: '16' } });
+    fireEvent.change(screen.getByLabelText('Tamaño de letra'), { target: { value: '16' } });
     expect(settingsStore.get().fontSize).toBe(16);
-    fireEvent.click(screen.getByRole('button', { name: 'Models & Usage' }));
-    fireEvent.click(screen.getByRole('switch', { name: 'Automatic model failover' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Modelos y uso' }));
+    fireEvent.click(screen.getByRole('switch', { name: 'Cambio automático de modelo' }));
     expect(settingsStore.get().autoFailover).toBe(false);
   });
   it('la búsqueda filtra los ajustes de todas las secciones', () => {
     render(<SettingsDialog />);
     act(() => settingsStore.openPanel());
-    fireEvent.change(screen.getByLabelText('Search settings'), { target: { value: 'fallback' } });
-    expect(screen.getByRole('switch', { name: 'Automatic model failover' })).toBeInTheDocument();
-    expect(screen.queryByText('Send with Enter')).toBeNull();
-    fireEvent.change(screen.getByLabelText('Search settings'), { target: { value: 'zzzz' } });
-    expect(screen.getByText('No settings match your search.')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Buscar ajustes'), { target: { value: 'fallback' } });
+    expect(screen.getByRole('switch', { name: 'Cambio automático de modelo' })).toBeInTheDocument();
+    expect(screen.queryByText('Enviar con Enter')).toBeNull();
+    fireEvent.change(screen.getByLabelText('Buscar ajustes'), { target: { value: 'zzzz' } });
+    expect(screen.getByText('Ningún ajuste coincide con tu búsqueda.')).toBeInTheDocument();
   });
   it('Ctrl+, abre el panel', () => {
     render(<SettingsDialog />);
