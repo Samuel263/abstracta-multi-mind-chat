@@ -23,7 +23,7 @@ export function GmailActionCard({ source, streaming = false, messageId }: { sour
     return () => { live = false; };
   }, [stored, source]);
 
-  if (!action) return <div className="cal-card cal-note">{streaming ? 'Preparando correo…' : 'La propuesta de correo no es válida. Pídela de nuevo.'}</div>;
+  if (!action) return streaming ? null : <div className="cal-note">{'La propuesta de correo no es válida. Pídela de nuevo.'}</div>;
 
   async function confirm() {
     if (!action) return;

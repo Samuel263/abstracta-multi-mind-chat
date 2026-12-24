@@ -33,7 +33,7 @@ export function GoogleSheetCard({ source, streaming = false, messageId }: { sour
     return () => { live = false; };
   }, [targetId]);
 
-  if (!action) return <div className="cal-card cal-note">{streaming ? 'Preparando hoja…' : 'La propuesta de hoja no es válida. Pídela de nuevo.'}</div>;
+  if (!action) return streaming ? null : <div className="cal-note">{'La propuesta de hoja no es válida. Pídela de nuevo.'}</div>;
 
   async function confirm() {
     if (!action) return;
@@ -65,7 +65,7 @@ export function GoogleSheetCard({ source, streaming = false, messageId }: { sour
       pending={pending} ready={!streaming && !loading} saving={state === 'saving'}
       confirmDisabled={blocked} rejectDisabled={loading || state === 'saving'}
       error={error} status={state === 'cancelled' ? 'Cancelado.' : state === 'exists' ? 'Esta tarjeta ya se había procesado.' : 'Hoja guardada.'}
-      link={url ? <a href={url} target="_blank" rel="noopener noreferrer">Abrir en Google Sheets</a> : null}
+      url={url || undefined}
       onConfirm={() => void confirm()} onReject={cancel} />
   );
 }

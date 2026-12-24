@@ -20,7 +20,8 @@ import { AppTooltip } from "./app-tooltip";
 import { SearchStatus } from "./search-status";
 import { ChatDots } from "./chat-dots";
 import { UserMessage } from "./user-message";
-import { createPermissionQueue, PermissionDock } from "./plugin-permission";
+import { createPermissionQueue, PermissionDock, PluginMessage } from "./plugin-permission";
+import { awaitsDecision, trimAfterActions, type ActionOutcome } from "@/lib/plugin-actions";
 import { useAttachments } from "./use-attachments";
 import { useVision } from "./use-vision";
 import { AppToaster } from "./app-toaster";
@@ -35,6 +36,8 @@ interface ChatProps {
   email?: string; avatarUrl?: string | null; onAvatarChange?: (file: File) => void; onAvatarRemove?: () => void; photoBusy?: boolean; photoError?: string;
   /** Respuesta en curso: `chatId` es null mientras un chat nuevo aún no existe. */
   generating?: { chatId: string | null; text: string } | null; onStop?: () => void;
+  /** El usuario respondió los permisos de un mensaje; `continuation` es lo que la IA va añadiendo. */
+  onResolve?: (messageId: string, outcomes: ActionOutcome[]) => void; continuation?: { messageId: string; text: string } | null;
   displayName?: string; workspaceName?: string; chats?: ChatSummary[]; messages?: ChatMessage[];
   activeId?: string | null; activeTitle?: string; pendingText?: string; streamingText?: string; onSelect?: (id: string) => void; onNew?: () => void;
   onSend?: (text: string) => Promise<void>; onSignOut?: () => void; pending?: boolean; error?: string;
@@ -235,11 +238,15 @@ function MainPanel(props: ChatProps & { homeResetKey: number }) {
   const attachments = useAttachments(noVision);
   useEffect(() => { if (props.error) alerts.error(props.error); }, [props.error]);
   const picker = useRef<HTMLInputElement>(null);
+  // Permisos de plugins: se muestran sobre el composer y ocultan sugerencias y aviso mientras tanto.
+  const [queue] = useState(createPermissionQueue);
+  const asking = !!useSyncExternalStore(queue.subscribe, queue.head, queue.head);
   async function send(override?: string) {
     // Las sugerencias se envían solas: los adjuntos pendientes solo acompañan a lo que escribe el usuario.
     const attached = override === undefined ? attachments.images : [];
     const text = composeContent((override ?? draft).trim(), attached);
-    if (!text || props.pending || sending.current || !props.onSend) return;
+    // La IA está esperando que respondas el permiso: no se manda nada nuevo hasta entonces.
+    if (!text || props.pending || asking || sending.current || !props.onSend) return;
     if (attached.length && noVision) { alerts.warning(noVision); return; }
     // El mensaje sale del cuadro al instante; si falla, se devuelve para poder reintentar sin reescribir.
     // Una sugerencia se envía tal cual y no toca lo que el usuario esté escribiendo.
@@ -266,7 +273,7 @@ function MainPanel(props: ChatProps & { homeResetKey: number }) {
     const box = scrollRef.current;
     if (box && follow.current) box.scrollTop = box.scrollHeight;
     trackScroll();
-  }, [props.messages?.length, props.pendingText, props.streamingText, props.thinking, props.searching, props.pending, props.activeId, props.notice]);
+  }, [props.messages?.length, props.pendingText, props.streamingText, props.thinking, props.searching, props.pending, props.activeId, props.notice, props.continuation?.text]);
   function scrollToEnd() {
     const box = scrollRef.current;
     if (!box) return;
@@ -274,9 +281,9 @@ function MainPanel(props: ChatProps & { homeResetKey: number }) {
     // Mientras llega una respuesta se salta directo: una animación se quedaría corta.
     box.scrollTo({ top: box.scrollHeight, behavior: props.pending ? 'auto' : 'smooth' });
   }
-  // Permisos de plugins: se muestran sobre el composer y ocultan sugerencias y aviso mientras tanto.
-  const [queue] = useState(createPermissionQueue);
-  const asking = !!useSyncExternalStore(queue.subscribe, queue.head, queue.head);
+  const onResolve = useRef(props.onResolve);
+  onResolve.current = props.onResolve;
+  useEffect(() => { queue.onDone = (messageId, outcomes) => onResolve.current?.(messageId, outcomes); }, [queue]);
   const [dockElement, setDockElement] = useState<HTMLDivElement | null>(null);
   const dock = useMemo(() => ({ queue, element: dockElement }), [queue, dockElement]);
   useEffect(() => {
@@ -303,13 +310,14 @@ function MainPanel(props: ChatProps & { homeResetKey: number }) {
       <h1 className="home-title" id="homeTitle"></h1>
     </div>
     <PermissionDock.Provider value={dock}><div className="scroll" id="scroll" ref={scrollRef} onScroll={trackScroll}><div className="col">
-      {(props.messages ?? []).map(message => <div key={message.id} className={message.role === 'user' ? 'bubble' : 'msg'} {...(message.role === 'user' ? {} : { 'data-ai': '' })}><div className="real">{message.role === 'user' ? <UserMessage content={message.content} /> : <><Thoughts text={message.thinking || (props.activeId ? loadThoughts(props.activeId, message.content) : '')} seconds={(props.activeId ? loadThoughtSeconds(props.activeId, message.content) : 0) || message.thinkingSeconds} /><MessageMarkdown text={message.content} messageId={message.id} /></>}</div></div>)}
+      {(props.messages ?? []).map((message, index, all) => <div key={message.id} className={message.role === 'user' ? 'bubble' : 'msg'} {...(message.role === 'user' ? {} : { 'data-ai': '' })}><div className="real">{message.role === 'user' ? <UserMessage content={message.content} /> : <><Thoughts text={message.thinking || (props.activeId ? loadThoughts(props.activeId, message.content) : '')} seconds={(props.activeId ? loadThoughtSeconds(props.activeId, message.content) : 0) || message.thinkingSeconds} /><PluginMessage.Provider value={{ id: message.id, awaiting: index === all.length - 1 && !props.pending && !props.pendingText && !props.streamingText && !props.hasMoreMessages && awaitsDecision(message.content) }}><MessageMarkdown text={props.continuation?.messageId === message.id && props.continuation.text ? `${message.content.trimEnd()}\n\n${props.continuation.text}` : message.content} messageId={message.id} /></PluginMessage.Provider></>}</div></div>)}
       {props.pendingText && <div className="bubble"><div className="real"><UserMessage content={props.pendingText} /></div></div>}
       {props.notice && <div role="status" className="msg fallback-notice"><div className="real">{props.notice}</div></div>}
       {props.thinking && <div className="msg"><div className="real"><Thoughts text={props.thinking} live={!props.streamingText} seconds={props.thinkingSeconds} /></div></div>}
-      {props.streamingText && <StreamingMessage text={props.streamingText} />}
+      {props.streamingText && <StreamingMessage text={trimAfterActions(props.streamingText)} />}
       {props.searching != null && <SearchStatus query={props.searching} />}
-      {props.pending && props.searching == null && !props.streamingText && !props.thinking && <div role="status" className="msg"><div className="real thoughts">Pensando…</div></div>}
+      {props.pending && props.searching == null && !props.streamingText && !props.thinking && !props.continuation?.text && <div role="status" className="msg"><div className="real thoughts">Pensando…</div></div>}
+      {asking && <div role="status" className="msg"><div className="real thoughts">Esperando tu respuesta…</div></div>}
       {props.hasMoreMessages && <button className="auth-text-button" onClick={props.onMoreMessages}>Más mensajes</button>}
     </div></div></PermissionDock.Provider>
     <ChatDots box={scrollRef} replies={replies} />
@@ -328,7 +336,7 @@ function MainPanel(props: ChatProps & { homeResetKey: number }) {
       </div>
       {props.onStop
         ? <AppTooltip content="Detener generación" delay={500}><button className="a stop-gen" type="button" aria-label="Detener generación" onClick={props.onStop}><i /></button></AppTooltip>
-        : <AppTooltip content="Enviar mensaje" delay={500}><button className={`a send demo-send${(draft.trim() || attachments.images.length) && !props.pending ? ' ready' : ''}`} type="button" aria-label="Enviar mensaje" disabled={(!draft.trim() && !attachments.images.length) || props.pending} onClick={() => void send()}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></button></AppTooltip>}
+        : <AppTooltip content="Enviar mensaje" delay={500}><button className={`a send demo-send${(draft.trim() || attachments.images.length) && !props.pending && !asking ? ' ready' : ''}`} type="button" aria-label="Enviar mensaje" disabled={(!draft.trim() && !attachments.images.length) || props.pending || asking} onClick={() => void send()}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></button></AppTooltip>}
       <div className="notice" id="notice" style={notifying ? { display: 'none' } : undefined}>
         <svg className="nic nic-b" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"></path><path d="M15 8h6"></path><path d="M18 5v6"></path><path d="M20.002 14.464a9 9 0 0 0 .738.863A1 1 0 0 1 20 17H4a1 1 0 0 1-.74-1.673C4.59 13.956 6 12.499 6 8a6 6 0 0 1 8.75-5.332"></path></svg>
         <span className="nt"><span className="nt-l">{"Recibe una notificación cuando Abstract termine"}</span><span className="nt-s">{"Avisarme al terminar"}</span></span>

@@ -6,7 +6,8 @@ import { mentionsGrokipedia } from './grokipedia';
 import { mentionsDocs, mentionsDrive } from './google-files';
 import { mentionsSheets } from './google-sheets';
 import { mentionsWikipedia } from './wikipedia';
-import { prepareModelChat, saveModelChat } from './model-chat.server';
+import { appendToReply, prepareModelChat, saveModelChat } from './model-chat.server';
+import { stripActions, trimAfterActions, withLinks } from './plugin-actions';
 import { ProviderError } from './model-gateway';
 import { streamWithFailover } from './model-failover';
 
@@ -104,14 +105,28 @@ export async function handleChatStream(request: Request): Promise<Response> {
       let thinking = '';
       let seconds = 0;
       try {
-        const { reply } = await streamWithFailover({
+        const { resume } = parsed.data;
+        const answer = await streamWithFailover({
           primary: prepared.primary, fallbacks: parsed.data.failover === false ? [] : prepared.fallbacks.filter(model => !parsed.data.skipFallback?.includes(model.id)), messages: prepared.messages, web: parsed.data.web, reasoning: parsed.data.reasoning,
           events: { onThinking: text => { thinking += text; send({ type: 'thinking', text }); }, onSearch: query => send({ type: 'search', query }), onDelta: text => { if (cancelled) throw new Error('Generación detenida.'); if (thinking && !seconds) seconds = Math.max(1, Math.round((Date.now() - startedAt) / 1000)); send({ type: 'delta', text }); }, onReset: () => { thinking = ''; seconds = 0; send({ type: 'reset' }); }, onSwitch: info => send({ type: 'switch', ...info }), isCancelled: () => cancelled },
+        }).catch((failure: unknown) => {
+          // La acción ya se decidió: aunque el modelo falle, el mensaje se cierra.
+          if (!resume || cancelled) throw failure;
+          send({ type: 'reset' });
+          send({ type: 'delta', text: resume.fallback });
+          return { reply: resume.fallback };
         });
+        const reply = resume ? withLinks(stripActions(answer.reply) || resume.fallback, resume.links) : trimAfterActions(answer.reply);
         // Detenida por el usuario: no se guarda nada.
         if (cancelled) return;
         // Incógnito: se responde sin escribir en la base; el id es desechable.
-        const conversationId = parsed.data.temporary ? crypto.randomUUID() : await saveModelChat(auth.db, auth.userId, parsed.data.conversationId, parsed.data.text, reply, { thinking, seconds });
+        let conversationId: string;
+        if (parsed.data.temporary) conversationId = crypto.randomUUID();
+        else if (resume) {
+          if (!parsed.data.conversationId || !resume.messageId) throw new Error('No se encontró el mensaje que esperaba tu respuesta.');
+          conversationId = parsed.data.conversationId;
+          await appendToReply(auth.db, auth.userId, conversationId, resume.messageId, reply);
+        } else conversationId = await saveModelChat(auth.db, auth.userId, parsed.data.conversationId, parsed.data.text, reply, { thinking, seconds });
         send({ type: 'done', conversationId });
       } catch (error) {
         send({ type: 'error', message: messageOf(error) });

@@ -43,7 +43,7 @@ export function CalendarActionCard({ source, streaming = false, messageId }: { s
     return () => { live = false; };
   }, [eventId]);
 
-  if (!action) return <div className="cal-card cal-note">{streaming ? 'Preparando evento…' : 'La propuesta de evento no es válida. Pídela de nuevo.'}</div>;
+  if (!action) return streaming ? null : <div className="cal-note">{'La propuesta de evento no es válida. Pídela de nuevo.'}</div>;
 
   async function confirm() {
     if (!action) return;

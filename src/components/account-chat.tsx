@@ -20,10 +20,11 @@ import { notifyReplyReady, shouldNotify } from '@/lib/notifications';
 import { loadUserSettings, saveUserSettings } from '@/lib/user-settings.functions';
 import { birthdaySchema, isChatId, needsBirthday, type ChatMessage, type ChatSummary } from '@/lib/chat-rules';
 import { ChatInterface } from './chat-interface';
+import { hasActions, resumeFallback, resumeNote, trimAfterActions, withLinks, type ActionOutcome } from '@/lib/plugin-actions';
 import { composeContent, limitImages, parseContent, plainText } from '@/lib/attachments';
 import { storeAttachment } from '@/lib/attachments-client';
 import { detectVision } from '@/lib/model-vision';
-import { clearThoughts, saveThoughts } from '@/lib/thoughts';
+import { clearThoughts, loadThoughtSeconds, loadThoughts, saveThoughts } from '@/lib/thoughts';
 
 const MESSAGE_PAGE = 100;
 
@@ -174,13 +175,13 @@ export function AccountChat() {
         // Si ya se salió del chat temporal, la respuesta se descarta.
         if (origin.session === session.current) {
           const stamp = `${Date.now()}`;
-          setTemporary(current => [...current, { id: `u-${stamp}`, role: 'user', content: text }, { id: `a-${stamp}`, role: 'assistant', content: partial.current, thinking: thoughts.current, thinkingSeconds: thoughtFor.current }]);
+          setTemporary(current => [...current, { id: `u-${stamp}`, role: 'user', content: text }, { id: `a-${stamp}`, role: 'assistant', content: trimAfterActions(partial.current), thinking: thoughts.current, thinkingSeconds: thoughtFor.current }]);
         }
         setStreamingText('');
         return;
       }
       const id = result.conversationId;
-      saveThoughts(id, partial.current, thoughts.current, thoughtFor.current);
+      saveThoughts(id, trimAfterActions(partial.current), thoughts.current, thoughtFor.current);
       // No se avisa si el usuario detuvo la respuesta.
       if (!abort.current?.signal.aborted && shouldNotify(settingsStore.get(), activeRef.current === origin?.chatId)) {
         void notifyReplyReady({ chatId: id, prompt: plainText(text), onOpen: () => void navigate({ to: '/c/$chatId', params: { chatId: id } }) });
@@ -192,7 +193,8 @@ export function AccountChat() {
         cache.setQueryData<ChatSummary | null>(['chat', id], old => old ? { ...old, title } : old);
         return cache.invalidateQueries({ queryKey: ['chats'] });
       }).catch(() => undefined);
-      void generateSuggestionsFn({ data: { conversationId: id, modelId: result.modelId } }).then(found => { cache.setQueryData(['suggestions', id], found); }).catch(() => undefined);
+      // Con un permiso pendiente la respuesta aún no termina: las sugerencias esperan.
+      if (!hasActions(partial.current)) void generateSuggestionsFn({ data: { conversationId: id, modelId: result.modelId } }).then(found => { cache.setQueryData(['suggestions', id], found); }).catch(() => undefined);
       cache.invalidateQueries({ queryKey: ['chats'] }).catch(() => undefined);
       try {
         if (id === active) {
@@ -213,6 +215,48 @@ export function AccountChat() {
         }
       } finally {
         setStreamingText('');
+      }
+    },
+  });
+  // Respondido el permiso, la IA termina el mismo mensaje.
+  const [continuation, setContinuation] = useState<{ messageId: string; chatId: string | null; text: string } | null>(null);
+  const resume = useMutation({
+    mutationFn: async ({ messageId, outcomes, chatId }: { messageId: string; outcomes: ActionOutcome[]; chatId: string | null }) => {
+      const controller = new AbortController();
+      abort.current = controller;
+      const isTemporary = incognitoRef.current && chatId === null;
+      const started = session.current;
+      const model = modelStore.selected();
+      const fallback = resumeFallback(outcomes);
+      const links = outcomes.flatMap(item => item.url ? [item.url] : []);
+      if (!model) throw new Error(fallback);
+      const { data, error } = await supabase.auth.getSession();
+      if (error || !data.session) throw new Error('Tu sesión expiró. Vuelve a iniciar sesión.');
+      let text = '';
+      const show = () => setContinuation({ messageId, chatId, text });
+      show(); setNotice('');
+      if (chatId) cache.setQueryData<SuggestionsResult>(['suggestions', chatId], old => ({ available: old?.available ?? true, suggestions: [] }));
+      try {
+        await streamModelMessage({
+          signal: controller.signal, accessToken: data.session.access_token, conversationId: chatId, text: resumeNote(outcomes), modelId: model.id,
+          failover: settingsStore.get().autoFailover, skipFallback: settingsStore.get().fallbackDisabled, vision: false,
+          resume: { messageId: isTemporary ? null : messageId, fallback, links },
+          ...(isTemporary ? { temporary: true, history: limitImages(temporary.slice(-40), 0, 1_000_000).map(({ role, content }) => ({ role: role as 'user' | 'assistant', content })) } : {}),
+          onDelta: delta => { text += delta; show(); },
+          onReset: () => { text = ''; show(); },
+        });
+        if (isTemporary) {
+          if (started === session.current) setTemporary(current => current.map(item => item.id === messageId ? { ...item, content: `${item.content.trimEnd()}\n\n${withLinks(text.trim() || fallback, links)}` } : item));
+        } else if (chatId) {
+          const before = cache.getQueryData(messagesQuery(chatId).queryKey)?.pages.flat().find(item => item.id === messageId)?.content;
+          await cache.refetchQueries({ queryKey: ['messages', chatId] });
+          const after = cache.getQueryData(messagesQuery(chatId).queryKey)?.pages.flat().find(item => item.id === messageId)?.content;
+          // Los pensamientos guardados en el dispositivo se buscan por el texto de la respuesta.
+          if (before && after) saveThoughts(chatId, after, loadThoughts(chatId, before), loadThoughtSeconds(chatId, before));
+          void generateSuggestionsFn({ data: { conversationId: chatId, modelId: model.id } }).then(found => { cache.setQueryData(['suggestions', chatId], found); }).catch(() => undefined);
+        }
+      } finally {
+        setContinuation(null);
       }
     },
   });
@@ -251,11 +295,11 @@ export function AccountChat() {
   if (!ready) return <main className="auth-page"><section className="auth-card"><div className="auth-eyebrow">UN ÚLTIMO PASO</div><h1>Hola, {account.data.profile.display_name}</h1><p>¿Cuándo es tu cumpleaños? Lo guardaremos en tu perfil privado y no volveremos a preguntártelo.</p><form onSubmit={submitBirthday}><label>Tu cumpleaños<input name="birthday" type="date" required /></label>{(validation || birthday.error) && <p className="auth-error" role="alert">{validation || birthday.error?.message}</p>}<button className="auth-primary" disabled={birthday.isPending}>{birthday.isPending ? 'Guardando…' : 'Continuar a mi workspace'}<span aria-hidden="true">↗</span></button></form><button className="auth-text-button" onClick={() => void signOut()}>Cerrar sesión</button></section></main>;
   // La respuesta en curso solo se dibuja en el chat que la pidió.
   const here = !!generating && generating.chatId === active;
-  return <ChatInterface activePlugins={activePlugins} {...(onPluginsPage ? { page: <PluginsPage userId={userId ?? ''} /> } : {})} onPlugins={() => void navigate({ to: '/plugins' })} generating={send.isPending ? generating : null} {...(send.isPending && here ? { onStop: () => abort.current?.abort() } : {})} email={profile.data?.email ?? ''} avatarUrl={profile.data?.avatarUrl ?? null} onAvatarChange={file => avatar.mutate(file)} onAvatarRemove={() => avatar.mutate(null)} photoBusy={avatar.isPending} photoError={avatar.error?.message ?? ''} displayName={account.data.profile.display_name} workspaceName={account.data.workspace.name}
+  return <ChatInterface activePlugins={activePlugins} {...(onPluginsPage ? { page: <PluginsPage userId={userId ?? ''} /> } : {})} onPlugins={() => void navigate({ to: '/plugins' })} generating={send.isPending ? generating : null} {...((send.isPending && here) || (resume.isPending && resume.variables?.chatId === active) ? { onStop: () => abort.current?.abort() } : {})} continuation={continuation?.chatId === active ? continuation : null} onResolve={(messageId, outcomes) => resume.mutate({ messageId, outcomes, chatId: active })} email={profile.data?.email ?? ''} avatarUrl={profile.data?.avatarUrl ?? null} onAvatarChange={file => avatar.mutate(file)} onAvatarRemove={() => avatar.mutate(null)} photoBusy={avatar.isPending} photoError={avatar.error?.message ?? ''} displayName={account.data.profile.display_name} workspaceName={account.data.workspace.name}
     chats={chats.data?.pages.flat() ?? []} incognito={incognito} messages={incognito && !active ? temporary : messages.data?.pages.flat() ?? []} activeId={active} {...(chatMeta.data?.title ? { activeTitle: chatMeta.data.title } : {})} streamingText={here ? streamingText : ''} thinking={here && send.isPending ? thinking : ''} thinkingSeconds={thinkingSeconds} searching={here && send.isPending ? searching : null} notice={here || !generating ? notice : ''} suggestions={suggestions.data?.suggestions ?? []} {...(send.isPending && here && send.variables ? { pendingText: send.variables } : {})}
     onSelect={id => void navigate({ to: '/c/$chatId', params: { chatId: id } })} onNew={() => { void navigate({ to: '/' }); if (incognito) { abort.current?.abort(); resetTemporary(); } setStreamingText(''); setNotice(''); if (!send.isPending) send.reset(); }} onSend={text => send.mutateAsync(text).then(() => undefined)} onSignOut={() => void signOut()} onDetectModels={apiKey => detectFn({ data: { apiKey } })} onListModelOptions={id => modelOptionsFn({ data: { id } })}
-    pending={send.isPending || (active !== null && messages.isPending)}
-    error={validation || (send.error?.name === 'AbortError' ? '' : send.error?.message) || chats.error?.message || messages.error?.message || ''}
+    pending={send.isPending || resume.isPending || (active !== null && messages.isPending)}
+    error={validation || (send.error?.name === 'AbortError' ? '' : send.error?.message) || (resume.error?.name === 'AbortError' ? '' : resume.error?.message) || chats.error?.message || messages.error?.message || ''}
     hasMoreChats={!!chats.hasNextPage} hasMoreMessages={!!messages.hasNextPage}
     onMoreChats={() => void chats.fetchNextPage({ cancelRefetch: false })} onMoreMessages={() => void messages.fetchNextPage()} />;
 }

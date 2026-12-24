@@ -33,6 +33,14 @@ async function inlineImages(db: SupabaseClient, turn: ChatTurn): Promise<ChatTur
   return { ...turn, content: composeContent(text, inline) };
 }
 
+/** Añade el cierre a la respuesta que esperaba la decisión del usuario. */
+export async function appendToReply(db: SupabaseClient, ownerId: string, conversationId: string, messageId: string, addition: string) {
+  const found = await db.from('messages').select('content').eq('id', messageId).eq('owner_id', ownerId).eq('conversation_id', conversationId).eq('role', 'assistant').single();
+  if (found.error) throw new Error('No se encontró el mensaje que esperaba tu respuesta.');
+  const saved = await db.from('messages').update({ content: `${String(found.data['content']).trimEnd()}\n\n${addition}` }).eq('id', messageId).eq('owner_id', ownerId);
+  if (saved.error) throw new Error('No se pudo guardar el final de la respuesta.');
+}
+
 export async function saveModelChat(db: SupabaseClient, ownerId: string, conversationId: string | null, text: string, reply: string, thought?: Thought) {
   let id = conversationId;
   if (!id) {
