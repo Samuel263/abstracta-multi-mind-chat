@@ -67,10 +67,28 @@ function usePlugin(plugin: Plugin, userId: string, api: PluginApi) {
   const problem = status.error ? status.error.message
     : data && !data.configured ? t('Faltan GOOGLE_CLIENT_ID y GOOGLE_CLIENT_SECRET en el servidor.')
     : data && !data.available ? t('Falta ejecutar supabase/google_calendar.sql en Supabase.') : '';
-  return { plugin, data, connected: !!data?.connected, problem, connect, disconnect };
+  return { plugin, data, connected: !!data?.connected, problem, connect, disconnect, loading: status.isPending };
 }
 
 const TABS = ['Todo', 'Conectores'] as const;
+
+/** Misma forma que las filas reales, para que nada se mueva al terminar de cargar. */
+function Skeleton() {
+  return (
+    <div role="status" aria-label={t('Cargando…')}>
+      <div className="pl-sk pl-sk-head" />
+      <div className="pl-grid" aria-hidden="true">
+        {PLUGINS.map(plugin => (
+          <div className="pl-row" key={plugin.id}>
+            <i className="pl-sk pl-sk-logo" />
+            <div className="pl-txt"><i className="pl-sk pl-sk-name" /><i className="pl-sk pl-sk-line" /><i className="pl-sk pl-sk-meta" /></div>
+            <i className="pl-sk pl-sk-btn" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export function PluginsPage({ userId }: { userId: string }) {
   const [query, setQuery] = useState('');
@@ -90,7 +108,7 @@ export function PluginsPage({ userId }: { userId: string }) {
   const slides = usePlugin(PLUGINS[5], userId, appApi('google-slides'));
   // Sin cuenta: conectar es solo activar el ajuste.
   const open = (plugin: Plugin, setting: 'grokipedia' | 'wikipedia') => ({
-    plugin, data: { configured: true, available: true, connected: settings[setting] }, connected: settings[setting], problem: '',
+    plugin, data: { configured: true, available: true, connected: settings[setting] }, connected: settings[setting], problem: '', loading: false,
     connect: { isPending: false, mutate: () => settingsStore.update({ [setting]: true }) },
     disconnect: { isPending: false, mutate: () => settingsStore.update({ [setting]: false }) },
   });
@@ -122,6 +140,8 @@ export function PluginsPage({ userId }: { userId: string }) {
       ) : <button type="button" className="pl-connect" disabled={!data || !!problem || connect.isPending} onClick={() => connect.mutate()}>{t("Conectar")}</button>}
     </div>
   );
+  // Hasta saber qué está conectado no se puede repartir en secciones: así las filas no saltan de lugar.
+  const loading = [calendar, gmail, drive, docs, sheets, slides].some(item => item.loading);
   const mine = found.filter(item => item.connected), others = found.filter(item => !item.connected);
 
   return (
@@ -134,10 +154,12 @@ export function PluginsPage({ userId }: { userId: string }) {
             {TABS.map(item => <button key={item} type="button" aria-pressed={tab === item} onClick={() => setTab(item)}>{t(item)}</button>)}
           </div>
         </div>
-        {mine.length > 0 && <><h2>{t("Tus plugins")}</h2><div className="pl-list">{mine.map(row)}</div></>}
-        {others.length > 0 && <><h2>{t("Plugins populares")}</h2><div className="pl-grid">{others.map(row)}</div></>}
-        {problems.map(problem => <p key={problem} className="pl-problem" role="alert">{t(problem)}</p>)}
-        {found.length === 0 && <p className="pl-problem">{t("Ningún plugin coincide con tu búsqueda.")}</p>}
+        {loading ? <Skeleton /> : <>
+          {mine.length > 0 && <><h2>{t("Tus plugins")}</h2><div className="pl-list">{mine.map(row)}</div></>}
+          {others.length > 0 && <><h2>{t("Plugins populares")}</h2><div className="pl-grid">{others.map(row)}</div></>}
+          {problems.map(problem => <p key={problem} className="pl-problem" role="alert">{t(problem)}</p>)}
+          {found.length === 0 && <p className="pl-problem">{t("Ningún plugin coincide con tu búsqueda.")}</p>}
+        </>}
       </div>
     </section>
   );

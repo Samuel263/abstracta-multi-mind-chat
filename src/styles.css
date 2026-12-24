@@ -1097,6 +1097,14 @@
 .pl-connect{flex:none;height:30px;padding:0 14px;border:0;border-radius:9px;background:var(--text);color:var(--panel);font:inherit;font-size:13px;cursor:pointer}
 .pl-connect:disabled{opacity:.45;cursor:default}
 .pl-problem{margin:14px 2px;color:var(--muted);font-size:13px}
+.pl-sk{display:block;flex:none;border-radius:6px;background-color:var(--sk-base);background-image:linear-gradient(100deg,transparent 38%,var(--sk-hi) 50%,transparent 62%);background-repeat:no-repeat;background-size:200vw 100vh;background-attachment:fixed;animation:skWave 1.7s cubic-bezier(.45,0,.25,1) infinite}
+.pl-sk-head{width:140px;height:15px;margin:34px 0 10px}
+.pl-sk-logo{width:28px;height:28px;border-radius:8px}
+.pl-sk-name{width:35%;height:13px;margin:2px 0}
+.pl-sk-line{width:80%;height:12px;margin:2px 0}
+.pl-sk-meta{width:45%;height:12px;margin:2px 0}
+.pl-sk-btn{width:78px;height:30px;border-radius:9px}
+@media (prefers-reduced-motion:reduce){.pl-sk{animation:none}}
 .nav-item.on{background:var(--hov)}
 @media (max-width:820px){.page,.app.sb-closed>.page{grid-column:1;margin:0 6px 6px}}
 
