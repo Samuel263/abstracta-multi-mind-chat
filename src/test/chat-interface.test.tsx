@@ -23,7 +23,7 @@ describe('Imported React interface', () => {
     expect(document.querySelector('.chats-item')).toBeNull();
     expect(screen.getByText('Sin chats todavía')).toBeInTheDocument();
     expect(screen.getByText('Sin proyectos todavía')).toBeInTheDocument();
-    expect(document.querySelector('.wn')).toHaveTextContent('Mi workspace');
+    expect(document.querySelector('.wn')).toHaveTextContent('Mi espacio de trabajo');
   });
 
   it('shows the account name and existing owner conversations', () => {

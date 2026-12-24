@@ -71,7 +71,7 @@ export function ChatInterface(props: ChatProps = {}) {
     if (props.activeId) window.dispatchEvent(new Event('abstract:incognito-exit'));
     app?.classList.toggle('view-home', home);
     const crumb = document.querySelector('.crumb span:last-child');
-    if (crumb) crumb.textContent = props.page ? 'Plugins' : home ? 'New Conversation' : props.incognito ? 'Chat temporal' : props.chats?.find(chat => chat.id === props.activeId)?.title ?? props.activeTitle ?? 'Conversación';
+    if (crumb) crumb.textContent = props.page ? 'Plugins' : home ? 'Nueva conversación' : props.incognito ? 'Chat temporal' : props.chats?.find(chat => chat.id === props.activeId)?.title ?? props.activeTitle ?? 'Conversación';
   }, [props.activeId, props.activeTitle, props.chats, props.pendingText, props.streamingText, props.incognito, props.messages?.length, !!props.page]);
   const handleNew = () => {
     setHomeResetKey(current => current + 1);
@@ -80,7 +80,7 @@ export function ChatInterface(props: ChatProps = {}) {
   return (<div className="app view-home is-loading is-loading-main" aria-busy="true">
 
   
-  <Titlebar workspaceName={props.workspaceName ?? "Mi workspace"} />
+  <Titlebar workspaceName={workspaceLabel(props.workspaceName)} />
 
   
   <Sidebar {...props} onNew={handleNew} />
@@ -95,6 +95,9 @@ export function ChatInterface(props: ChatProps = {}) {
   <SettingsDialog email={props.email ?? ''} displayName={props.displayName ?? 'Usuario'} avatarUrl={props.avatarUrl ?? null} photoBusy={props.photoBusy ?? false} photoError={props.photoError ?? ''} {...(props.onAvatarChange ? { onAvatarChange: props.onAvatarChange } : {})} {...(props.onAvatarRemove ? { onAvatarRemove: props.onAvatarRemove } : {})} />
 </div>);
 }
+
+/** El nombre que se crea por defecto está en la base en inglés; el que elija el usuario se respeta. */
+function workspaceLabel(name?: string) { return !name || name === 'Mi workspace' ? 'Mi espacio de trabajo' : name; }
 
 function Titlebar({ workspaceName }: { workspaceName: string }) { return (<header className="titlebar">
     <div className="logo-hit" aria-hidden="true"></div>
@@ -139,17 +142,17 @@ function Sidebar(props: ChatProps) {
   useEffect(loadOlder, [showAll, chats.length, props.hasMoreChats]);
   return (<aside className="sidebar" id="sidebar"><div className="sb-in">
     <div className="ws sk-row">
-      <div className="wi">{(props.workspaceName ?? "Mi workspace").charAt(0).toUpperCase()}</div>
-      <span className="wn">{props.workspaceName ?? "Mi workspace"}</span>
+      <div className="wi">{(workspaceLabel(props.workspaceName)).charAt(0).toUpperCase()}</div>
+      <span className="wn">{workspaceLabel(props.workspaceName)}</span>
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" style={{"flex": "none", "color": "var(--ic-chev)"} as CSSProperties}><path d="M18 14C18 14 13.5811 19 12 19C10.4188 19 6 14 6 14" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.9"></path><path d="M18 9.99996C18 9.99996 13.5811 5.00001 12 5C10.4188 4.99999 6 10 6 10" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.9"></path></svg>
     </div>
     <div className="new-conv sk-row" role="button" tabIndex={0} onClick={() => { props.onNew?.(); closeSidebarOnMobile(); }} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); props.onNew?.(); closeSidebarOnMobile(); } }}>
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" style={{"color": "var(--ic-new)", "margin": "0 1px 0 1px"} as CSSProperties}><path d="M12.001 4.00101V20.001" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.9"></path><path d="M20.001 12.001L4.00098 12.001" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.9"></path></svg>
-      <span>{"New Conversation"}</span>
+      <span>{"Nueva conversación"}</span>
     </div>
     <div className="nav-item first sk-row">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style={{"color": "var(--ic-nav-1)"} as CSSProperties}><circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="1.8"></circle><path d="M12 8V12L14 14" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8"></path></svg>
-      <span>{"Automations"}</span>
+      <span>{"Automatizaciones"}</span>
     </div>
     <div className={`nav-item sk-row${props.page ? ' on' : ''}`} role="button" tabIndex={0} aria-current={props.page ? 'page' : undefined} onClick={() => { props.onPlugins?.(); closeSidebarOnMobile(); }} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); props.onPlugins?.(); closeSidebarOnMobile(); } }}>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style={{"color": "var(--ic-nav-2)", "transform": "scaleY(-1)"} as CSSProperties}><path d="M3 6.5C3 5.56936 3 5.10404 3.12236 4.72746C3.36965 3.96636 3.96636 3.36965 4.72746 3.12236C5.10404 3 5.56936 3 6.5 3C7.43064 3 7.89596 3 8.27254 3.12236C9.03364 3.36965 9.63035 3.96636 9.87764 4.72746C10 5.10404 10 5.56936 10 6.5C10 7.43064 10 7.89596 9.87764 8.27254C9.63035 9.03364 9.03364 9.63035 8.27254 9.87764C7.89596 10 7.43064 10 6.5 10C5.56936 10 5.10404 10 4.72746 9.87764C3.96636 9.63035 3.36965 9.03364 3.12236 8.27254C3 7.89596 3 7.43064 3 6.5Z" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8"></path><path d="M3 17.5C3 16.5694 3 16.104 3.12236 15.7275C3.36965 14.9664 3.96636 14.3697 4.72746 14.1224C5.10404 14 5.56936 14 6.5 14C7.43064 14 7.89596 14 8.27254 14.1224C9.03364 14.3697 9.63035 14.9664 9.87764 15.7275C10 16.104 10 16.5694 10 17.5C10 18.4306 10 18.896 9.87764 19.2725C9.63035 20.0336 9.03364 20.6303 8.27254 20.8776C7.89596 21 7.43064 21 6.5 21C5.56936 21 5.10404 21 4.72746 20.8776C3.96636 20.6303 3.36965 20.0336 3.12236 19.2725C3 18.896 3 18.4306 3 17.5Z" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8"></path><path d="M14 17.5C14 16.5694 14 16.104 14.1224 15.7275C14.3697 14.9664 14.9664 14.3697 15.7275 14.1224C16.104 14 16.5694 14 17.5 14C18.4306 14 18.896 14 19.2725 14.1224C20.0336 14.3697 20.6303 14.9664 20.8776 15.7275C21 16.104 21 16.5694 21 17.5C21 18.4306 21 18.896 20.8776 19.2725C20.6303 20.0336 20.0336 20.6303 19.2725 20.8776C18.896 21 18.4306 21 17.5 21C16.5694 21 16.104 21 15.7275 20.8776C14.9664 20.6303 14.3697 20.0336 14.1224 19.2725C14 18.896 14 18.4306 14 17.5Z" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8"></path><path d="M17.5 3V10M21 6.5H14" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8"></path></svg>
@@ -158,7 +161,7 @@ function Sidebar(props: ChatProps) {
 
     <div ref={list} onScroll={loadOlder} className={`sb-scroll${showAll ? ' all' : ''}`}>
     <div className="section sk-row" style={{"--skw": "56px"} as CSSProperties}>
-      <span>{"Projects"}</span>
+      <span>{"Proyectos"}</span>
     </div>
     <p className="empty-list">Sin proyectos todavía</p>
 
@@ -174,7 +177,7 @@ function Sidebar(props: ChatProps) {
     <div className="account sk-row">
       <Menu.Root modal={false}>
         <Menu.Trigger asChild>
-          <button type="button" className="acc-btn" aria-label="Account menu">
+          <button type="button" className="acc-btn" aria-label="Menú de la cuenta">
             <div className="avatar">{props.avatarUrl ? <img src={props.avatarUrl} alt="" referrerPolicy="no-referrer" /> : (props.displayName ?? "Usuario").charAt(0).toUpperCase()}</div>
             <div className="acc-txt"><span className="acc-name">{props.displayName ?? "Usuario"}</span><span className="acc-sub">{"· Personal"}</span></div>
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" style={{"flex": "none", "color": "var(--ic-chev)"} as CSSProperties}><path d="M18 9.00005C18 9.00005 13.5811 15 12 15C10.4188 15 6 9 6 9" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path></svg>
@@ -185,12 +188,12 @@ function Sidebar(props: ChatProps) {
             {props.email && <><Menu.Label className="acc-email">{props.email}</Menu.Label><Menu.Separator className="acc-sep" /></>}
             <Menu.Item className="acc-item" onSelect={() => settingsStore.openPanel()}>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"></path></svg>
-              <span>Settings</span><kbd>Ctrl ,</kbd>
+              <span>Ajustes</span><kbd>Ctrl ,</kbd>
             </Menu.Item>
             <Menu.Separator className="acc-sep" />
             <Menu.Item className="acc-item" onSelect={() => props.onSignOut?.()}>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="m16 17 5-5-5-5"></path><path d="M21 12H9"></path></svg>
-              <span>Sign out</span>
+              <span>Cerrar sesión</span>
             </Menu.Item>
           </Menu.Content>
         </Menu.Portal>
@@ -331,8 +334,8 @@ function MainPanel(props: ChatProps & { homeResetKey: number }) {
         {starters.map(item => <AppTooltip key={item.title} content={item.prompt} side="right" delay={500}><button className="sug" type="button" disabled={props.pending} onClick={() => void send(item.prompt)}>{'logo' in item ? <img src={item.logo} width="16" height="16" alt="" /> : <HugeiconsIcon icon={item.icon} size={16} strokeWidth={1.8} color={item.color} aria-hidden="true" />}<span>{item.title}</span></button></AppTooltip>)}
       </div>
       <div className="wspick" id="wspick">
-        <div className="wi" aria-hidden="true">{(props.workspaceName ?? 'Mi workspace').charAt(0).toUpperCase()}</div>
-        <span id="wspickName">{props.workspaceName ?? 'Mi workspace'}</span>
+        <div className="wi" aria-hidden="true">{(workspaceLabel(props.workspaceName)).charAt(0).toUpperCase()}</div>
+        <span id="wspickName">{workspaceLabel(props.workspaceName)}</span>
       </div>
       {props.onStop
         ? <AppTooltip content="Detener generación" delay={500}><button className="a stop-gen" type="button" aria-label="Detener generación" onClick={props.onStop}><i /></button></AppTooltip>

@@ -66,7 +66,7 @@ export function initializeInterface() {
   function showView(v){
     var home=v==='home';
     app.classList.toggle('view-home',home);
-    crumbEnd.textContent=home?'New Conversation':chatTitle;
+    crumbEnd.textContent=home?'Nueva conversación':chatTitle;
     if(chatsItem)chatsItem.classList.toggle('active',!home);
     if(modelOpen)setModelMenu(false);
     if(!home&&incog&&app.dataset.chat==='saved')setIncognito(false);

@@ -21,6 +21,6 @@ describe('Barra lateral', () => {
     act(() => { vi.advanceTimersByTime(3500); });
     expect(screen.queryByRole('button', { name: 'Cambiar tema' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Cerrar sesión' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Account menu' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Menú de la cuenta' })).toBeInTheDocument();
   });
 });

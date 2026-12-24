@@ -8,7 +8,7 @@ afterEach(() => act(() => settingsStore.reset()));
 describe('cuenta', () => {
   it('muestra el correo arriba del menú, sin opciones de foto', async () => {
     render(<ChatInterface email="lucia@example.com" />);
-    fireEvent.keyDown(screen.getByRole('button', { name: 'Account menu' }), { key: 'Enter' });
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Menú de la cuenta' }), { key: 'Enter' });
     const label = await screen.findByText('lucia@example.com');
     expect(label.closest('[role="menu"]')?.firstElementChild).toBe(label);
     expect(screen.queryByText(/foto|photo/i)).toBeNull();
