@@ -17,7 +17,7 @@ const PLUGINS = [
   { id: 'google-drive', prefix: 'gdrive.', name: 'Google Drive', logo: '/plugins/google-drive.svg', description: 'Deja que la IA busque y lea tus archivos', setting: 'googleDrive' },
   { id: 'google-docs', prefix: 'gdocs.', name: 'Google Docs', logo: '/plugins/google-docs-2026.svg', description: 'Deja que la IA lea, cree y amplíe documentos', setting: 'googleDocs' },
   { id: 'google-sheets', prefix: 'gsheets.', name: 'Google Sheets', logo: '/plugins/google-sheets-2026.svg', description: 'Deja que la IA lea, cree y amplíe hojas de cálculo', setting: 'googleSheets' },
-  { id: 'google-slides', prefix: 'gslides.', name: 'Google Slides', logo: '/plugins/google-slides.svg', description: 'Deja que la IA lea, cree y amplíe presentaciones', setting: 'googleSlides' },
+  { id: 'google-slides', prefix: 'gslides.', name: 'Google Slides', logo: '/plugins/google-slides-2026.webp', description: 'Deja que la IA lea, cree y amplíe presentaciones', setting: 'googleSlides' },
   { id: 'grokipedia', prefix: 'grokipedia.', name: 'Grokipedia', logo: '/plugins/grokipedia.svg', description: 'Consulta la enciclopedia cuando la nombras', setting: 'grokipedia' },
   { id: 'wikipedia', prefix: 'wikipedia.', name: 'Wikipedia', logo: '/plugins/wikipedia.svg', description: 'Consulta la enciclopedia libre cuando la nombras', setting: 'wikipedia' },
 ] as const;

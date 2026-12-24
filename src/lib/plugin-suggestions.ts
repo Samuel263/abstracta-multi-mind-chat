@@ -76,6 +76,6 @@ export function pickPluginSuggestions(active: readonly PluginId[], random: () =>
   return Array.from({ length: 3 }, () => {
     const plugin = pool.splice(Math.floor(random() * pool.length), 1)[0]!;
     const options = PLUGIN_SUGGESTIONS[plugin];
-    return { ...options[Math.floor(random() * options.length)]!, logo: `/plugins/${plugin === 'google-docs' || plugin === 'google-sheets' ? `${plugin}-2026` : plugin}.svg` };
+    return { ...options[Math.floor(random() * options.length)]!, logo: plugin === 'google-slides' ? '/plugins/google-slides-2026.webp' : `/plugins/${plugin === 'google-docs' || plugin === 'google-sheets' ? `${plugin}-2026` : plugin}.svg` };
   });
 }

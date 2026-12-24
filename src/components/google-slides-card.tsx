@@ -59,7 +59,7 @@ export function GoogleSlidesCard({ source, streaming = false, messageId }: { sou
   const outline = action.slides.map((slide, index) => [`${index + 1}. ${slide.title}`, ...(slide.bullets ?? []).map(bullet => `• ${bullet}`)].join('\n')).join('\n');
   const rows: [string, ReactNode][] = [['Presentación', action.action === 'create' ? action.title : target || '…'], ['Contenido', outline]];
   return (
-    <PluginPermission logo="/plugins/google-slides.svg" ask={appending ? t('Abstract quiere agregar diapositivas') : t('Abstract quiere crear una presentación')}
+    <PluginPermission logo="/plugins/google-slides-2026.webp" ask={appending ? t('Abstract quiere agregar diapositivas') : t('Abstract quiere crear una presentación')}
       heading={appending ? t('Añadir a la presentación') : t('Nueva presentación')} subject={action.action === 'create' ? action.title : target} rows={rows}
       pending={pending} ready={!streaming && !loading} saving={state === 'saving'}
       confirmDisabled={blocked} rejectDisabled={loading || state === 'saving'}
