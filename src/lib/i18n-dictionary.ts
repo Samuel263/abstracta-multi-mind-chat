@@ -647,4 +647,43 @@ Busca en Wikidata a "Marie Curie".|Search Wikidata for "Marie Curie".|Search Wik
 Busca en Wikidata a "Pablo Neruda".|Search Wikidata for "Pablo Neruda".|Search Wikidata for "Pablo Neruda".|Search Wikidata for "Pablo Neruda".|Search Wikidata for "Pablo Neruda".|Search Wikidata for "Pablo Neruda".
 Muéstrame qué hay en Wikidata sobre "Júpiter".|Show me what Wikidata has on "Júpiter".|Show me what Wikidata has on "Júpiter".|Show me what Wikidata has on "Júpiter".|Show me what Wikidata has on "Júpiter".|Show me what Wikidata has on "Júpiter".
 Quiero buscar algo en Wikidata. Pregúntame qué.|I want to search Wikidata. Ask me what.|I want to search Wikidata. Ask me what.|I want to search Wikidata. Ask me what.|I want to search Wikidata. Ask me what.|I want to search Wikidata. Ask me what.
+Consulta preguntas y respuestas de programación cuando la nombras|Search programming questions and answers when you mention it|Consulta perguntas e respostas de programação quando você a menciona|Consulte des questions et réponses de programmation quand vous la nommez|Consulta domande e risposte di programmazione quando la nomini|Durchsucht Programmierfragen und -antworten, wenn du es erwähnst
+Errores de React|React errors|React errors|React errors|React errors|React errors
+Busca en Stack Overflow "react hydration mismatch".|Search Stack Overflow for "react hydration mismatch".|Search Stack Overflow for "react hydration mismatch".|Search Stack Overflow for "react hydration mismatch".|Search Stack Overflow for "react hydration mismatch".|Search Stack Overflow for "react hydration mismatch".
+Python asíncrono|Async Python|Async Python|Async Python|Async Python|Async Python
+¿Qué dice Stack Overflow sobre "python asyncio gather"?|What does Stack Overflow say about "python asyncio gather"?|What does Stack Overflow say about "python asyncio gather"?|What does Stack Overflow say about "python asyncio gather"?|What does Stack Overflow say about "python asyncio gather"?|What does Stack Overflow say about "python asyncio gather"?
+Deshacer en Git|Undo in Git|Undo in Git|Undo in Git|Undo in Git|Undo in Git
+Busca en Stack Overflow "git undo last commit".|Search Stack Overflow for "git undo last commit".|Search Stack Overflow for "git undo last commit".|Search Stack Overflow for "git undo last commit".|Search Stack Overflow for "git undo last commit".|Search Stack Overflow for "git undo last commit".
+Consultas SQL|SQL queries|SQL queries|SQL queries|SQL queries|SQL queries
+Muéstrame respuestas de Stack Overflow sobre "sql left join".|Show me Stack Overflow answers about "sql left join".|Show me Stack Overflow answers about "sql left join".|Show me Stack Overflow answers about "sql left join".|Show me Stack Overflow answers about "sql left join".|Show me Stack Overflow answers about "sql left join".
+Tipos en TypeScript|TypeScript types|TypeScript types|TypeScript types|TypeScript types|TypeScript types
+Busca en Stack Overflow "typescript generics".|Search Stack Overflow for "typescript generics".|Search Stack Overflow for "typescript generics".|Search Stack Overflow for "typescript generics".|Search Stack Overflow for "typescript generics".|Search Stack Overflow for "typescript generics".
+Buscar una solución|Find a fix|Find a fix|Find a fix|Find a fix|Find a fix
+Quiero buscar en Stack Overflow. Pregúntame el problema.|I want to search Stack Overflow. Ask me the problem.|I want to search Stack Overflow. Ask me the problem.|I want to search Stack Overflow. Ask me the problem.|I want to search Stack Overflow. Ask me the problem.|I want to search Stack Overflow. Ask me the problem.
+Consulta noticias y debates de tecnología cuando la nombras|Search tech news and discussions when you mention it|Consulta notícias e debates de tecnologia quando você a menciona|Consulte l’actualité et les débats tech quand vous la nommez|Consulta notizie e discussioni tech quando la nomini|Durchsucht Tech-News und Diskussionen, wenn du sie erwähnst
+Modelos locales|Local models|Local models|Local models|Local models|Local models
+Busca en Hacker News "local LLM".|Search Hacker News for "local LLM".|Search Hacker News for "local LLM".|Search Hacker News for "local LLM".|Search Hacker News for "local LLM".|Search Hacker News for "local LLM".
+Lenguaje Rust|Rust language|Rust language|Rust language|Rust language|Rust language
+¿Qué se ha dicho en Hacker News sobre "rust"?|What has Hacker News said about "rust"?|What has Hacker News said about "rust"?|What has Hacker News said about "rust"?|What has Hacker News said about "rust"?|What has Hacker News said about "rust"?
+Proyectos nuevos|New projects|New projects|New projects|New projects|New projects
+Muéstrame en Hacker News "Show HN AI".|Show me "Show HN AI" on Hacker News.|Show me "Show HN AI" on Hacker News.|Show me "Show HN AI" on Hacker News.|Show me "Show HN AI" on Hacker News.|Show me "Show HN AI" on Hacker News.
+Bases de datos|Databases|Databases|Databases|Databases|Databases
+Busca en Hacker News "postgres".|Search Hacker News for "postgres".|Search Hacker News for "postgres".|Search Hacker News for "postgres".|Search Hacker News for "postgres".|Search Hacker News for "postgres".
+Startups|Startups|Startups|Startups|Startups|Startups
+Resume lo que hay en Hacker News sobre "startup advice".|Summarize what Hacker News has on "startup advice".|Summarize what Hacker News has on "startup advice".|Summarize what Hacker News has on "startup advice".|Summarize what Hacker News has on "startup advice".|Summarize what Hacker News has on "startup advice".
+Buscar un debate|Find a discussion|Find a discussion|Find a discussion|Find a discussion|Find a discussion
+Quiero buscar en Hacker News. Pregúntame el tema.|I want to search Hacker News. Ask me the topic.|I want to search Hacker News. Ask me the topic.|I want to search Hacker News. Ask me the topic.|I want to search Hacker News. Ask me the topic.|I want to search Hacker News. Ask me the topic.
+Consulta modelos y datasets de IA cuando la nombras|Search AI models and datasets when you mention it|Consulta modelos e datasets de IA quando você a menciona|Consulte des modèles et jeux de données d’IA quand vous la nommez|Consulta modelli e dataset di IA quando la nomini|Durchsucht KI-Modelle und Datensätze, wenn du es erwähnst
+Modelos Whisper|Whisper models|Whisper models|Whisper models|Whisper models|Whisper models
+Busca en Hugging Face "whisper".|Search Hugging Face for "whisper".|Search Hugging Face for "whisper".|Search Hugging Face for "whisper".|Search Hugging Face for "whisper".|Search Hugging Face for "whisper".
+Modelos Llama|Llama models|Llama models|Llama models|Llama models|Llama models
+¿Qué modelos "llama" hay en Hugging Face?|Which "llama" models are on Hugging Face?|Which "llama" models are on Hugging Face?|Which "llama" models are on Hugging Face?|Which "llama" models are on Hugging Face?|Which "llama" models are on Hugging Face?
+Embeddings|Embeddings|Embeddings|Embeddings|Embeddings|Embeddings
+Muéstrame en Hugging Face modelos "bge".|Show me "bge" models on Hugging Face.|Show me "bge" models on Hugging Face.|Show me "bge" models on Hugging Face.|Show me "bge" models on Hugging Face.|Show me "bge" models on Hugging Face.
+Imágenes|Images|Images|Images|Images|Images
+Busca en Hugging Face "stable diffusion".|Search Hugging Face for "stable diffusion".|Search Hugging Face for "stable diffusion".|Search Hugging Face for "stable diffusion".|Search Hugging Face for "stable diffusion".|Search Hugging Face for "stable diffusion".
+Datos en español|Spanish data|Spanish data|Spanish data|Spanish data|Spanish data
+Busca en Hugging Face "spanish datasets".|Search Hugging Face for "spanish datasets".|Search Hugging Face for "spanish datasets".|Search Hugging Face for "spanish datasets".|Search Hugging Face for "spanish datasets".|Search Hugging Face for "spanish datasets".
+Buscar un modelo|Find a model|Find a model|Find a model|Find a model|Find a model
+Quiero buscar en Hugging Face. Pregúntame qué.|I want to search Hugging Face. Ask me what.|I want to search Hugging Face. Ask me what.|I want to search Hugging Face. Ask me what.|I want to search Hugging Face. Ask me what.|I want to search Hugging Face. Ask me what.
 `;

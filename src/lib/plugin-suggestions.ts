@@ -114,6 +114,30 @@ export const PLUGIN_SUGGESTIONS = {
     ['Júpiter', 'Muéstrame qué hay en Wikidata sobre "Júpiter".'],
     ['Buscar una entidad', 'Quiero buscar algo en Wikidata. Pregúntame qué.'],
   ]),
+  stackoverflow: list([
+    ['Errores de React', 'Busca en Stack Overflow "react hydration mismatch".'],
+    ['Python asíncrono', '¿Qué dice Stack Overflow sobre "python asyncio gather"?'],
+    ['Deshacer en Git', 'Busca en Stack Overflow "git undo last commit".'],
+    ['Consultas SQL', 'Muéstrame respuestas de Stack Overflow sobre "sql left join".'],
+    ['Tipos en TypeScript', 'Busca en Stack Overflow "typescript generics".'],
+    ['Buscar una solución', 'Quiero buscar en Stack Overflow. Pregúntame el problema.'],
+  ]),
+  hackernews: list([
+    ['Modelos locales', 'Busca en Hacker News "local LLM".'],
+    ['Lenguaje Rust', '¿Qué se ha dicho en Hacker News sobre "rust"?'],
+    ['Proyectos nuevos', 'Muéstrame en Hacker News "Show HN AI".'],
+    ['Bases de datos', 'Busca en Hacker News "postgres".'],
+    ['Startups', 'Resume lo que hay en Hacker News sobre "startup advice".'],
+    ['Buscar un debate', 'Quiero buscar en Hacker News. Pregúntame el tema.'],
+  ]),
+  huggingface: list([
+    ['Modelos Whisper', 'Busca en Hugging Face "whisper".'],
+    ['Modelos Llama', '¿Qué modelos "llama" hay en Hugging Face?'],
+    ['Embeddings', 'Muéstrame en Hugging Face modelos "bge".'],
+    ['Imágenes', 'Busca en Hugging Face "stable diffusion".'],
+    ['Datos en español', 'Busca en Hugging Face "spanish datasets".'],
+    ['Buscar un modelo', 'Quiero buscar en Hugging Face. Pregúntame qué.'],
+  ]),
 };
 export type PluginId = keyof typeof PLUGIN_SUGGESTIONS;
 

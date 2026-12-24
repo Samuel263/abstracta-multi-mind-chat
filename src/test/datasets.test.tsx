@@ -34,6 +34,26 @@ describe('Datasets', () => {
     const wikidata = reply(() => Response.json({ search: [{ id: 'Q298', label: 'Chile' }] }));
     expect(await datasetContext('wikidata', 'Wikidata Chile', wikidata)).toContain('https://www.wikidata.org/wiki/Q298');
   });
+  it('lee Stack Overflow con la respuesta aceptada y conserva el código', async () => {
+    const send = reply(url => Response.json({ items: url.includes('/answers/')
+      ? [{ answer_id: 9, body: '<pre><code>if a &lt; b:\n  pass</code></pre>', owner: { display_name: 'Bo' } }]
+      : [{ question_id: 1, accepted_answer_id: 9, title: 'A &amp; B', link: 'https://stackoverflow.com/q/1', body: '<p>Why?</p>' }] }));
+    const text = await datasetContext('stackoverflow', 'Stack Overflow python compare', send);
+    expect(text).toContain('--- A & B\nEnlace: https://stackoverflow.com/q/1');
+    expect(text).toContain('if a ‹ b:\n  pass');
+  });
+  it('lee Hacker News y Hugging Face', async () => {
+    const news = reply(() => Response.json({ hits: [{ objectID: '5', title: 'Show HN' }] }));
+    expect(await datasetContext('hackernews', 'Hacker News rust', news)).toContain('https://news.ycombinator.com/item?id=5');
+    let asked = '';
+    const hub = reply(url => { asked = url; return Response.json([{ id: 'org/corpus' }]); });
+    expect(await datasetContext('huggingface', 'Hugging Face spanish datasets', hub)).toContain('https://huggingface.co/datasets/org/corpus');
+    expect(new URL(asked).searchParams.get('search')).toBe('spanish');
+  });
+  it('no confunde el error stack overflow con la fuente', () => {
+    expect(DATASETS.stackoverflow.mention.test('me sale un stack overflow error')).toBe(false);
+    expect(DATASETS.stackoverflow.mention.test('busca en Stack Overflow')).toBe(true);
+  });
   it('avisa si la consulta falla', async () => {
     expect(await datasetContext('pubmed', 'PubMed naps', reply(() => new Response('', { status: 500 })))).toContain('No se pudo consultar PubMed');
   });

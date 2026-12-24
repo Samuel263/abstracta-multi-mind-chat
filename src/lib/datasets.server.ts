@@ -88,12 +88,72 @@ async function wikidata(query: string, send: typeof fetch): Promise<Entry[]> {
   return search.map(item => ({ title: item.label ?? item.id, url: `https://www.wikidata.org/wiki/${item.id}`, text: item.description ?? 'Sin descripción.' }));
 }
 
-const SOURCES = { arxiv, pubmed, openlibrary, doaj, zenodo, wikidata };
+// Conserva saltos de línea para que el código siga siendo legible.
+const post = (html: string) => html.replace(/<\/(p|pre|li|h\d)>|<br\s*\/?>/g, '\n').replace(/<[^>]*>/g, '')
+  .split('\n').map(line => line.replace(/&(#x?[\da-f]+|\w+);/gi, entity => plain(entity) || ' ').trimEnd()).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+
+interface Post { question_id?: number; answer_id?: number; accepted_answer_id?: number; title?: string; link?: string; body?: string; score?: number; content_license?: string; owner?: { display_name?: string } }
+
+// La API pide esperar `backoff` segundos antes de repetir; ignorarlo termina en bloqueo.
+let stackPausedUntil = 0;
+
+async function stack(path: string, params: Record<string, string>, send: typeof fetch) {
+  if (Date.now() < stackPausedUntil) throw new Error('La fuente pidió esperar.');
+  const query = new URLSearchParams({ site: 'stackoverflow', filter: 'withbody', ...params });
+  const key = process.env['STACKEXCHANGE_KEY']; // Opcional: sube la cuota diaria.
+  if (key) query.set('key', key);
+  const data = await (await get(`https://api.stackexchange.com/2.3/${path}?${query}`, send)).json() as { items?: Post[]; backoff?: number };
+  if (data.backoff) stackPausedUntil = Date.now() + data.backoff * 1000;
+  return data.items ?? [];
+}
+
+async function stackoverflow(query: string, send: typeof fetch): Promise<Entry[]> {
+  const questions = await stack('search/advanced', { q: query, sort: 'relevance', order: 'desc', pagesize: '4' }, send);
+  const ids = questions.flatMap(item => item.accepted_answer_id ?? []);
+  // Si fallan las respuestas, las preguntas siguen sirviendo.
+  const answers = ids.length ? await stack(`answers/${ids.join(';')}`, {}, send).catch(() => []) : [];
+  return questions.filter(item => item.title && item.link).map(item => {
+    const answer = answers.find(a => a.answer_id === item.accepted_answer_id);
+    return {
+      title: plain(item.title!), url: item.link!,
+      text: `Pregunta de ${plain(item.owner?.display_name ?? 'anónimo')} (${item.score ?? 0} votos, ${item.content_license ?? 'CC BY-SA'})\n${post(item.body ?? '').slice(0, 800)}`
+        + (answer ? `\n\nRespuesta aceptada de ${plain(answer.owner?.display_name ?? 'anónimo')} (${answer.score ?? 0} votos, ${answer.content_license ?? 'CC BY-SA'})\n${post(answer.body ?? '')}` : ''),
+    };
+  });
+}
+
+interface Story { objectID: string; title?: string; url?: string; author?: string; points?: number; num_comments?: number; created_at?: string; story_text?: string }
+
+async function hackernews(query: string, send: typeof fetch): Promise<Entry[]> {
+  const params = new URLSearchParams({ query, tags: 'story', hitsPerPage: '5' });
+  const { hits = [] } = await (await get(`https://hn.algolia.com/api/v1/search?${params}`, send)).json() as { hits?: Story[] };
+  return hits.filter(item => item.title).map(item => ({
+    title: item.title!, url: `https://news.ycombinator.com/item?id=${item.objectID}`,
+    text: `${item.author ?? 'anónimo'} (${item.created_at?.slice(0, 10) ?? 'sin fecha'}). ${item.points ?? 0} puntos, ${item.num_comments ?? 0} comentarios.`
+      + (item.url ? `\nArtículo: ${item.url}` : '') + (item.story_text ? `\n${post(item.story_text)}` : ''),
+  }));
+}
+
+interface Repo { id: string; downloads?: number; likes?: number; pipeline_tag?: string; tags?: string[] }
+
+async function huggingface(query: string, send: typeof fetch): Promise<Entry[]> {
+  // El buscador compara con el nombre del repositorio: con «datasets» se buscan datasets y si no, modelos.
+  const datasets = /\bdata\s?sets?\b/i.test(query);
+  const search = words(query.replace(/\b(data\s?sets?|models?|modelos?)\b/gi, ' '));
+  const params = new URLSearchParams({ search, sort: 'downloads', limit: '5' });
+  const found = await (await get(`https://huggingface.co/api/${datasets ? 'datasets' : 'models'}?${params}`, send)).json() as Repo[];
+  return found.map(item => ({
+    title: item.id, url: `https://huggingface.co/${datasets ? 'datasets/' : ''}${item.id}`,
+    text: `Tarea: ${item.pipeline_tag ?? 'sin datos'}. Descargas: ${item.downloads ?? 'sin datos'}. Likes: ${item.likes ?? 'sin datos'}. ${item.tags?.find(tag => tag.startsWith('license:')) ?? 'license: sin datos'}.`,
+  }));
+}
+
+const SOURCES = { arxiv, pubmed, openlibrary, doaj, zenodo, wikidata, stackoverflow, hackernews, huggingface };
 
 /** Resultados para el modelo. Nunca interrumpe el chat. */
 export async function datasetContext(id: DatasetId, text: string, send: typeof fetch = fetch): Promise<string> {
   // El nombre de la fuente no es parte del tema.
-  const query = topicOf(text.replace(/\b(arxiv|pubmed|open\s?library|doaj|zenodo|wikidata)\b/gi, ' '));
+  const query = topicOf(text.replace(/\b(arxiv|pubmed|open\s?library|doaj|zenodo|wikidata|stack\s?overflow|hacker\s?news|hugging\s?face)\b/gi, ' '));
   if (!query) return '';
   try { return formatDataset(id, await SOURCES[id](query, send)); }
   catch { return formatDataset(id, null); }

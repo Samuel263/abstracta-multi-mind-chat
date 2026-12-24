@@ -37,6 +37,9 @@ export const settingsSchema = z.object({
   doaj: z.boolean().catch(false),
   zenodo: z.boolean().catch(false),
   wikidata: z.boolean().catch(false),
+  stackoverflow: z.boolean().catch(false),
+  hackernews: z.boolean().catch(false),
+  huggingface: z.boolean().catch(false),
 });
 export type Settings = z.infer<typeof settingsSchema>;
 export const DEFAULT_SETTINGS: Settings = settingsSchema.parse({});

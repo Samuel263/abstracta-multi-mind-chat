@@ -27,6 +27,9 @@ const PLUGINS = [
   { id: 'doaj', prefix: 'doaj.', name: 'DOAJ', logo: '/plugins/doaj.svg', description: 'Consulta revistas de acceso abierto cuando la nombras', setting: 'doaj' },
   { id: 'zenodo', prefix: 'zenodo.', name: 'Zenodo', logo: '/plugins/zenodo.svg', description: 'Consulta datos y software de investigación cuando la nombras', setting: 'zenodo' },
   { id: 'wikidata', prefix: 'wikidata.', name: 'Wikidata', logo: '/plugins/wikidata.svg', description: 'Consulta datos estructurados cuando la nombras', setting: 'wikidata' },
+  { id: 'stackoverflow', prefix: 'stackoverflow.', name: 'Stack Overflow', logo: '/plugins/stackoverflow.svg', description: 'Consulta preguntas y respuestas de programación cuando la nombras', setting: 'stackoverflow' },
+  { id: 'hackernews', prefix: 'hackernews.', name: 'Hacker News', logo: '/plugins/hackernews.svg', description: 'Consulta noticias y debates de tecnología cuando la nombras', setting: 'hackernews' },
+  { id: 'huggingface', prefix: 'huggingface.', name: 'Hugging Face', logo: '/plugins/huggingface.svg', description: 'Consulta modelos y datasets de IA cuando la nombras', setting: 'huggingface' },
 ] as const;
 /** Fuentes de consulta sin cuenta: van en su propia sección. */
 const DATASET_PLUGINS = ['grokipedia', 'wikipedia', ...DATASET_IDS] as const;
