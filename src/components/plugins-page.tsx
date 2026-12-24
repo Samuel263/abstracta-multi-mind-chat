@@ -76,6 +76,8 @@ const TABS = ['Todo', 'Conectores'] as const;
 function Skeleton() {
   return (
     <div role="status" aria-label={t('Cargando…')}>
+      <div className="pl-sk pl-sk-title" />
+      <div className="pl-bar" aria-hidden="true"><div className="pl-sk pl-sk-search" /><div className="pl-sk pl-sk-tabs" /></div>
       <div className="pl-sk pl-sk-head" />
       <div className="pl-grid" aria-hidden="true">
         {PLUGINS.map(plugin => (
@@ -145,16 +147,16 @@ export function PluginsPage({ userId }: { userId: string }) {
   const mine = found.filter(item => item.connected), others = found.filter(item => !item.connected);
 
   return (
-    <section className="page" aria-labelledby="pl-title">
+    <section className="page" aria-label={t('Plugins')}>
       <div className="pl-in">
-        <h1 id="pl-title">{t("Plugins")}</h1>
-        <div className="pl-bar">
-          <label className="pl-search"><Search size={15} aria-hidden="true" /><input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder={t('Buscar')} aria-label={t('Buscar plugins')} autoComplete="off" /></label>
-          <div className="pl-tabs" role="group" aria-label={t('Tipo de plugin')}>
-            {TABS.map(item => <button key={item} type="button" aria-pressed={tab === item} onClick={() => setTab(item)}>{t(item)}</button>)}
-          </div>
-        </div>
         {loading ? <Skeleton /> : <>
+          <h1>{t("Plugins")}</h1>
+          <div className="pl-bar">
+            <label className="pl-search"><Search size={15} aria-hidden="true" /><input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder={t('Buscar')} aria-label={t('Buscar plugins')} autoComplete="off" /></label>
+            <div className="pl-tabs" role="group" aria-label={t('Tipo de plugin')}>
+              {TABS.map(item => <button key={item} type="button" aria-pressed={tab === item} onClick={() => setTab(item)}>{t(item)}</button>)}
+            </div>
+          </div>
           {mine.length > 0 && <><h2>{t("Tus plugins")}</h2><div className="pl-list">{mine.map(row)}</div></>}
           {others.length > 0 && <><h2>{t("Plugins populares")}</h2><div className="pl-grid">{others.map(row)}</div></>}
           {problems.map(problem => <p key={problem} className="pl-problem" role="alert">{t(problem)}</p>)}
