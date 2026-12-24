@@ -611,4 +611,40 @@ Quiero buscar un tema en Wikipedia. Pregúntame cuál.|I want to look up a topic
 IA|AI|IA|IA|IA|KI
 o|or|ou|ou|o|oder
 Usuario|User|Usuário|Utilisateur|Utente|Benutzer
+Consulta revistas de acceso abierto cuando la nombras|Checks open access journals when you name it|Consulta revistas de acesso aberto quando você a cita|Consulte des revues en libre accès quand vous la nommez|Consulta riviste ad accesso aperto quando la nomini|Nutzt Open-Access-Zeitschriften, wenn du sie nennst
+Consulta datos y software de investigación cuando la nombras|Checks research data and software when you name it|Consulta dados e software de pesquisa quando você a cita|Consulte données et logiciels de recherche quand vous la nommez|Consulta dati e software di ricerca quando la nomini|Nutzt Forschungsdaten und -software, wenn du sie nennst
+Consulta datos estructurados cuando la nombras|Checks structured data when you name it|Consulta dados estruturados quando você a cita|Consulte des données structurées quand vous la nommez|Consulta dati strutturati quando la nomini|Nutzt strukturierte Daten, wenn du sie nennst
+Cambio climático|Climate change|Climate change|Climate change|Climate change|Climate change
+Educación digital|Digital education|Digital education|Digital education|Digital education|Digital education
+Salud mental|Mental health|Mental health|Mental health|Mental health|Mental health
+Energía solar|Solar energy|Solar energy|Solar energy|Solar energy|Solar energy
+Agricultura|Agriculture|Agriculture|Agriculture|Agriculture|Agriculture
+Buscar en revistas|Search journals|Search journals|Search journals|Search journals|Search journals
+Datos de océanos|Ocean data|Ocean data|Ocean data|Ocean data|Ocean data
+Software científico|Scientific software|Scientific software|Scientific software|Scientific software|Scientific software
+Biodiversidad|Biodiversity|Biodiversity|Biodiversity|Biodiversity|Biodiversity
+Terremotos|Earthquakes|Earthquakes|Earthquakes|Earthquakes|Earthquakes
+Astronomía|Astronomy|Astronomy|Astronomy|Astronomy|Astronomy
+Buscar datos|Search data|Search data|Search data|Search data|Search data
+Cordillera|Mountain range|Mountain range|Mountain range|Mountain range|Mountain range
+Júpiter|Jupiter|Jupiter|Jupiter|Jupiter|Jupiter
+Buscar una entidad|Search an entity|Search an entity|Search an entity|Search an entity|Search an entity
+Resume los artículos de DOAJ sobre "climate change adaptation".|Summarize the DOAJ articles on "climate change adaptation".|Summarize the DOAJ articles on "climate change adaptation".|Summarize the DOAJ articles on "climate change adaptation".|Summarize the DOAJ articles on "climate change adaptation".|Summarize the DOAJ articles on "climate change adaptation".
+¿Qué dice DOAJ sobre "online learning"?|What does DOAJ say about "online learning"?|What does DOAJ say about "online learning"?|What does DOAJ say about "online learning"?|What does DOAJ say about "online learning"?|What does DOAJ say about "online learning"?
+Explícame lo que hay en DOAJ sobre "adolescent mental health".|Explain what DOAJ has on "adolescent mental health".|Explain what DOAJ has on "adolescent mental health".|Explain what DOAJ has on "adolescent mental health".|Explain what DOAJ has on "adolescent mental health".|Explain what DOAJ has on "adolescent mental health".
+Busca en DOAJ artículos sobre "solar energy".|Search DOAJ for articles on "solar energy".|Search DOAJ for articles on "solar energy".|Search DOAJ for articles on "solar energy".|Search DOAJ for articles on "solar energy".|Search DOAJ for articles on "solar energy".
+Resume lo que hay en DOAJ sobre "sustainable agriculture".|Summarize what DOAJ has on "sustainable agriculture".|Summarize what DOAJ has on "sustainable agriculture".|Summarize what DOAJ has on "sustainable agriculture".|Summarize what DOAJ has on "sustainable agriculture".|Summarize what DOAJ has on "sustainable agriculture".
+Quiero buscar artículos en DOAJ. Pregúntame el tema.|I want to search DOAJ articles. Ask me the topic.|I want to search DOAJ articles. Ask me the topic.|I want to search DOAJ articles. Ask me the topic.|I want to search DOAJ articles. Ask me the topic.|I want to search DOAJ articles. Ask me the topic.
+Busca en Zenodo datos sobre "ocean temperature".|Search Zenodo for data on "ocean temperature".|Search Zenodo for data on "ocean temperature".|Search Zenodo for data on "ocean temperature".|Search Zenodo for data on "ocean temperature".|Search Zenodo for data on "ocean temperature".
+¿Qué hay en Zenodo sobre "python simulation"?|What is on Zenodo about "python simulation"?|What is on Zenodo about "python simulation"?|What is on Zenodo about "python simulation"?|What is on Zenodo about "python simulation"?|What is on Zenodo about "python simulation"?
+Resume lo que hay en Zenodo sobre "biodiversity dataset".|Summarize what Zenodo has on "biodiversity dataset".|Summarize what Zenodo has on "biodiversity dataset".|Summarize what Zenodo has on "biodiversity dataset".|Summarize what Zenodo has on "biodiversity dataset".|Summarize what Zenodo has on "biodiversity dataset".
+Busca en Zenodo "earthquake catalog".|Search Zenodo for "earthquake catalog".|Search Zenodo for "earthquake catalog".|Search Zenodo for "earthquake catalog".|Search Zenodo for "earthquake catalog".|Search Zenodo for "earthquake catalog".
+Muéstrame registros de Zenodo sobre "exoplanet data".|Show me Zenodo records on "exoplanet data".|Show me Zenodo records on "exoplanet data".|Show me Zenodo records on "exoplanet data".|Show me Zenodo records on "exoplanet data".|Show me Zenodo records on "exoplanet data".
+Quiero buscar datos en Zenodo. Pregúntame el tema.|I want to search Zenodo data. Ask me the topic.|I want to search Zenodo data. Ask me the topic.|I want to search Zenodo data. Ask me the topic.|I want to search Zenodo data. Ask me the topic.|I want to search Zenodo data. Ask me the topic.
+¿Qué dice Wikidata sobre "Chile"?|What does Wikidata say about "Chile"?|What does Wikidata say about "Chile"?|What does Wikidata say about "Chile"?|What does Wikidata say about "Chile"?|What does Wikidata say about "Chile"?
+Busca en Wikidata a "Marie Curie".|Search Wikidata for "Marie Curie".|Search Wikidata for "Marie Curie".|Search Wikidata for "Marie Curie".|Search Wikidata for "Marie Curie".|Search Wikidata for "Marie Curie".
+¿Qué es "cordillera de los Andes" según Wikidata?|What is "cordillera de los Andes" according to Wikidata?|What is "cordillera de los Andes" according to Wikidata?|What is "cordillera de los Andes" according to Wikidata?|What is "cordillera de los Andes" according to Wikidata?|What is "cordillera de los Andes" according to Wikidata?
+Busca en Wikidata a "Pablo Neruda".|Search Wikidata for "Pablo Neruda".|Search Wikidata for "Pablo Neruda".|Search Wikidata for "Pablo Neruda".|Search Wikidata for "Pablo Neruda".|Search Wikidata for "Pablo Neruda".
+Muéstrame qué hay en Wikidata sobre "Júpiter".|Show me what Wikidata has on "Júpiter".|Show me what Wikidata has on "Júpiter".|Show me what Wikidata has on "Júpiter".|Show me what Wikidata has on "Júpiter".|Show me what Wikidata has on "Júpiter".
+Quiero buscar algo en Wikidata. Pregúntame qué.|I want to search Wikidata. Ask me what.|I want to search Wikidata. Ask me what.|I want to search Wikidata. Ask me what.|I want to search Wikidata. Ask me what.|I want to search Wikidata. Ask me what.
 `;

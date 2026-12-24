@@ -34,6 +34,9 @@ export const settingsSchema = z.object({
   arxiv: z.boolean().catch(false),
   pubmed: z.boolean().catch(false),
   openlibrary: z.boolean().catch(false),
+  doaj: z.boolean().catch(false),
+  zenodo: z.boolean().catch(false),
+  wikidata: z.boolean().catch(false),
 });
 export type Settings = z.infer<typeof settingsSchema>;
 export const DEFAULT_SETTINGS: Settings = settingsSchema.parse({});

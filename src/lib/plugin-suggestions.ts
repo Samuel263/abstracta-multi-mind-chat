@@ -90,6 +90,30 @@ export const PLUGIN_SUGGESTIONS = {
     ['El Quijote', '¿Cuándo se publicó "Don Quijote" según Open Library?'],
     ['Buscar un libro', 'Quiero buscar un libro en Open Library. Pregúntame cuál.'],
   ]),
+  doaj: list([
+    ['Cambio climático', 'Resume los artículos de DOAJ sobre "climate change adaptation".'],
+    ['Educación digital', '¿Qué dice DOAJ sobre "online learning"?'],
+    ['Salud mental', 'Explícame lo que hay en DOAJ sobre "adolescent mental health".'],
+    ['Energía solar', 'Busca en DOAJ artículos sobre "solar energy".'],
+    ['Agricultura', 'Resume lo que hay en DOAJ sobre "sustainable agriculture".'],
+    ['Buscar en revistas', 'Quiero buscar artículos en DOAJ. Pregúntame el tema.'],
+  ]),
+  zenodo: list([
+    ['Datos de océanos', 'Busca en Zenodo datos sobre "ocean temperature".'],
+    ['Software científico', '¿Qué hay en Zenodo sobre "python simulation"?'],
+    ['Biodiversidad', 'Resume lo que hay en Zenodo sobre "biodiversity dataset".'],
+    ['Terremotos', 'Busca en Zenodo "earthquake catalog".'],
+    ['Astronomía', 'Muéstrame registros de Zenodo sobre "exoplanet data".'],
+    ['Buscar datos', 'Quiero buscar datos en Zenodo. Pregúntame el tema.'],
+  ]),
+  wikidata: list([
+    ['Chile', '¿Qué dice Wikidata sobre "Chile"?'],
+    ['Marie Curie', 'Busca en Wikidata a "Marie Curie".'],
+    ['Cordillera', '¿Qué es "cordillera de los Andes" según Wikidata?'],
+    ['Pablo Neruda', 'Busca en Wikidata a "Pablo Neruda".'],
+    ['Júpiter', 'Muéstrame qué hay en Wikidata sobre "Júpiter".'],
+    ['Buscar una entidad', 'Quiero buscar algo en Wikidata. Pregúntame qué.'],
+  ]),
 };
 export type PluginId = keyof typeof PLUGIN_SUGGESTIONS;
 

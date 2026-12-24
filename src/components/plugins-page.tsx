@@ -24,6 +24,9 @@ const PLUGINS = [
   { id: 'arxiv', prefix: 'arxiv.', name: 'arXiv', logo: '/plugins/arxiv.svg', description: 'Consulta artículos científicos cuando la nombras', setting: 'arxiv' },
   { id: 'pubmed', prefix: 'pubmed.', name: 'PubMed', logo: '/plugins/pubmed.svg', description: 'Consulta estudios de medicina y salud cuando la nombras', setting: 'pubmed' },
   { id: 'openlibrary', prefix: 'openlibrary.', name: 'Open Library', logo: '/plugins/openlibrary.svg', description: 'Consulta libros y autores cuando la nombras', setting: 'openlibrary' },
+  { id: 'doaj', prefix: 'doaj.', name: 'DOAJ', logo: '/plugins/doaj.svg', description: 'Consulta revistas de acceso abierto cuando la nombras', setting: 'doaj' },
+  { id: 'zenodo', prefix: 'zenodo.', name: 'Zenodo', logo: '/plugins/zenodo.svg', description: 'Consulta datos y software de investigación cuando la nombras', setting: 'zenodo' },
+  { id: 'wikidata', prefix: 'wikidata.', name: 'Wikidata', logo: '/plugins/wikidata.svg', description: 'Consulta datos estructurados cuando la nombras', setting: 'wikidata' },
 ] as const;
 /** Fuentes de consulta sin cuenta: van en su propia sección. */
 const DATASET_PLUGINS = ['grokipedia', 'wikipedia', ...DATASET_IDS] as const;

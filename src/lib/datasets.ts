@@ -1,11 +1,14 @@
 /** Fuentes abiertas que no necesitan cuenta ni clave: se activan en Plugins → Datasets. */
-export const DATASET_IDS = ['arxiv', 'pubmed', 'openlibrary'] as const;
+export const DATASET_IDS = ['arxiv', 'pubmed', 'openlibrary', 'doaj', 'zenodo', 'wikidata'] as const;
 export type DatasetId = (typeof DATASET_IDS)[number];
 
 export const DATASETS: Record<DatasetId, { name: string; mention: RegExp; about: string }> = {
   arxiv: { name: 'arXiv', mention: /\barxiv\b/i, about: 'un repositorio de artículos científicos que pueden no estar revisados por pares' },
   pubmed: { name: 'PubMed', mention: /\bpubmed\b/i, about: 'un índice de literatura biomédica; no sustituye el consejo de un profesional de la salud' },
   openlibrary: { name: 'Open Library', mention: /\bopen\s?library\b/i, about: 'un catálogo abierto de libros que puede tener datos incompletos' },
+  doaj: { name: 'DOAJ', mention: /\bdoaj\b/i, about: 'un directorio de artículos de revistas de acceso abierto' },
+  zenodo: { name: 'Zenodo', mention: /\bzenodo\b/i, about: 'un repositorio abierto de datos, software y publicaciones que pueden no estar revisados por pares' },
+  wikidata: { name: 'Wikidata', mention: /\bwikidata\b/i, about: 'una base de conocimiento que cualquiera puede editar' },
 };
 
 export interface Entry { title: string; url: string; text: string }

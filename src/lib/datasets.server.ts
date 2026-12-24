@@ -1,7 +1,7 @@
 import { formatDataset, type DatasetId, type Entry } from './datasets';
 import { grokipediaQuery as topicOf } from './grokipedia';
 
-// Las tres APIs piden identificar la aplicación que consulta.
+// Las APIs piden identificar la aplicación que consulta.
 const HEADERS = { 'User-Agent': 'Abstract/1.0 (https://abstract24.vercel.app)' };
 
 async function get(url: string, send: typeof fetch) {
@@ -56,12 +56,44 @@ async function openlibrary(query: string, send: typeof fetch): Promise<Entry[]> 
   }));
 }
 
-const SOURCES = { arxiv, pubmed, openlibrary };
+// Sin signos: ambos buscadores interpretan `:`, `/` o comillas sueltas como sintaxis.
+const words = (query: string) => query.replace(/[^\p{L}\p{N}\s-]/gu, ' ').replace(/\s+/g, ' ').trim();
+
+interface Article { title?: string; abstract?: string; year?: string; journal?: { title?: string }; author?: { name?: string }[] }
+
+async function doaj(query: string, send: typeof fetch): Promise<Entry[]> {
+  const url = `https://doaj.org/api/search/articles/${encodeURIComponent(words(query))}?pageSize=4`;
+  const { results = [] } = await (await get(url, send)).json() as { results?: { id: string; bibjson?: Article }[] };
+  return results.filter(item => item.bibjson?.title).map(({ id, bibjson }) => ({
+    title: bibjson!.title!, url: `https://doaj.org/article/${id}`,
+    text: `${bibjson!.author?.slice(0, 5).map(a => a.name).join(', ') ?? 'sin autores'}. ${bibjson!.journal?.title ?? ''} (${bibjson!.year ?? 'sin año'})\n${bibjson!.abstract ?? ''}`,
+  }));
+}
+
+interface Deposit { id: number; metadata?: { title?: string; description?: string; publication_date?: string; creators?: { name?: string }[] } }
+
+async function zenodo(query: string, send: typeof fetch): Promise<Entry[]> {
+  const params = new URLSearchParams({ q: words(query), size: '4' });
+  const { hits } = await (await get(`https://zenodo.org/api/records?${params}`, send)).json() as { hits?: { hits?: Deposit[] } };
+  return (hits?.hits ?? []).filter(item => item.metadata?.title).map(({ id, metadata }) => ({
+    title: metadata!.title!, url: `https://zenodo.org/records/${id}`,
+    text: `${metadata!.creators?.slice(0, 5).map(a => a.name).join(', ') ?? 'sin autores'} (${metadata!.publication_date?.slice(0, 4) ?? 'sin año'})\n${plain(metadata!.description ?? '')}`,
+  }));
+}
+
+async function wikidata(query: string, send: typeof fetch): Promise<Entry[]> {
+  const params = new URLSearchParams({ action: 'wbsearchentities', search: query, language: 'es', uselang: 'es', limit: '5', format: 'json' });
+  const { search } = await (await get(`https://www.wikidata.org/w/api.php?${params}`, send)).json() as { search?: { id: string; label?: string; description?: string }[] };
+  if (!search) throw new Error('La fuente no respondió.');
+  return search.map(item => ({ title: item.label ?? item.id, url: `https://www.wikidata.org/wiki/${item.id}`, text: item.description ?? 'Sin descripción.' }));
+}
+
+const SOURCES = { arxiv, pubmed, openlibrary, doaj, zenodo, wikidata };
 
 /** Resultados para el modelo. Nunca interrumpe el chat. */
 export async function datasetContext(id: DatasetId, text: string, send: typeof fetch = fetch): Promise<string> {
   // El nombre de la fuente no es parte del tema.
-  const query = topicOf(text.replace(/\b(arxiv|pubmed|open\s?library)\b/gi, ' '));
+  const query = topicOf(text.replace(/\b(arxiv|pubmed|open\s?library|doaj|zenodo|wikidata)\b/gi, ' '));
   if (!query) return '';
   try { return formatDataset(id, await SOURCES[id](query, send)); }
   catch { return formatDataset(id, null); }

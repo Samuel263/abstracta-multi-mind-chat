@@ -26,6 +26,14 @@ describe('Datasets', () => {
     expect(await datasetContext('openlibrary', 'Open Library Dune', send)).toContain('https://openlibrary.org/works/OL1W');
     expect(new URL(asked).searchParams.get('q')).toBe('Dune');
   });
+  it('lee DOAJ, Zenodo y Wikidata', async () => {
+    const doaj = reply(() => Response.json({ results: [{ id: 'a1', bibjson: { title: 'Sol', year: '2021' } }] }));
+    expect(await datasetContext('doaj', 'DOAJ solar', doaj)).toContain('https://doaj.org/article/a1');
+    const zenodo = reply(() => Response.json({ hits: { hits: [{ id: 7, metadata: { title: 'Mar', description: '<p>Datos</p>' } }] } }));
+    expect(await datasetContext('zenodo', 'Zenodo océano', zenodo)).toContain('https://zenodo.org/records/7');
+    const wikidata = reply(() => Response.json({ search: [{ id: 'Q298', label: 'Chile' }] }));
+    expect(await datasetContext('wikidata', 'Wikidata Chile', wikidata)).toContain('https://www.wikidata.org/wiki/Q298');
+  });
   it('avisa si la consulta falla', async () => {
     expect(await datasetContext('pubmed', 'PubMed naps', reply(() => new Response('', { status: 500 })))).toContain('No se pudo consultar PubMed');
   });
