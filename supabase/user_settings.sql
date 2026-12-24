@@ -6,7 +6,7 @@
 --
 -- Crea public.user_settings: una fila por usuario con sus ajustes en JSON
 -- (tema, fuente, tamaño de texto, saludos, Enter para enviar, failover, notificaciones,
--- seasonal touches).
+-- seasonal touches, idioma).
 -- Es idempotente: se puede volver a ejecutar sin romper nada.
 -- La app funciona sin esta tabla (guarda en el dispositivo); con ella,
 -- los ajustes se sincronizan entre dispositivos.
@@ -51,6 +51,11 @@ ALTER TABLE public.user_settings
 UPDATE public.user_settings
   SET settings = '{"seasonalTouches": true}'::jsonb || settings
   WHERE NOT settings ? 'seasonalTouches';
+
+-- Idioma de la interfaz: se guarda en settings->>'language'
+ALTER TABLE public.user_settings DROP CONSTRAINT IF EXISTS user_settings_language_check;
+ALTER TABLE public.user_settings ADD CONSTRAINT user_settings_language_check
+  CHECK (NOT settings ? 'language' OR settings->>'language' IN ('auto', 'es', 'en', 'pt', 'fr', 'it', 'de'));
 
 -- updated_at automático
 CREATE OR REPLACE FUNCTION public.touch_user_settings()

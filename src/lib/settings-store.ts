@@ -62,6 +62,11 @@ export const settingsStore = {
     emit({ ...state, settings: next, sync: adapter ? state.sync : 'local' });
     applySettings(next); writeLocal(next); scheduleSave();
   },
+  /** Guarda ya en la cuenta, sin esperar al retardo. */
+  async saveNow() {
+    clearTimeout(timer);
+    if (adapter) await flush(generation, adapter);
+  },
   openPanel(section?: SectionId) { emit({ ...state, open: true, ...(section ? { section } : {}) }); },
   closePanel() { if (state.open) emit({ ...state, open: false }); },
   setSection(section: SectionId) { if (state.section !== section) emit({ ...state, section }); },

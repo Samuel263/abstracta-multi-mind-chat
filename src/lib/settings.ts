@@ -3,6 +3,8 @@ import { z } from 'zod';
 
 /** Cada campo usa `.catch` para que un valor guardado inválido o antiguo vuelva al predeterminado sin romper el resto. */
 export const settingsSchema = z.object({
+  /** Idioma de la interfaz; `auto` sigue al del navegador. */
+  language: z.enum(['auto', 'es', 'en', 'pt', 'fr', 'it', 'de']).catch('auto'),
   theme: z.enum(['system', 'light', 'dark']).catch('system'),
   font: z.enum(['default', 'system', 'serif', 'mono']).catch('default'),
   // 14 era el predeterminado anterior: lo ya guardado con ese valor pasa a 15.

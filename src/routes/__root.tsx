@@ -1,5 +1,6 @@
-import { Fragment } from "react";
-import { applyLang, t, useLang } from "../lib/i18n";
+import { Fragment, useSyncExternalStore } from "react";
+import { settingsStore } from "../lib/settings-store";
+import { applyLang, setLang, t, useLang } from "../lib/i18n";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -140,6 +141,9 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const lang = useLang();
   applyLang(lang);
+  // El idioma guardado en la cuenta manda sobre el del dispositivo.
+  const saved = useSyncExternalStore(settingsStore.subscribe, () => settingsStore.get().language, () => 'auto' as const);
+  useEffect(() => { if (saved !== 'auto') setLang(saved); }, [saved]);
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
   useEffect(() => {
