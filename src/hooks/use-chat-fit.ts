@@ -2,7 +2,6 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 /**
  * Cuántas filas de chat caben (dejando sitio para "Ver más") sin tener que desplazar la barra lateral.
- * Se mide como si las tarjetas estuvieran apiladas, así que abrirlas no recorta la lista.
  */
 export function useChatFit(total: number, hasMore: boolean, fallback = 5) {
   const list = useRef<HTMLDivElement>(null);
@@ -12,9 +11,7 @@ export function useChatFit(total: number, hasMore: boolean, fallback = 5) {
     const box = list.current;
     const heading = box?.querySelector<HTMLElement>('[data-chats-heading]');
     if (!box || !heading || !box.clientHeight) return;
-    const cards = box.parentElement?.querySelector<HTMLElement>('.sb-cards');
-    const stacked = cards ? parseFloat(getComputedStyle(cards).getPropertyValue('--stacked')) || cards.offsetHeight : 0;
-    const available = box.clientHeight + (cards ? cards.offsetHeight - stacked : 0) - heading.offsetTop - heading.offsetHeight;
+    const available = box.clientHeight - heading.offsetTop - heading.offsetHeight;
     // Cada fila suma la separación de 4px que la distingue de la siguiente (styles.css).
     const row = (box.querySelector<HTMLElement>('.chats-item')?.offsetHeight || 31) + 4;
     const all = Math.floor((available + 4) / row);

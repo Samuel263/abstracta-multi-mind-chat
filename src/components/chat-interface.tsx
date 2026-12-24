@@ -17,7 +17,6 @@ import * as Menu from "@radix-ui/react-dropdown-menu";
 import { settingsStore } from "@/lib/settings-store";
 import { notificationState, requestNotificationPermission } from "@/lib/notifications";
 import { AppTooltip } from "./app-tooltip";
-import { SidebarCards } from "./sidebar-cards";
 import { SearchStatus } from "./search-status";
 import { ChatDots } from "./chat-dots";
 import { UserMessage } from "./user-message";
@@ -168,7 +167,6 @@ function Sidebar(props: ChatProps) {
     {(showAll ? chats.length > fit : hiddenChats || props.hasMoreChats) && <button type="button" className="sb-more" onClick={() => { if (showAll && list.current) list.current.scrollTop = 0; setShowAll(!showAll); }}>{showAll ? 'Ver menos' : 'Ver más'}</button>}
     </div>
 
-    <SidebarCards onAction={closeSidebarOnMobile} />
     <div className="account sk-row">
       <Menu.Root modal={false}>
         <Menu.Trigger asChild>
