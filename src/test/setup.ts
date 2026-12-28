@@ -18,3 +18,6 @@ Object.defineProperty(window, "matchMedia", {
     dispatchEvent: () => {},
   }),
 });
+
+// jsdom no trae ResizeObserver (lo usa el selector segmentado).
+globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} };

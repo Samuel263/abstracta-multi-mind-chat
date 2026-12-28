@@ -1,3 +1,4 @@
+import { Segmented, Switch } from './app-controls';
 import { t } from '@/lib/i18n';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { AppTooltip } from './app-tooltip';
@@ -38,15 +39,19 @@ function Control({ def, settings }: { def: SettingDef; settings: Settings }) {
   const id = `sp-${def.key}`;
   const value = settings[def.key];
   if (def.control === 'switch') {
-    return <button type="button" role="switch" id={id} aria-checked={value === true} aria-labelledby={`${id}-l`} className="sp-switch" onClick={() => settingsStore.update({ [def.key]: value !== true })}><i /></button>;
+    return <Switch id={id} ariaLabel={t(def.label)} checked={value === true} onChange={next => settingsStore.update({ [def.key]: next })} />;
   }
   if (def.control === 'theme') {
     return (
-      <div className="sp-seg" role="radiogroup" aria-labelledby={`${id}-l`}>
-        {(['system', 'light', 'dark'] as const).map(option => (
-          <AppTooltip key={option} content={t(THEME_LABELS[option])}><button type="button" role="radio" aria-checked={value === option} aria-label={t(THEME_LABELS[option])} className={value === option ? 'on' : ''} onClick={() => settingsStore.update({ theme: option })}>{THEME_ICONS[option]}</button></AppTooltip>
-        ))}
-      </div>
+      <Segmented
+        aria-label={t(def.label)}
+        value={String(value)}
+        onChange={option => settingsStore.update({ theme: option as Settings['theme'] })}
+        items={(['system', 'light', 'dark'] as const).map(option => ({
+          value: option,
+          label: <span title={t(THEME_LABELS[option])}>{THEME_ICONS[option]}<span className="sr-only">{t(THEME_LABELS[option])}</span></span>,
+        }))}
+      />
     );
   }
   return (
@@ -66,7 +71,7 @@ function NotificationControl({ settings }: { settings: Settings }) {
     setPermission(result);
     if (result === 'granted') settingsStore.update({ notifyOnComplete: true });
   }
-  return <button type="button" role="switch" id="sp-notifyOnComplete" aria-checked={on} aria-labelledby="sp-notifyOnComplete-l" className="sp-switch" disabled={permission === 'unsupported' || permission === 'denied'} onClick={() => void toggle()}><i /></button>;
+  return <Switch id="sp-notifyOnComplete" ariaLabel={t('Avisarme cuando haya respuesta')} checked={on} disabled={permission === 'unsupported' || permission === 'denied'} onChange={() => void toggle()} />;
 }
 
 function notificationHint(): string {
@@ -102,7 +107,7 @@ function FallbackModels({ settings }: { settings: Settings }) {
           <div className="sp-row" key={model.id}>
             <ProviderLogo provider={model.provider} size={18} />
             <div className="sp-txt sp-grow"><label id={`sp-fb-${model.id}-l`} htmlFor={`sp-fb-${model.id}`}>{model.name}</label><small>{providerLabel(model.provider)}, {model.modelId}</small></div>
-            <button type="button" role="switch" id={`sp-fb-${model.id}`} aria-checked={!off.includes(model.id)} aria-labelledby={`sp-fb-${model.id}-l`} className="sp-switch" disabled={!settings.autoFailover} onClick={() => toggle(model.id)}><i /></button>
+            <Switch id={`sp-fb-${model.id}`} ariaLabel={model.name} checked={!off.includes(model.id)} disabled={!settings.autoFailover} onChange={() => toggle(model.id)} />
           </div>
         ))}
       </div>

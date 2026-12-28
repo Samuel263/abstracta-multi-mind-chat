@@ -1,18 +1,12 @@
 import { useState, useSyncExternalStore } from 'react';
 import { settingsStore } from '@/lib/settings-store';
+import { useLightTheme } from '@/hooks/use-light-theme';
 import { IceLogo } from './IceLogo';
 import MetallicPaint from './MetallicPaint';
 import logo from './panda-negro.svg';
 
-const watchTheme = (change: () => void) => {
-  const observer = new MutationObserver(change);
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  return () => observer.disconnect();
-};
-const isLight = () => document.documentElement.getAttribute('data-theme') === 'light';
-
 export default function PandaNegroMark() {
-  const lightMode = useSyncExternalStore(watchTheme, isLight, () => false);
+  const lightMode = useLightTheme();
   const [webgl] = useState(() => typeof window !== 'undefined' && 'WebGL2RenderingContext' in window);
   const ice = useSyncExternalStore(
     settingsStore.subscribe,

@@ -1,3 +1,4 @@
+import { Segmented } from './app-controls';
 import { t } from '@/lib/i18n';
 import { useEffect, useRef, useState } from 'react';
 import * as Menu from '@radix-ui/react-dropdown-menu';
@@ -169,9 +170,7 @@ export function PluginsPage({ userId }: { userId: string }) {
           <h1>{t("Plugins")}</h1>
           <div className="pl-bar">
             <label className="pl-search"><Search size={15} aria-hidden="true" /><input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder={t('Buscar')} aria-label={t('Buscar plugins')} autoComplete="off" /></label>
-            <div className="pl-tabs" role="group" aria-label={t('Tipo de plugin')}>
-              {TABS.map(item => <button key={item} type="button" aria-pressed={tab === item} onClick={() => setTab(item)}>{t(item)}</button>)}
-            </div>
+            <Segmented aria-label={t('Tipo de plugin')} value={tab} onChange={next => setTab(next as typeof tab)} items={TABS.map(item => ({ value: item, label: t(item) }))} />
           </div>
           {mine.length > 0 && <><h2>{t(tab === 'Datasets' ? 'Tus datasets' : 'Tus plugins')}</h2><div className="pl-list">{mine.map(row)}</div></>}
           {others.length > 0 && <><h2>{t("Plugins populares")}</h2><div className="pl-grid">{others.map(row)}</div></>}
