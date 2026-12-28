@@ -1,7 +1,7 @@
 import { t } from '@/lib/i18n';
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
-import { EyeIcon } from './eye-icon';
+import { ApiKeyField } from './ApiKeyField';
 import { apiKeySchema, type ModelOption, type ProviderId } from '@/lib/model-providers';
 import { ProviderLogo } from './provider-logo';
 import { GalaxyHero } from './galaxy-hero';
@@ -18,7 +18,6 @@ const DETECT_DELAY_MS = 450;
 export function AddModelDialog({ detect }: Props) {
   const { addOpen, pending, loading } = useSyncExternalStore(modelStore.subscribe, modelStore.getSnapshot, modelStore.getSnapshot);
   const [apiKey, setApiKey] = useState('');
-  const [reveal, setReveal] = useState(false);
   const [status, setStatus] = useState<Status>('idle');
   const [detected, setDetected] = useState<DetectResult | null>(null);
   const [problem, setProblem] = useState('');
@@ -33,7 +32,7 @@ export function AddModelDialog({ detect }: Props) {
   useEffect(() => {
     if (addOpen) return;
     attempt.current += 1;
-    setApiKey(''); setReveal(false); setStatus('idle'); setDetected(null); setProblem(''); setChosen(null); setName(''); setNameTouched(false); setFormError(''); setStep('key');
+    setApiKey(''); setStatus('idle'); setDetected(null); setProblem(''); setChosen(null); setName(''); setNameTouched(false); setFormError(''); setStep('key');
   }, [addOpen]);
 
   // Detección automática al pegar o escribir la clave (con una pequeña espera para no consultar tecla a tecla).
@@ -109,10 +108,7 @@ export function AddModelDialog({ detect }: Props) {
               <>
                 <div className="amd-field">
                   <label className="amd-label" htmlFor="amd-api-key">API key</label>
-                  <span className="amd-keybox">
-                    <input className="amd-input" id="amd-api-key" name="apiKey" type={reveal ? 'text' : 'password'} value={apiKey} disabled={pending} readOnly={step === 'connecting'} onChange={event => setApiKey(event.target.value)} placeholder={t('Pega aquí tu API key')} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} aria-describedby="amd-key-status" autoFocus />
-                    <button type="button" className="amd-eye" onClick={() => setReveal(value => !value)} aria-label={reveal ? t('Ocultar API key') : t('Mostrar API key')} aria-pressed={reveal}><EyeIcon off={reveal} /></button>
-                  </span>
+                  <ApiKeyField id="amd-api-key" name="apiKey" value={apiKey} disabled={pending} readOnly={step === 'connecting'} onChange={event => setApiKey(event.target.value)} placeholder={t('Pega aquí tu API key')} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} aria-describedby="amd-key-status" autoFocus />
                 </div>
                 <div className="amd-status" id="amd-key-status" role="status" aria-live="polite">
                   {status === 'detecting' && <span className="amd-info"><i className="amd-spin" aria-hidden="true" />{t("Detectando proveedor…")}</span>}

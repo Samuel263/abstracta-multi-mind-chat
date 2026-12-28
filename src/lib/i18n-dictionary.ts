@@ -199,6 +199,9 @@ La propuesta de correo no es válida. Pídela de nuevo.|Invalid email proposal. 
 No se pudo completar la acción.|Couldn’t complete the action.|Não foi possível concluir a ação.|Impossible de terminer l’action.|Impossibile completare l’azione.|Aktion fehlgeschlagen.
 Para|To|Para|À|A|An
 Asunto|Subject|Assunto|Objet|Oggetto|Betreff
+Copiar API key|Copy API key|Copiar API key|Copier la clé API|Copia API key|API-Key kopieren
+API key copiada|API key copied|API key copiada|Clé API copiée|API key copiata|API-Key kopiert
+No se pudo copiar|Copy failed|Não foi possível copiar|Échec de la copie|Copia non riuscita|Kopieren fehlgeschlagen
 Panda quiere responder un correo|Panda wants to reply to an email|Panda quer responder um e-mail|Panda veut répondre à un e-mail|Panda vuole rispondere a un’email|Panda möchte eine E-Mail beantworten
 Panda quiere enviar un correo|Panda wants to send an email|Panda quer enviar um e-mail|Panda veut envoyer un e-mail|Panda vuole inviare un’email|Panda möchte eine E-Mail senden
 Responder correo|Reply to email|Responder e-mail|Répondre|Rispondi|E-Mail beantworten

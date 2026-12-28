@@ -1,7 +1,7 @@
 import { t } from '@/lib/i18n';
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
-import { EyeIcon } from './eye-icon';
+import { ApiKeyField } from './ApiKeyField';
 import { apiKeySchema, providerLabel, type ModelOption } from '@/lib/model-providers';
 import { ProviderLogo } from './provider-logo';
 import { ModelPicker } from './model-picker';
@@ -27,7 +27,6 @@ export function EditModelDialog({ detect, listOptions }: Props) {
   const [name, setName] = useState('');
   const [chosen, setChosen] = useState<string | null>(null);
   const [apiKey, setApiKey] = useState('');
-  const [reveal, setReveal] = useState(false);
   const [stored, setStored] = useState<{ status: Status; result: DetectResult | null; problem: string }>({ status: 'idle', result: null, problem: '' });
   const [keyCheck, setKeyCheck] = useState<{ status: Status; result: DetectResult | null; problem: string }>({ status: 'idle', result: null, problem: '' });
   const [formError, setFormError] = useState('');
@@ -37,7 +36,7 @@ export function EditModelDialog({ detect, listOptions }: Props) {
   useEffect(() => {
     attempt.current += 1;
     const current = attempt.current;
-    setApiKey(''); setReveal(false); setFormError('');
+    setApiKey(''); setFormError('');
     setKeyCheck({ status: 'idle', result: null, problem: '' });
     const saved = editId ? modelStore.getSnapshot().models.find(item => item.id === editId) : undefined;
     if (!editId || !saved) { setStored({ status: 'idle', result: null, problem: '' }); return; }
@@ -117,10 +116,7 @@ export function EditModelDialog({ detect, listOptions }: Props) {
 
             <div className="amd-field">
               <label className="amd-label" htmlFor="emd-api-key">{t("Nueva API key (opcional)")}</label>
-              <span className="amd-keybox">
-                <input className="amd-input" id="emd-api-key" name="apiKey" type={reveal ? 'text' : 'password'} value={apiKey} disabled={pending} onChange={event => setApiKey(event.target.value)} placeholder={t('Déjala vacía para conservar la actual')} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} aria-describedby="emd-key-status" />
-                <button type="button" className="amd-eye" onClick={() => setReveal(value => !value)} aria-label={reveal ? t('Ocultar API key') : t('Mostrar API key')} aria-pressed={reveal}><EyeIcon off={reveal} /></button>
-              </span>
+              <ApiKeyField id="emd-api-key" name="apiKey" value={apiKey} disabled={pending} onChange={event => setApiKey(event.target.value)} placeholder={t('Déjala vacía para conservar la actual')} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} aria-describedby="emd-key-status" />
             </div>
             <div className="amd-status" id="emd-key-status" role="status" aria-live="polite">
               {active.status === 'loading' && <span className="amd-info"><i className="amd-spin" aria-hidden="true" />{replacingKey ? t('Detectando proveedor…') : t('Consultando modelos disponibles…')}</span>}
