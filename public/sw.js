@@ -1,6 +1,6 @@
 // Service worker de Abstract. Nunca guarda páginas, chats ni respuestas de la API:
 // solo archivos estáticos y una pantalla para cuando no hay conexión.
-const CACHE = 'abstract-v1';
+const CACHE = 'abstract-v2';
 const OFFLINE = '/offline.html';
 const PRECACHE = [OFFLINE, '/icons/icon-192.png'];
 const MAX_ENTRIES = 80;
