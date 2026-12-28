@@ -75,7 +75,7 @@ export const SETTING_DEFS: SettingDef[] = [
   ] },
   { key: 'theme', section: 'appearance', label: 'Tema', keywords: 'dark light system mode color oscuro claro sistema modo', control: 'theme' },
   { key: 'font', section: 'appearance', label: 'Fuente', keywords: 'typeface serif mono system letra tipografía', control: 'select', options: [
-    { value: 'default', label: 'Inter' }, { value: 'system', label: 'Del sistema' }, { value: 'serif', label: 'Con serifa' }, { value: 'mono', label: 'Monoespaciada' },
+    { value: 'default', label: 'Apple (San Francisco)' }, { value: 'system', label: 'Del sistema' }, { value: 'serif', label: 'Con serifa' }, { value: 'mono', label: 'Monoespaciada' },
   ] },
   { key: 'fontSize', section: 'appearance', label: 'Tamaño de letra', description: 'Tamaño del texto en los mensajes del chat.', keywords: 'text size zoom bigger smaller fuente texto grande pequeño', control: 'select', options: [13, 15, 16, 17, 18].map(size => ({ value: String(size), label: `${size}px` })) },
   { key: 'seasonalTouches', section: 'appearance', label: 'Detalles de temporada', description: 'Escarcha y nieve en el cuadro de mensaje y el logo.', keywords: 'snow frost winter christmas holiday effect nieve escarcha invierno navidad', control: 'switch' },
