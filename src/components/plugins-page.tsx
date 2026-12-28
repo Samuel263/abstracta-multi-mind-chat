@@ -140,7 +140,7 @@ export function PluginsPage({ userId }: { userId: string }) {
       <div className="pl-txt">
         <strong>{plugin.name}</strong>
         <span>{t(plugin.description)}</span>
-        <span>{t(isDataset(plugin.id) ? 'Dataset · De Abstract' : 'Conector · De Abstract')}</span>
+        <span>{t(isDataset(plugin.id) ? 'Dataset · De Panda' : 'Conector · De Panda')}</span>
       </div>
       {connected ? (
         <Menu.Root modal={false}>

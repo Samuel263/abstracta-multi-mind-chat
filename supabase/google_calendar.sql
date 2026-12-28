@@ -1,5 +1,5 @@
 -- =====================================================================
--- Abstract — plugins (Google Calendar)
+-- Panda — plugins (Google Calendar)
 --
 -- Dónde ejecutarlo:
 --   Supabase Dashboard → SQL Editor → New query → pegar todo → Run

@@ -5,9 +5,9 @@ describe('Saludos según la hora', () => {
   it.each([[5, 'morning'], [11, 'morning'], [12, 'afternoon'], [17, 'afternoon'], [18, 'evening'], [21, 'evening'], [22, 'late-night'], [0, 'late-night'], [4, 'late-night']])('a las %i h es %s', (hour, part) => {
     expect(dayPart(hour)).toBe(part);
   });
-  it('mañana: incluye los saludos de Claude adaptados a Abstract', () => {
+  it('mañana: incluye los saludos de Claude adaptados a Panda', () => {
     const list = greetingsFor('morning');
-    expect(list).toEqual(expect.arrayContaining(['Buenos días', 'Buenos días, {name}', '¿Hora de un café y Abstract?']));
+    expect(list).toEqual(expect.arrayContaining(['Buenos días', 'Buenos días, {name}', '¿Hora de un café y Panda?']));
   });
   it('tarde y noche tienen sus propios saludos, y "búho nocturno" solo de madrugada', () => {
     expect(greetingsFor('afternoon')).toEqual(expect.arrayContaining(['Buenas tardes', 'Buenas tardes, {name}']));

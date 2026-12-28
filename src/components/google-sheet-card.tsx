@@ -61,7 +61,7 @@ export function GoogleSheetCard({ source, streaming = false, messageId }: { sour
   // Se muestran todas las filas: es exactamente lo que se escribirá.
   rows.push(['Filas', <div className="md-table"><table><tbody>{action.rows.map((row, index) => <tr key={index}>{row.map((value, column) => <td key={column}>{String(value)}</td>)}</tr>)}</tbody></table></div>]);
   return (
-    <PluginPermission logo="/plugins/google-sheets-2026.svg" ask={appending ? t('Abstract quiere agregar filas a una hoja') : t('Abstract quiere crear una hoja de cálculo')}
+    <PluginPermission logo="/plugins/google-sheets-2026.svg" ask={appending ? t('Panda quiere agregar filas a una hoja') : t('Panda quiere crear una hoja de cálculo')}
       heading={appending ? t('Agregar filas') : t('Nueva hoja de cálculo')} subject={action.action === 'create' ? action.title : target} rows={rows}
       pending={pending} ready={!streaming && !loading} saving={state === 'saving'}
       confirmDisabled={blocked} rejectDisabled={loading || state === 'saving'}

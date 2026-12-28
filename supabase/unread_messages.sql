@@ -1,5 +1,5 @@
 -- =====================================================================
--- Abstract — mensajes leídos y no leídos
+-- Panda — mensajes leídos y no leídos
 --
 -- Dónde ejecutarlo:
 --   Supabase Dashboard → SQL Editor → New query → pegar todo → Run

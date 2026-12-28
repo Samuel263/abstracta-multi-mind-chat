@@ -1,5 +1,5 @@
 -- =====================================================================
--- Abstract — sugerencias del chat (chips sobre el cuadro de mensaje)
+-- Panda — sugerencias del chat (chips sobre el cuadro de mensaje)
 --
 -- Dónde ejecutarlo:
 --   Supabase Dashboard → SQL Editor → New query → pegar todo → Run

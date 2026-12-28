@@ -90,7 +90,7 @@ export function AccountChat() {
   }, [active, chatMeta.data, navigate]);
   useEffect(() => {
     if (chatMeta.data?.title) document.title = chatMeta.data.title;
-    return () => { document.title = 'Abstract'; };
+    return () => { document.title = 'Panda'; };
   }, [active, chatMeta.data?.title]);
   useEffect(() => {
     if (!userId) return;

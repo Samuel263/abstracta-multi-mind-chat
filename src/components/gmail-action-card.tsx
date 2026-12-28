@@ -47,7 +47,7 @@ export function GmailActionCard({ source, streaming = false, messageId }: { sour
   if (action.cc?.length) rows.push(['CC', action.cc.join(', ')]);
   rows.push(['Asunto', action.subject], ['Mensaje', action.body]);
   return (
-    <PluginPermission logo="/plugins/gmail.svg" ask={action.replyTo ? t('Abstract quiere responder un correo') : t('Abstract quiere enviar un correo')}
+    <PluginPermission logo="/plugins/gmail.svg" ask={action.replyTo ? t('Panda quiere responder un correo') : t('Panda quiere enviar un correo')}
       heading={action.replyTo ? t('Responder correo') : t('Nuevo correo')} subject={action.subject} rows={rows}
       pending={pending} ready={!streaming && !loading} saving={state === 'saving'}
       confirmDisabled={streaming || loading || state === 'saving'} rejectDisabled={streaming || loading || state === 'saving'}

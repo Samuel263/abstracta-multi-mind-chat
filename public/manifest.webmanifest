@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Abstract",
-  "short_name": "Abstract",
+  "name": "Panda",
+  "short_name": "Panda",
   "description": "Tu espacio personal de conversación con IA.",
   "lang": "es",
   "start_url": "/",

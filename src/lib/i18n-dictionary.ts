@@ -32,7 +32,7 @@ Imagen adjunta|Attached image|Imagem anexada|Image jointe|Immagine allegata|Ange
 Quitar imagen|Remove image|Remover imagem|Retirer l’image|Rimuovi immagine|Bild entfernen
 Detener generación|Stop generating|Parar geração|Arrêter la génération|Interrompi generazione|Generierung stoppen
 Enviar mensaje|Send message|Enviar mensagem|Envoyer le message|Invia messaggio|Nachricht senden
-Recibe una notificación cuando Abstract termine|Get notified when Abstract finishes|Receba uma notificação quando o Abstract terminar|Soyez averti quand Abstract a terminé|Ricevi una notifica quando Abstract finisce|Benachrichtigung, wenn Abstract fertig ist
+Recibe una notificación cuando Panda termine|Get notified when Panda finishes|Receba uma notificação quando o Panda terminar|Soyez averti quand Panda a terminé|Ricevi una notifica quando Panda finisce|Benachrichtigung, wenn Panda fertig ist
 Avisarme al terminar|Notify me when done|Avisar ao terminar|Me prévenir à la fin|Avvisami alla fine|Benachrichtige mich
 Bloqueadas|Blocked|Bloqueadas|Bloquées|Bloccate|Blockiert
 No disponible|Unavailable|Indisponível|Indisponible|Non disponibile|Nicht verfügbar
@@ -85,7 +85,7 @@ Continuar a mi workspace|Continue to my workspace|Ir para meu workspace|Continue
 Buenos días|Good morning|Bom dia|Bonjour|Buongiorno|Guten Morgen
 Buenos días, {name}|Good morning, {name}|Bom dia, {name}|Bonjour, {name}|Buongiorno, {name}|Guten Morgen, {name}
 Buen día, {name}|Morning, {name}|Um ótimo dia, {name}|Belle journée, {name}|Buona giornata, {name}|Schönen Tag, {name}
-¿Hora de un café y Abstract?|Coffee and Abstract time?|Hora do café com Abstract?|Un café avec Abstract ?|Caffè e Abstract?|Zeit für Kaffee und Abstract?
+¿Hora de un café y Panda?|Coffee and Panda time?|Hora do café com Panda?|Un café avec Panda ?|Caffè e Panda?|Zeit für Kaffee und Panda?
 Arriba y con ganas, {name}|Rise and shine, {name}|Bora começar, {name}|Debout et en forme, {name}|Si comincia, {name}|Auf geht’s, {name}
 Buenas tardes|Good afternoon|Boa tarde|Bon après-midi|Buon pomeriggio|Guten Tag
 Buenas tardes, {name}|Good afternoon, {name}|Boa tarde, {name}|Bon après-midi, {name}|Buon pomeriggio, {name}|Guten Tag, {name}
@@ -144,8 +144,8 @@ Título|Title|Título|Titre|Titolo|Titel
 Fecha|Date|Data|Date|Data|Datum
 Lugar|Location|Local|Lieu|Luogo|Ort
 Descripción|Description|Descrição|Description|Descrizione|Beschreibung
-Abstract quiere editar un evento|Abstract wants to edit an event|Abstract quer editar um evento|Abstract veut modifier un événement|Abstract vuole modificare un evento|Abstract möchte einen Termin bearbeiten
-Abstract quiere crear un evento|Abstract wants to create an event|Abstract quer criar um evento|Abstract veut créer un événement|Abstract vuole creare un evento|Abstract möchte einen Termin erstellen
+Panda quiere editar un evento|Panda wants to edit an event|Panda quer editar um evento|Panda veut modifier un événement|Panda vuole modificare un evento|Panda möchte einen Termin bearbeiten
+Panda quiere crear un evento|Panda wants to create an event|Panda quer criar um evento|Panda veut créer un événement|Panda vuole creare un evento|Panda möchte einen Termin erstellen
 Editar evento|Edit event|Editar evento|Modifier l’événement|Modifica evento|Termin bearbeiten
 Nuevo evento|New event|Novo evento|Nouvel événement|Nuovo evento|Neuer Termin
 Cancelado.|Cancelled.|Cancelado.|Annulé.|Annullato.|Abgebrochen.
@@ -173,7 +173,7 @@ Plugins|Plugins|Plugins|Extensions|Plugin|Plugins
 Chats|Chats|Chats|Discussions|Chat|Chats
 «{0}» no admite imágenes. Elige otro modelo para adjuntarlas.|“{0}” doesn’t accept images. Choose another model to attach them.|“{0}” não aceita imagens. Escolha outro modelo.|« {0} » n’accepte pas les images. Choisissez un autre modèle.|«{0}» non accetta immagini. Scegli un altro modello.|„{0}“ unterstützt keine Bilder. Wähle ein anderes Modell.
 Permite las notificaciones en los ajustes del sitio del navegador|Allow notifications in your browser’s site settings|Permita notificações nas configurações do site|Autorisez les notifications dans les réglages du site|Consenti le notifiche nelle impostazioni del sito|Erlaube Benachrichtigungen in den Website-Einstellungen
-En iPhone o iPad, agrega Abstract a la pantalla de inicio|On iPhone or iPad, add Abstract to your home screen|No iPhone ou iPad, adicione o Abstract à tela inicial|Sur iPhone ou iPad, ajoutez Abstract à l’écran d’accueil|Su iPhone o iPad, aggiungi Abstract alla schermata Home|Füge Abstract auf iPhone oder iPad zum Home-Bildschirm hinzu
+En iPhone o iPad, agrega Panda a la pantalla de inicio|On iPhone or iPad, add Panda to your home screen|No iPhone ou iPad, adicione o Panda à tela inicial|Sur iPhone ou iPad, ajoutez Panda à l’écran d’accueil|Su iPhone o iPad, aggiungi Panda alla schermata Home|Füge Panda auf iPhone oder iPad zum Home-Bildschirm hinzu
 Faster|Faster|Mais rápido|Plus rapide|Più veloce|Schneller
 Smarter|Smarter|Mais inteligente|Plus intelligent|Più intelligente|Schlauer
 Auto|Auto|Auto|Auto|Auto|Auto
@@ -199,8 +199,8 @@ La propuesta de correo no es válida. Pídela de nuevo.|Invalid email proposal. 
 No se pudo completar la acción.|Couldn’t complete the action.|Não foi possível concluir a ação.|Impossible de terminer l’action.|Impossibile completare l’azione.|Aktion fehlgeschlagen.
 Para|To|Para|À|A|An
 Asunto|Subject|Assunto|Objet|Oggetto|Betreff
-Abstract quiere responder un correo|Abstract wants to reply to an email|Abstract quer responder um e-mail|Abstract veut répondre à un e-mail|Abstract vuole rispondere a un’email|Abstract möchte eine E-Mail beantworten
-Abstract quiere enviar un correo|Abstract wants to send an email|Abstract quer enviar um e-mail|Abstract veut envoyer un e-mail|Abstract vuole inviare un’email|Abstract möchte eine E-Mail senden
+Panda quiere responder un correo|Panda wants to reply to an email|Panda quer responder um e-mail|Panda veut répondre à un e-mail|Panda vuole rispondere a un’email|Panda möchte eine E-Mail beantworten
+Panda quiere enviar un correo|Panda wants to send an email|Panda quer enviar um e-mail|Panda veut envoyer un e-mail|Panda vuole inviare un’email|Panda möchte eine E-Mail senden
 Responder correo|Reply to email|Responder e-mail|Répondre|Rispondi|E-Mail beantworten
 Nuevo correo|New email|Novo e-mail|Nouvel e-mail|Nuova email|Neue E-Mail
 No se pudo leer el documento.|Couldn’t read the document.|Não foi possível ler o documento.|Impossible de lire le document.|Impossibile leggere il documento.|Dokument nicht lesbar.
@@ -208,8 +208,8 @@ La propuesta de documento no es válida. Pídela de nuevo.|Invalid document prop
 No se pudo guardar el documento.|Couldn’t save the document.|Não foi possível salvar o documento.|Impossible d’enregistrer le document.|Impossibile salvare il documento.|Dokument nicht gespeichert.
 Documento|Document|Documento|Document|Documento|Dokument
 Contenido|Content|Conteúdo|Contenu|Contenuto|Inhalt
-Abstract quiere añadir texto a un documento|Abstract wants to add text to a document|Abstract quer adicionar texto a um documento|Abstract veut ajouter du texte à un document|Abstract vuole aggiungere testo a un documento|Abstract möchte Text zu einem Dokument hinzufügen
-Abstract quiere crear un documento|Abstract wants to create a document|Abstract quer criar um documento|Abstract veut créer un document|Abstract vuole creare un documento|Abstract möchte ein Dokument erstellen
+Panda quiere añadir texto a un documento|Panda wants to add text to a document|Panda quer adicionar texto a um documento|Panda veut ajouter du texte à un document|Panda vuole aggiungere testo a un documento|Panda möchte Text zu einem Dokument hinzufügen
+Panda quiere crear un documento|Panda wants to create a document|Panda quer criar um documento|Panda veut créer un document|Panda vuole creare un documento|Panda möchte ein Dokument erstellen
 Añadir al documento|Add to document|Adicionar ao documento|Ajouter au document|Aggiungi al documento|Zum Dokument hinzufügen
 Nuevo documento|New document|Novo documento|Nouveau document|Nuovo documento|Neues Dokument
 Documento guardado.|Document saved.|Documento salvo.|Document enregistré.|Documento salvato.|Dokument gespeichert.
@@ -219,14 +219,14 @@ No se pudo guardar la hoja.|Couldn’t save the sheet.|Não foi possível salvar
 Hoja|Sheet|Planilha|Feuille|Foglio|Tabelle
 Pestaña|Tab|Aba|Onglet|Scheda|Tabellenblatt
 Filas|Rows|Linhas|Lignes|Righe|Zeilen
-Abstract quiere agregar filas a una hoja|Abstract wants to add rows to a sheet|Abstract quer adicionar linhas a uma planilha|Abstract veut ajouter des lignes à une feuille|Abstract vuole aggiungere righe a un foglio|Abstract möchte Zeilen hinzufügen
-Abstract quiere crear una hoja de cálculo|Abstract wants to create a spreadsheet|Abstract quer criar uma planilha|Abstract veut créer une feuille de calcul|Abstract vuole creare un foglio di calcolo|Abstract möchte eine Tabelle erstellen
+Panda quiere agregar filas a una hoja|Panda wants to add rows to a sheet|Panda quer adicionar linhas a uma planilha|Panda veut ajouter des lignes à une feuille|Panda vuole aggiungere righe a un foglio|Panda möchte Zeilen hinzufügen
+Panda quiere crear una hoja de cálculo|Panda wants to create a spreadsheet|Panda quer criar uma planilha|Panda veut créer une feuille de calcul|Panda vuole creare un foglio di calcolo|Panda möchte eine Tabelle erstellen
 Deja que la IA lea, cree y amplíe presentaciones|Let the AI read, create and extend presentations|Deixe a IA ler, criar e ampliar apresentações|L’IA peut lire, créer et compléter des présentations|L’IA può leggere, creare e ampliare presentazioni|Die KI darf Präsentationen lesen, erstellen und ergänzen
 No se pudo leer la presentación.|Couldn’t read the presentation.|Não foi possível ler a apresentação.|Impossible de lire la présentation.|Impossibile leggere la presentazione.|Präsentation nicht lesbar.
 La propuesta de presentación no es válida. Pídela de nuevo.|Invalid presentation proposal. Ask for it again.|Proposta de apresentação inválida. Peça de novo.|Proposition de présentation non valide. Redemandez-la.|Proposta di presentazione non valida. Richiedila di nuovo.|Ungültiger Präsentationsvorschlag. Bitte erneut anfragen.
 No se pudo guardar la presentación.|Couldn’t save the presentation.|Não foi possível salvar a apresentação.|Impossible d’enregistrer la présentation.|Impossibile salvare la presentazione.|Präsentation nicht gespeichert.
-Abstract quiere agregar diapositivas|Abstract wants to add slides|Abstract quer adicionar slides|Abstract veut ajouter des diapositives|Abstract vuole aggiungere diapositive|Abstract möchte Folien hinzufügen
-Abstract quiere crear una presentación|Abstract wants to create a presentation|Abstract quer criar uma apresentação|Abstract veut créer une présentation|Abstract vuole creare una presentazione|Abstract möchte eine Präsentation erstellen
+Panda quiere agregar diapositivas|Panda wants to add slides|Panda quer adicionar slides|Panda veut ajouter des diapositives|Panda vuole aggiungere diapositive|Panda möchte Folien hinzufügen
+Panda quiere crear una presentación|Panda wants to create a presentation|Panda quer criar uma apresentação|Panda veut créer une présentation|Panda vuole creare una presentazione|Panda möchte eine Präsentation erstellen
 Añadir a la presentación|Add to presentation|Adicionar à apresentação|Ajouter à la présentation|Aggiungi alla presentazione|Zur Präsentation hinzufügen
 Nueva presentación|New presentation|Nova apresentação|Nouvelle présentation|Nuova presentazione|Neue Präsentation
 Cargando…|Loading…|Carregando…|Chargement…|Caricamento…|Wird geladen…
@@ -273,7 +273,7 @@ Faltan GOOGLE_CLIENT_ID y GOOGLE_CLIENT_SECRET en el servidor.|GOOGLE_CLIENT_ID 
 Falta ejecutar supabase/google_calendar.sql en Supabase.|supabase/google_calendar.sql still needs to be run in Supabase.|Falta executar supabase/google_calendar.sql no Supabase.|Exécutez supabase/google_calendar.sql dans Supabase.|Esegui supabase/google_calendar.sql in Supabase.|supabase/google_calendar.sql muss in Supabase ausgeführt werden.
 Falta ejecutar supabase/google_calendar.sql.|supabase/google_calendar.sql still needs to be run.|Falta executar supabase/google_calendar.sql.|Il faut exécuter supabase/google_calendar.sql.|Esegui supabase/google_calendar.sql.|supabase/google_calendar.sql muss ausgeführt werden.
 Datasets|Datasets|Datasets|Jeux de données|Dataset|Datensätze
-Dataset · De Abstract|Dataset · By Abstract|Dataset · Da Abstract|Jeu de données · Par Abstract|Dataset · Di Abstract|Datensatz · Von Abstract
+Dataset · De Panda|Dataset · By Panda|Dataset · Da Panda|Jeu de données · Par Panda|Dataset · Di Panda|Datensatz · Von Panda
 Consulta artículos científicos cuando la nombras|Checks scientific papers when you name it|Consulta artigos científicos quando você a cita|Consulte des articles scientifiques quand vous la nommez|Consulta articoli scientifici quando la nomini|Nutzt wissenschaftliche Artikel, wenn du sie nennst
 Consulta estudios de medicina y salud cuando la nombras|Checks medical and health studies when you name it|Consulta estudos de medicina e saúde quando você a cita|Consulte des études de santé quand vous la nommez|Consulta studi di medicina e salute quando la nomini|Nutzt Medizin- und Gesundheitsstudien, wenn du sie nennst
 Consulta libros y autores cuando la nombras|Checks books and authors when you name it|Consulta livros e autores quando você a cita|Consulte livres et auteurs quand vous la nommez|Consulta libri e autori quando la nomini|Nutzt Bücher und Autoren, wenn du sie nennst
@@ -315,7 +315,7 @@ Quiero buscar un libro en Open Library. Pregúntame cuál.|I want to find a book
 Tus datasets|Your datasets|Seus datasets|Vos jeux de données|I tuoi dataset|Deine Datensätze
 Todo|All|Tudo|Tout|Tutto|Alle
 Conectores|Connectors|Conectores|Connecteurs|Connettori|Konnektoren
-Conector · De Abstract|Connector · By Abstract|Conector · Da Abstract|Connecteur · Par Abstract|Connettore · Di Abstract|Konnektor · Von Abstract
+Conector · De Panda|Connector · By Panda|Conector · Da Panda|Connecteur · Par Panda|Connettore · Di Panda|Konnektor · Von Panda
 Opciones de {0}|{0} options|Opções de {0}|Options de {0}|Opzioni di {0}|Optionen für {0}
 Usar en los chats|Use in chats|Usar nos chats|Utiliser dans les discussions|Usa nelle chat|In Chats verwenden
 Desconectar|Disconnect|Desconectar|Déconnecter|Scollega|Trennen
@@ -335,7 +335,7 @@ Sistema|System|Sistema|Système|Sistema|System
 Claro|Light|Claro|Clair|Chiaro|Hell
 Oscuro|Dark|Escuro|Sombre|Scuro|Dunkel
 Bloqueadas en este navegador: permítelas en los ajustes del sitio.|Blocked in this browser: allow them in site settings.|Bloqueadas neste navegador: permita nas configurações do site.|Bloquées dans ce navigateur : autorisez-les dans les réglages du site.|Bloccate in questo browser: consentile nelle impostazioni del sito.|In diesem Browser blockiert: in den Website-Einstellungen erlauben.
-No disponibles aquí. En iPhone o iPad, agrega primero Abstract a la pantalla de inicio.|Not available here. On iPhone or iPad, add Abstract to your home screen first.|Indisponíveis aqui. No iPhone ou iPad, adicione o Abstract à tela inicial.|Indisponibles ici. Sur iPhone ou iPad, ajoutez d’abord Abstract à l’écran d’accueil.|Non disponibili. Su iPhone o iPad, aggiungi prima Abstract alla Home.|Hier nicht verfügbar. Füge Abstract auf iPhone oder iPad zuerst zum Home-Bildschirm hinzu.
+No disponibles aquí. En iPhone o iPad, agrega primero Panda a la pantalla de inicio.|Not available here. On iPhone or iPad, add Panda to your home screen first.|Indisponíveis aqui. No iPhone ou iPad, adicione o Panda à tela inicial.|Indisponibles ici. Sur iPhone ou iPad, ajoutez d’abord Panda à l’écran d’accueil.|Non disponibili. Su iPhone o iPad, aggiungi prima Panda alla Home.|Hier nicht verfügbar. Füge Panda auf iPhone oder iPad zuerst zum Home-Bildschirm hinzu.
 Usar como respaldo|Use as fallback|Usar como reserva|Utiliser en secours|Usa come riserva|Als Ersatz verwenden
 Los modelos apagados nunca se eligen solos. Puedes seleccionarlos tú.|Models switched off are never picked automatically. You can still select them.|Modelos desligados nunca são escolhidos sozinhos. Você pode selecioná-los.|Les modèles désactivés ne sont jamais choisis automatiquement.|I modelli disattivati non vengono scelti automaticamente.|Ausgeschaltete Modelle werden nie automatisch gewählt.
 Activa el cambio automático de modelo para usar respaldos.|Turn on automatic model switching to use fallbacks.|Ative a troca automática para usar reservas.|Activez le changement automatique pour utiliser des secours.|Attiva il cambio automatico per usare riserve.|Aktiviere den automatischen Modellwechsel für Ersatzmodelle.
@@ -359,13 +359,13 @@ Comportamiento diario del chat.|Everyday chat behavior.|Comportamento diário do
 Apariencia|Appearance|Aparência|Apparence|Aspetto|Darstellung
 Configura el tema visual y las preferencias de pantalla.|Set the theme and display preferences.|Configure o tema e a exibição.|Réglez le thème et l’affichage.|Imposta tema e visualizzazione.|Design und Anzeige einstellen.
 Modelos y uso|Models and usage|Modelos e uso|Modèles et utilisation|Modelli e utilizzo|Modelle und Nutzung
-Cómo usa Abstract los modelos que conectaste.|How Abstract uses the models you connected.|Como o Abstract usa seus modelos.|Comment Abstract utilise vos modèles.|Come Abstract usa i tuoi modelli.|Wie Abstract deine Modelle nutzt.
+Cómo usa Panda los modelos que conectaste.|How Panda uses the models you connected.|Como o Panda usa seus modelos.|Comment Panda utilise vos modèles.|Come Panda usa i tuoi modelli.|Wie Panda deine Modelle nutzt.
 Usar mi nombre en los saludos|Use my name in greetings|Usar meu nome nas saudações|Utiliser mon nom dans les salutations|Usa il mio nome nei saluti|Meinen Namen in Begrüßungen verwenden
 La pantalla de inicio puede saludarte por tu nombre.|The home screen can greet you by name.|A tela inicial pode saudar você pelo nome.|L’accueil peut vous saluer par votre prénom.|La schermata iniziale può salutarti per nome.|Die Startseite kann dich beim Namen begrüßen.
 Enviar con Enter|Send with Enter|Enviar com Enter|Envoyer avec Entrée|Invia con Invio|Mit Enter senden
 Desactívalo para enviar con Ctrl/⌘ + Enter y usar Enter para saltar de línea.|Turn off to send with Ctrl/⌘ + Enter and use Enter for new lines.|Desative para enviar com Ctrl/⌘ + Enter e usar Enter para nova linha.|Désactivez pour envoyer avec Ctrl/⌘ + Entrée.|Disattiva per inviare con Ctrl/⌘ + Invio.|Aus: Senden mit Strg/⌘ + Enter, Enter für neue Zeile.
 Avisarme cuando haya respuesta|Notify me when there’s a reply|Avisar quando houver resposta|M’avertir quand la réponse arrive|Avvisami quando c’è una risposta|Bei Antwort benachrichtigen
-Recibe una notificación del sistema cuando la IA termine, con Abstract abierto.|Get a system notification when the AI finishes, with Abstract open.|Receba uma notificação quando a IA terminar, com o Abstract aberto.|Notification système quand l’IA termine, Abstract ouvert.|Notifica di sistema quando l’IA finisce, con Abstract aperto.|Systembenachrichtigung, wenn die KI fertig ist und Abstract offen ist.
+Recibe una notificación del sistema cuando la IA termine, con Panda abierto.|Get a system notification when the AI finishes, with Panda open.|Receba uma notificação quando a IA terminar, com o Panda aberto.|Notification système quand l’IA termine, Panda ouvert.|Notifica di sistema quando l’IA finisce, con Panda aperto.|Systembenachrichtigung, wenn die KI fertig ist und Panda offen ist.
 Cuándo avisar|When to notify|Quando avisar|Quand avertir|Quando avvisare|Wann benachrichtigen
 Solo cuando no esté|Only when I’m away|Só quando eu não estiver|Seulement en mon absence|Solo quando non ci sono|Nur wenn ich weg bin
 Siempre|Always|Sempre|Toujours|Sempre|Immer

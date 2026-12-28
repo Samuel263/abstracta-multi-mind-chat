@@ -2,7 +2,7 @@ import { grokipediaQuery as topicOf } from './grokipedia';
 import { formatWikipedia, type WikiArticle, type WikiLang } from './wikipedia';
 
 // Wikimedia pide identificar la aplicación que consulta.
-const HEADERS = { Accept: 'application/json', 'User-Agent': 'Abstract/1.0 (https://abstract24.vercel.app)' };
+const HEADERS = { Accept: 'application/json', 'User-Agent': 'Panda/1.0 (https://abstract24.vercel.app)' };
 interface Query { query?: { search?: { title: string; snippet?: string }[]; pages?: { extract?: string }[] } }
 
 async function api(lang: WikiLang, params: Record<string, string>, send: typeof fetch): Promise<Query> {

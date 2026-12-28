@@ -72,7 +72,7 @@ function NotificationControl({ settings }: { settings: Settings }) {
 function notificationHint(): string {
   const permission = notificationState();
   if (permission === 'denied') return ` ${t('Bloqueadas en este navegador: permítelas en los ajustes del sitio.')}`;
-  if (permission === 'unsupported') return ` ${t('No disponibles aquí. En iPhone o iPad, agrega primero Abstract a la pantalla de inicio.')}`;
+  if (permission === 'unsupported') return ` ${t('No disponibles aquí. En iPhone o iPad, agrega primero Panda a la pantalla de inicio.')}`;
   return '';
 }
 

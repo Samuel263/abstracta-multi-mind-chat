@@ -22,7 +22,7 @@ export function chatMessageRows(conversationId: string, ownerId: string, text: s
   ];
 }
 export function demoReply(input: string) {
-  if (/hola|buenas/i.test(input)) return '¡Hola! Soy Abstract en modo de prueba. Podemos conversar para probar la interfaz; mis respuestas están programadas.';
+  if (/hola|buenas/i.test(input)) return '¡Hola! Soy Panda en modo de prueba. Podemos conversar para probar la interfaz; mis respuestas están programadas.';
   if (/gracias/i.test(input)) return '¡De nada! Esta es una respuesta de prueba programada. ¿Qué más quieres probar?';
   return 'He recibido tu mensaje. Esta es una respuesta programada de prueba: no estoy conectado a un modelo de IA real.';
 }

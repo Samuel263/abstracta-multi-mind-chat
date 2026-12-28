@@ -37,7 +37,7 @@ export const PluginMessage = createContext<{ id: string; awaiting: boolean } | n
 
 type Props = {
   logo: string;
-  /** Qué se pide: "Abstract quiere …". */
+  /** Qué se pide: "Panda quiere …". */
   ask: string;
   /** Nombre corto de la acción y de su objetivo, para la línea que queda en el mensaje. */
   heading: string;

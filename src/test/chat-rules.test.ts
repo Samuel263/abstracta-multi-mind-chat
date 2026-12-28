@@ -18,7 +18,7 @@ describe('Personal workspace rules', () => {
     expect(birthdaySchema.safeParse('2999-01-01').success).toBe(false);
   });
   it('returns predetermined demo answers, never an actual model result', () => {
-    expect(demoReply('Hola')).toBe('¡Hola! Soy Abstract en modo de prueba. Podemos conversar para probar la interfaz; mis respuestas están programadas.');
+    expect(demoReply('Hola')).toBe('¡Hola! Soy Panda en modo de prueba. Podemos conversar para probar la interfaz; mis respuestas están programadas.');
     expect(demoReply('Calcula algo')).toBe('He recibido tu mensaje. Esta es una respuesta programada de prueba: no estoy conectado a un modelo de IA real.');
   });
   it('allows registration once personal account tables are available', () => {

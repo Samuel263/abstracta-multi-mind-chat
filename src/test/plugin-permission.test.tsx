@@ -18,7 +18,7 @@ describe('permiso de plugin sobre el composer', () => {
     const resolved = vi.fn();
     const sendMessage = vi.fn(async () => undefined);
     const { container } = render(<ChatInterface activeId="c1" messages={[reply]} onResolve={resolved} onSend={sendMessage} />);
-    const card = await screen.findByRole('region', { name: 'Abstract quiere crear un evento' });
+    const card = await screen.findByRole('region', { name: 'Panda quiere crear un evento' });
     expect(card.closest('.perm-dock')).not.toBeNull();
     expect(card.querySelector('img')).toHaveAttribute('src', '/plugins/google-calendar.svg');
     expect(card).toHaveTextContent('Dentista');

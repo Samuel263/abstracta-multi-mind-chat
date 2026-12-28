@@ -58,7 +58,7 @@ export function GoogleDocCard({ source, streaming = false, messageId }: { source
   const pending = state === 'idle' || state === 'saving';
   const rows: [string, ReactNode][] = [['Documento', action.action === 'create' ? action.title : target || '…'], ['Contenido', action.content]];
   return (
-    <PluginPermission logo="/plugins/google-docs-2026.svg" ask={appending ? t('Abstract quiere añadir texto a un documento') : t('Abstract quiere crear un documento')}
+    <PluginPermission logo="/plugins/google-docs-2026.svg" ask={appending ? t('Panda quiere añadir texto a un documento') : t('Panda quiere crear un documento')}
       heading={appending ? t('Añadir al documento') : t('Nuevo documento')} subject={action.action === 'create' ? action.title : target} rows={rows}
       pending={pending} ready={!streaming && !loading} saving={state === 'saving'}
       confirmDisabled={blocked} rejectDisabled={loading || state === 'saving'}

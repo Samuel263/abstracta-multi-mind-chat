@@ -53,7 +53,7 @@ export const SECTIONS: SectionDef[] = [
   { id: 'account', group: 'Cuenta', label: 'Perfil', description: 'Tu foto y los datos de tu cuenta.' },
   { id: 'general', group: 'Preferencias', label: 'General', description: 'Comportamiento diario del chat.' },
   { id: 'appearance', group: 'Preferencias', label: 'Apariencia', description: 'Configura el tema visual y las preferencias de pantalla.' },
-  { id: 'models', group: 'IA', label: 'Modelos y uso', description: 'Cómo usa Abstract los modelos que conectaste.' },
+  { id: 'models', group: 'IA', label: 'Modelos y uso', description: 'Cómo usa Panda los modelos que conectaste.' },
 ];
 
 export type ControlKind = 'theme' | 'select' | 'switch';
@@ -69,7 +69,7 @@ export interface SettingDef {
 export const SETTING_DEFS: SettingDef[] = [
   { key: 'showNameInGreeting', section: 'general', label: 'Usar mi nombre en los saludos', description: 'La pantalla de inicio puede saludarte por tu nombre.', keywords: 'welcome hello home name bienvenida saludo nombre inicio', control: 'switch' },
   { key: 'enterToSend', section: 'general', label: 'Enviar con Enter', description: 'Desactívalo para enviar con Ctrl/\u2318 + Enter y usar Enter para saltar de línea.', keywords: 'keyboard shortcut return newline submit teclado atajo línea', control: 'switch' },
-  { key: 'notifyOnComplete', section: 'general', label: 'Avisarme cuando haya respuesta', description: 'Recibe una notificación del sistema cuando la IA termine, con Abstract abierto.', keywords: 'notification alert notificaciones aviso push', control: 'switch' },
+  { key: 'notifyOnComplete', section: 'general', label: 'Avisarme cuando haya respuesta', description: 'Recibe una notificación del sistema cuando la IA termine, con Panda abierto.', keywords: 'notification alert notificaciones aviso push', control: 'switch' },
   { key: 'notifyWhen', section: 'general', label: 'Cuándo avisar', keywords: 'notification background always notificaciones', control: 'select', options: [
     { value: 'background', label: 'Solo cuando no esté' }, { value: 'always', label: 'Siempre' },
   ] },

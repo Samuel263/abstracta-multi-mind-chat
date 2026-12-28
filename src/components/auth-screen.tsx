@@ -53,7 +53,7 @@ export function AuthScreen() {
   const complete = email.trim() !== '' && password.length >= 6 && (!register || name.trim() !== '');
   return <main className="login">
     <section className="login-box">
-      <span className="login-logo" role="img" aria-label="Abstract" />
+      <span className="login-logo" role="img" aria-label="Panda" />
       <h1>{register ? t('Crea tu cuenta') : t('Bienvenido de nuevo')}</h1>
       <button className="login-google" type="button" disabled={pending} onClick={() => void google()}><GoogleIcon />{register ? t('Registrarse con Google') : t('Continuar con Google')}</button>
       <div className="login-or" role="separator"><span>{t('o')}</span></div>

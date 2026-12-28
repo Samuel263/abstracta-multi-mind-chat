@@ -1,7 +1,7 @@
 import { t } from './i18n';
 
 /** Saludos de la pantalla de inicio, según la hora local. `{name}` se reemplaza por el nombre de pila. */
-const MORNING = ['Buenos días', 'Buenos días, {name}', 'Buen día, {name}', '¿Hora de un café y Abstract?', 'Arriba y con ganas, {name}'];
+const MORNING = ['Buenos días', 'Buenos días, {name}', 'Buen día, {name}', '¿Hora de un café y Panda?', 'Arriba y con ganas, {name}'];
 const AFTERNOON = ['Buenas tardes', 'Buenas tardes, {name}', '¿Qué tal la tarde, {name}?', 'Espero que tengas una buena tarde'];
 const EVENING = ['Buenas noches', 'Buenas noches, {name}', 'Qué gusto verte', 'Qué gusto verte, {name}', '¿Qué tal tu día?', '¿Qué tal tu día, {name}?', '¿Qué tienes en mente esta noche?'];
 const LATE_NIGHT_EXTRA = ['Hola, búho nocturno'];

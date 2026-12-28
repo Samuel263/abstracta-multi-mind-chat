@@ -1,5 +1,5 @@
 -- =====================================================================
--- Abstract — ajustes de usuario (panel Settings)
+-- Panda — ajustes de usuario (panel Settings)
 --
 -- Dónde ejecutarlo:
 --   Supabase Dashboard → SQL Editor → New query → pegar todo → Run

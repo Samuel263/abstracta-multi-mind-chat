@@ -1,5 +1,5 @@
 -- =====================================================================
--- Abstract — login con Google: nombre del perfil
+-- Panda — login con Google: nombre del perfil
 --
 -- Dónde ejecutarlo:
 --   Supabase Dashboard → SQL Editor → New query → pegar todo → Run

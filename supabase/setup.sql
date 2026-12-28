@@ -1,5 +1,5 @@
 -- =====================================================================
--- Abstract — setup completo para Supabase (reemplaza Lovable Cloud)
+-- Panda — setup completo para Supabase (reemplaza Lovable Cloud)
 --
 -- Dónde ejecutarlo:
 --   Supabase Dashboard → SQL Editor → New query → pegar todo → Run

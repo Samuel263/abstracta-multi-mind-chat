@@ -72,7 +72,7 @@ export function CalendarActionCard({ source, streaming = false, messageId }: { s
   if (action.location !== undefined && (action.location || editing)) rows.push(['Lugar', action.location || '(se borra)']);
   if (action.description !== undefined && (action.description || editing)) rows.push(['Descripción', action.description || '(se borra)']);
   return (
-    <PluginPermission logo="/plugins/google-calendar.svg" ask={editing ? t('Abstract quiere editar un evento') : t('Abstract quiere crear un evento')}
+    <PluginPermission logo="/plugins/google-calendar.svg" ask={editing ? t('Panda quiere editar un evento') : t('Panda quiere crear un evento')}
       heading={editing ? t('Editar evento') : t('Nuevo evento')} subject={action.title ?? current?.title} rows={rows}
       pending={state === 'idle' || state === 'saving'} ready={!streaming && !loading} saving={state === 'saving'}
       confirmDisabled={blocked} rejectDisabled={loading || state === 'saving'}

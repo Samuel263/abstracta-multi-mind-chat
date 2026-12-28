@@ -39,9 +39,9 @@ describe('Imported React interface', () => {
     const send = vi.fn().mockResolvedValue(undefined);
     render(<ChatInterface onSend={send} />);
     act(() => { vi.advanceTimersByTime(3500); });
-    fireEvent.change(screen.getByLabelText('Mensaje'), { target: { value: 'Hola Abstract' } });
+    fireEvent.change(screen.getByLabelText('Mensaje'), { target: { value: 'Hola Panda' } });
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Enviar mensaje' })); });
-    expect(send).toHaveBeenCalledWith('Hola Abstract');
+    expect(send).toHaveBeenCalledWith('Hola Panda');
     expect(screen.getByLabelText('Mensaje')).toHaveValue('');
   });
 

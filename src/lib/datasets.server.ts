@@ -2,7 +2,7 @@ import { formatDataset, type DatasetId, type Entry } from './datasets';
 import { grokipediaQuery as topicOf } from './grokipedia';
 
 // Las APIs piden identificar la aplicación que consulta.
-const HEADERS = { 'User-Agent': 'Abstract/1.0 (https://abstract24.vercel.app)' };
+const HEADERS = { 'User-Agent': 'Panda/1.0 (https://abstract24.vercel.app)' };
 
 async function get(url: string, send: typeof fetch) {
   const response = await send(url, { headers: HEADERS, signal: AbortSignal.timeout(8_000) });
