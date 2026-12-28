@@ -1,7 +1,6 @@
 import { t as tr } from '@/lib/i18n';
 import { modelStore } from '@/lib/model-store';
 import { providerLogoMarkup } from './provider-logo';
-import { createHomeLogo } from './logo-materials';
 import { providerLabel } from '@/lib/model-providers';
 import { settingsStore } from '@/lib/settings-store';
 import { pickGreeting } from '@/lib/greetings';
@@ -61,8 +60,6 @@ export function initializeInterface() {
       chatsItem=document.querySelector('.chat.chats-item'),accName=document.querySelector('.acc-name').textContent,
       wsName=document.querySelector('.ws .wn').textContent;
   document.getElementById('wspickName').textContent=wsName;
-  var hl=document.getElementById('homeLogo');
-  hl.insertAdjacentHTML('beforeend',document.querySelector('svg.logo').innerHTML);
   function cancelLoad(){clearTimeout(loadT);app.classList.remove('is-loading','is-loading-main');app.removeAttribute('aria-busy')}
   function showView(v){
     var home=v==='home';
@@ -71,7 +68,6 @@ export function initializeInterface() {
     if(chatsItem)chatsItem.classList.toggle('active',!home);
     if(modelOpen)setModelMenu(false);
     if(!home&&incog&&app.dataset.chat==='saved')setIncognito(false);
-    logoGL(home);
   }
 
   /* ── modo incógnito: panel oscuro + saludo propio ── */
@@ -278,32 +274,6 @@ export function initializeInterface() {
   });
   setIdx(sIdx);paintP();renderMenu();syncBtn();
 
-  /* ── logo principal animado (WebGL2) ── */
-  var G={ready:false,raf:0,logo:null};
-  function initLogoGL(){
-    var cv=document.getElementById('homeLogoGL');
-    var dpr=Math.min(3,Math.max(2,window.devicePixelRatio||1));cv.width=Math.round(84*dpr);cv.height=Math.round(73*dpr);
-    G.logo=createHomeLogo(cv,document.querySelector('svg.logo path').getAttribute('d'));
-    if(!G.logo)return false;
-    on(document.querySelector('.main'),'mousemove',function(ev){var r=this.getBoundingClientRect();G.logo.setPointer((ev.clientX-r.left)/r.width*2-1,(ev.clientY-r.top)/r.height*2-1)},{passive:true});
-    return true;
-  }
-  function logoGL(on){
-    cancelAnimationFrame(G.raf);if(!on)return;
-    var home=document.querySelector('.home');
-    if(!home)return;
-    if(!G.ready){G.ready=initLogoGL();if(!G.ready){home.classList.add('no-gl');return}}
-    // Con Seasonal touches el logo es de escarcha; sin él, de metal líquido.
-    G.seasonal=settingsStore.get().seasonalTouches;G.theme=document.documentElement.getAttribute('data-theme');
-    G.logo.show(G.seasonal?'ice':'metal');
-    if(reduce){(function still(){G.logo.render(4.2);if(!G.logo.current)G.raf=requestAnimationFrame(still)})();return}
-    var t0=performance.now()-4200;
-    (function loop(now){G.logo.render((now-t0)/1000);G.raf=requestAnimationFrame(loop)})(performance.now());
-  }
-  cleanups.push(settingsStore.subscribe(function(){
-    if(!G.ready)return;
-    if(settingsStore.get().seasonalTouches!==G.seasonal||document.documentElement.getAttribute('data-theme')!==G.theme)logoGL(document.querySelector('.home'));
-  }));
   on(document.querySelector('.new-conv'),'click',function(){
     cancelLoad();clearTimeout(revT);showView('home');
     app.classList.remove('is-revealing');app.classList.remove('is-revealing-main');void app.offsetWidth;
@@ -342,7 +312,7 @@ export function initializeInterface() {
   showView('home');
 
   return () => {
-    cancelAnimationFrame(G.raf);if(G.logo)G.logo.dispose();
+    
     cleanups.forEach(fn => fn());
     timers.forEach(id => window.clearTimeout(id));
     frames.forEach(id => window.cancelAnimationFrame(id));

@@ -1,3 +1,4 @@
+import PandaNegroMark from './PandaNegroMark';
 import { LanguageDialog } from './language-dialog';
 import { t } from '@/lib/i18n';
 import { useMemo, useEffect, useRef, useState, type CSSProperties, type ReactNode, useSyncExternalStore } from "react";
@@ -315,9 +316,8 @@ function MainPanel(props: ChatProps & { homeResetKey: number }) {
   return (<main className="main" {...attachments.dropHandlers}>
     {attachments.dragging && <div className="drop-zone">{noVision || t('Suelta las imágenes aquí')}</div>}
     <div className="home">
-      <div className="logo-wrap">
-        <canvas id="homeLogoGL" width="360" height="312" aria-hidden="true"></canvas>
-        <svg className="home-logo" id="homeLogo" viewBox="-60 -60 1728 1498"><defs><linearGradient id="hlg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style={{"stopColor": "var(--hl-a)"} as CSSProperties}></stop><stop offset="1" style={{"stopColor": "var(--hl-b)"} as CSSProperties}></stop></linearGradient></defs></svg>
+      <div className="logo-wrap" aria-hidden="true">
+        <PandaNegroMark />
       </div>
       <h1 className="home-title" id="homeTitle"></h1>
     </div>
