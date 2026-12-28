@@ -378,7 +378,7 @@ Monoespaciada|Monospace|Monoespaçada|Chasse fixe|Monospazio|Dicktengleich
 Tamaño de letra|Font size|Tamanho da letra|Taille du texte|Dimensione testo|Schriftgröße
 Tamaño del texto en los mensajes del chat.|Text size in chat messages.|Tamanho do texto nas mensagens.|Taille du texte des messages.|Dimensione del testo nei messaggi.|Textgröße in Chatnachrichten.
 Detalles de temporada|Seasonal touches|Detalhes da estação|Touches saisonnières|Dettagli stagionali|Saisonale Details
-Escarcha y nieve en el cuadro de mensaje.|Frost and snow on the message box.|Geada e neve na caixa de mensagem.|Givre et neige sur la zone de saisie.|Brina e neve sul riquadro.|Frost und Schnee auf Eingabefeld.
+Escarcha y nieve en el cuadro de mensaje y el logo.|Frost and snow on the message box and logo.|Geada e neve na caixa de mensagem e no logo.|Givre et neige sur la zone de saisie et le logo.|Brina e neve sul riquadro e sul logo.|Frost und Schnee auf Eingabefeld und Logo.
 Cambio automático de modelo|Automatic model switching|Troca automática de modelo|Changement automatique de modèle|Cambio automatico di modello|Automatischer Modellwechsel
 Si un modelo falla, se reintenta con tus otros modelos y proveedores guardados.|If a model fails, your other saved models and providers are tried.|Se um modelo falhar, tentam-se os outros salvos.|Si un modèle échoue, les autres modèles enregistrés sont essayés.|Se un modello fallisce, si provano gli altri salvati.|Fällt ein Modell aus, werden deine anderen probiert.
 Pensando…|Thinking…|Pensando…|Réflexion…|Sto pensando…|Denke nach…

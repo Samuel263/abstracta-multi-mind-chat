@@ -1,4 +1,6 @@
 import { useState, useSyncExternalStore } from 'react';
+import { settingsStore } from '@/lib/settings-store';
+import { IceLogo } from './IceLogo';
 import MetallicPaint from './MetallicPaint';
 import logo from './panda-negro.svg';
 
@@ -12,6 +14,12 @@ const isLight = () => document.documentElement.getAttribute('data-theme') === 'l
 export default function PandaNegroMark() {
   const lightMode = useSyncExternalStore(watchTheme, isLight, () => false);
   const [webgl] = useState(() => typeof window !== 'undefined' && 'WebGL2RenderingContext' in window);
+  const ice = useSyncExternalStore(
+    settingsStore.subscribe,
+    () => settingsStore.get().seasonalTouches,
+    () => false,
+  );
+  if (webgl && ice) return <IceLogo key={String(lightMode)} />;
   return (
     <div className="panda-mark">
       {webgl ? (
@@ -23,8 +31,8 @@ export default function PandaNegroMark() {
           edgeBend={0.92}
           scale={1}
           lightMode={lightMode}
-          // Se dibuja a ~500 px y se reduce: a tamaño real el material se ve borroso.
-          dpr={6}
+          // Un píxel del lienzo por píxel de pantalla: reducir más genera dientes de sierra.
+          dpr={window.devicePixelRatio || 2}
         />
       ) : (
         <img src={logo} alt="" />

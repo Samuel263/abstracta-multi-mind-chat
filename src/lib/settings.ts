@@ -78,7 +78,7 @@ export const SETTING_DEFS: SettingDef[] = [
     { value: 'default', label: 'Inter' }, { value: 'system', label: 'Del sistema' }, { value: 'serif', label: 'Con serifa' }, { value: 'mono', label: 'Monoespaciada' },
   ] },
   { key: 'fontSize', section: 'appearance', label: 'Tamaño de letra', description: 'Tamaño del texto en los mensajes del chat.', keywords: 'text size zoom bigger smaller fuente texto grande pequeño', control: 'select', options: [13, 15, 16, 17, 18].map(size => ({ value: String(size), label: `${size}px` })) },
-  { key: 'seasonalTouches', section: 'appearance', label: 'Detalles de temporada', description: 'Escarcha y nieve en el cuadro de mensaje.', keywords: 'snow frost winter christmas holiday effect nieve escarcha invierno navidad', control: 'switch' },
+  { key: 'seasonalTouches', section: 'appearance', label: 'Detalles de temporada', description: 'Escarcha y nieve en el cuadro de mensaje y el logo.', keywords: 'snow frost winter christmas holiday effect nieve escarcha invierno navidad', control: 'switch' },
   { key: 'autoFailover', section: 'models', label: 'Cambio automático de modelo', description: 'Si un modelo falla, se reintenta con tus otros modelos y proveedores guardados.', keywords: 'fallback backup provider retry error switch respaldo proveedor reintentar', control: 'switch' },
 ];
 
