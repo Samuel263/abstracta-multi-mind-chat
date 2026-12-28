@@ -23,6 +23,8 @@ export default function PandaNegroMark() {
           edgeBend={0.92}
           scale={1}
           lightMode={lightMode}
+          // Se dibuja a ~500 px y se reduce: a tamaño real el material se ve borroso.
+          dpr={6}
         />
       ) : (
         <img src={logo} alt="" />
