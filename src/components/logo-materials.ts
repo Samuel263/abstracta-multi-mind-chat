@@ -1,6 +1,6 @@
 /**
  * Logo principal de la pantalla "New Conversation": un canvas WebGL2 con dos materiales animados.
- * Metal líquido por defecto (material original de la app, portado a GLSL ES 3.00) y escarcha con
+ * Metal líquido por defecto (material original de la app, portado a GLSL ES 3.00) y hielo con
  * Seasonal touches (adaptada de Paper Shaders, Apache-2.0, y Shaders.com, MIT).
  */
 import { preloadLogoField } from "./logo-shader";
@@ -91,12 +91,12 @@ const SPECS: Spec[] = [
     frag: FRAG_ICE,
     surface: 0.3,
     surf: true,
-    // Escarcha: mismos tonos que el hielo del composer (más azulados en tema claro para que contraste).
+    // Hielo: borde pálido y centro azul (más intensos en tema claro para que contraste).
     make: () => {
       const light = document.documentElement.getAttribute("data-theme") === "light";
       return pack(
         [],
-        light ? [["#cfe4fa", 0], ["#24466f", 1]] : [["#f7fbff", 0], ["#3b5880", 1]],
+        light ? [["#cdeeff", 0], ["#0d4272", 1]] : [["#e9f9ff", 0], ["#1a5f96", 1]],
       );
     },
   },
