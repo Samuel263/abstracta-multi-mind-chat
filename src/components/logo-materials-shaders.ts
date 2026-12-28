@@ -156,83 +156,129 @@ float f_facet(vec2 p) {
   return 1.0 - clamp((second - first) * 2.4, 0.0, 1.0);
 }
 
-// Hielo macizo: cuerpo liso y translúcido, grietas internas, burbujas y reflejos de vidrio.
-// El logo se ve pequeño: pocas formas grandes y contraste alto.
-vec2 iceWarp(vec2 p) {
-  return p + vec2(m_noise(p * 2.3), m_noise(p * 2.3 + 31.0)) * 0.16;
+// Hielo: bloque tallado que refracta un entorno frío, con núcleo lechoso, planos de fractura y burbujas.
+float fbm(vec2 p) {
+  return m_noise(p) * 0.58 + m_noise(p * 2.07 + 11.0) * 0.29 + m_noise(p * 4.3 + 23.0) * 0.13;
 }
 
-// Fracturas finas y quebradas; la máscara deja zonas de hielo limpio.
-float crack(vec2 p, float scale, float seed) {
-  float edge = f_facet(iceWarp(p) * scale + seed);
-  float mask = smoothstep(-0.12, 0.34, m_noise(p * 2.0 + seed * 3.0));
-  return smoothstep(0.82, 0.99, edge) * mask;
+// Celdas de Voronoi: x,y = azar de la celda, z = distancia al borde.
+vec3 cells(vec2 p) {
+  vec2 fl = floor(p);
+  ivec2 i = ivec2(fl);
+  vec2 f = p - fl;
+  float first = 9.0;
+  float second = 9.0;
+  vec2 id = vec2(0.0);
+  for (int y = -1; y <= 1; y++) {
+    for (int x = -1; x <= 1; x++) {
+      ivec2 c = i + ivec2(x, y);
+      vec2 o = vec2(float(m_hash(c, 1u) >> 8u), float(m_hash(c, 2u) >> 8u)) / 16777216.0;
+      float d = length(vec2(x, y) + o - f);
+      if (d < first) { second = first; first = d; id = o; } else if (d < second) second = d;
+    }
+  }
+  return vec3(id, second - first);
+}
+
+// Relieve de la cara: bisel redondeado, abultado suave, golpes y facetas.
+float iceHeight(vec2 p) {
+  float x = clamp(-shapeAt(p) / 0.085, 0.0, 1.0);
+  float bevel = sqrt(x * (2.0 - x));
+  float dome = texture(uSurf, p * uFieldScale + 0.5).x;
+  vec2 w = p + vec2(fbm(p * 2.0), fbm(p * 2.0 + 7.0)) * 0.22;
+  vec3 c = cells(w * 3.4);
+  float facet = dot(c.xy - 0.5, fract(w * 3.4) - 0.5) * min(c.z * 3.0, 1.0);
+  return bevel * 0.075 + clamp(dome, 0.0, 1.0) * 0.05 + fbm(p * 4.0) * 0.017 + fbm(p * 11.0 + 3.0) * 0.0022 + facet * 0.02;
+}
+
+// Entorno reflejado: cielo claro arriba, sombra fría abajo y dos luces de borde nítido.
+vec3 room(vec3 r) {
+  float up = -r.y;
+  vec3 col = mix(vec3(0.03, 0.12, 0.22), vec3(0.62, 0.80, 0.92), smoothstep(-0.7, 0.75, up));
+  float k = up * 0.8 - r.x * 0.6 + fbm(r.xy * 2.3) * 0.35;
+  col += vec3(0.6) * smoothstep(0.32, 0.46, k) * (1.0 - smoothstep(0.55, 0.75, k));
+  float k2 = r.x * 0.9 + up * 0.25 + fbm(r.xy * 3.1 + 5.0) * 0.3;
+  col += vec3(0.4, 0.5, 0.6) * smoothstep(0.48, 0.57, k2) * (1.0 - smoothstep(0.6, 0.7, k2));
+  return col;
+}
+
+// Una burbuja: borde oscuro, interior claro y un punto de luz.
+vec3 bubbles(vec3 col, vec2 p, float scale, float seed) {
+  vec2 q = p * scale + seed;
+  vec2 fl = floor(q);
+  ivec2 c = ivec2(fl);
+  uint h = m_hash(c, 7u);
+  if ((h & 7u) > 2u) return col;
+  vec2 o = 0.25 + 0.5 * vec2(float(m_hash(c, 8u) >> 8u), float(m_hash(c, 9u) >> 8u)) / 16777216.0;
+  float rad = 0.07 + float((h >> 8u) & 255u) / 255.0 * 0.13;
+  vec2 v = (q - fl - o) / rad;
+  float d = length(v);
+  if (d > 1.0) return col;
+  col = mix(col, col * 0.55, smoothstep(0.45, 0.85, d) * (1.0 - smoothstep(0.9, 1.0, d)));
+  col += vec3(0.5, 0.6, 0.65) * (1.0 - smoothstep(0.0, 0.75, d)) * 0.45;
+  col += vec3(1.0) * (1.0 - smoothstep(0.1, 0.35, length(v + vec2(0.35, 0.4))));
+  return col;
 }
 
 vec4 material(Surface s) {
   if (s.d > 0.02) return vec4(0.0);
-  // Volumen: superficie inflada (tubo redondeado), x = altura, yz = pendiente.
-  vec4 sf = texture(uSurf, s.p * uFieldScale + 0.5);
-  float q = 1.0 - clamp(sf.x, 0.0, 1.0);
-  float steep = q / max(sqrt(max(1.0 - q * q, 0.0)), 0.3);
-  vec2 dome = -sf.yz * steep * 0.9;
+  float light = uMatP[0].x;
+  float e = max(s.px * 1.5, 0.009);
+  vec3 n = normalize(vec3(
+    (iceHeight(s.p - vec2(e, 0.0)) - iceHeight(s.p + vec2(e, 0.0))) / (2.0 * e),
+    (iceHeight(s.p - vec2(0.0, e)) - iceHeight(s.p + vec2(0.0, e))) / (2.0 * e),
+    1.0));
+  float thick = smoothstep(0.0, 0.16, -s.d);
 
-  // Superficie derretida: ondulaciones amplias, sin grano.
-  float e = 0.03;
-  vec2 w = s.p * 3.2;
-  vec2 wave = vec2(m_noise(w + vec2(e, 0.0)) - m_noise(w - vec2(e, 0.0)),
-                   m_noise(w + vec2(0.0, e)) - m_noise(w - vec2(0.0, e))) / (2.0 * e);
-  vec3 n = normalize(vec3(dome + wave * 0.22, 1.0));
-  vec3 L = normalize(vec3(-0.55, -0.65, 0.52));
-  vec3 H = normalize(L + vec3(0.0, 0.0, 1.0));
+  // Lo que se ve a través: luz fría muy deformada por la cara irregular.
+  vec2 q = s.p + n.xy * 0.34;
+  float behind = fbm(q * 2.4 + 4.0) + q.y * 0.35;
+  vec3 through = mix(C_shadow.rgb, C_lit.rgb, smoothstep(-0.34, 0.62, behind));
+  // El grosor absorbe primero el rojo: de ahí el azul verdoso del hielo.
+  vec3 col = through * exp(-vec3(1.15, 0.36, 0.14) * thick * mix(0.8, 0.5, light));
 
-  // Refracción: lo que hay dentro se deforma según la superficie.
-  vec2 inside = s.p + n.xy * 0.09;
+  // Núcleo lechoso con agujas, el aire que queda atrapado al congelarse.
+  vec2 m = s.p + n.xy * 0.08;
+  float needles = smoothstep(-0.25, 0.4, fbm(m * 9.0 + 9.0 + fbm(m * 5.0) * 1.4));
+  float milk = smoothstep(-0.24, 0.3, fbm(m * 2.6 + 31.0)) * thick;
+  col = mix(col, vec3(0.87, 0.93, 0.96), clamp(milk * (0.38 + needles * 0.52 + light * 0.1), 0.0, 0.8));
 
-  // Color según grosor: borde claro y centro azul profundo.
-  float thick = smoothstep(0.0, 0.17, -s.d);
-  vec3 pale = C_lit.rgb;
-  vec3 deep = C_shadow.rgb;
-  vec3 mid = mix(deep, pale, 0.52) * vec3(0.82, 1.02, 1.08);
-  float cloud = m_noise(iceWarp(inside) * 2.6) * 0.5 + 0.5;
-  float depth = clamp(thick * 0.82 + (cloud - 0.5) * 0.9, 0.0, 1.0);
-  vec3 rgb = mix(pale, mid, smoothstep(0.08, 0.5, depth));
-  rgb = mix(rgb, deep, smoothstep(0.45, 0.98, depth));
+  // Planos de fractura: láminas que brillan hacia un lado, no líneas sueltas.
+  vec2 fp = mat2(0.82, -0.57, 0.57, 0.82) * (s.p + n.xy * 0.12);
+  vec3 f = cells(fp * vec2(1.8, 3.8) + fbm(fp * 4.0) * 0.5);
+  float sheet = step(0.66, f.x) * smoothstep(0.0, 0.5, f.z) * (1.0 - smoothstep(0.1, 0.75, f.z + f.y * 0.3));
+  col = mix(col, vec3(0.93, 0.98, 1.0), sheet * 0.7);
+  float hair = (1.0 - smoothstep(0.0, 0.035, f.z)) * smoothstep(0.02, 0.3, fbm(fp * 3.0 + 17.0));
+  col = mix(col, vec3(0.9, 0.97, 1.0), hair * 0.55);
 
-  // Corazón lechoso, como el aire atrapado al congelarse.
-  float milk = smoothstep(0.12, 0.6, m_noise(inside * 3.4 + 17.0));
-  rgb = mix(rgb, pale, milk * thick * 0.14);
+  col = bubbles(col, m, 11.0, 0.0);
+  col = mix(col, bubbles(col, m + n.xy * 0.05, 23.0, 40.0), 0.5);
 
-  // Dos capas de grietas a distinta profundidad, con su sombra al lado.
-  float near = crack(s.p + n.xy * 0.04, 3.1, 3.0);
-  float nearShadow = crack(s.p + n.xy * 0.04 - vec2(0.018, 0.022), 3.1, 3.0);
-  float far = crack(s.p + n.xy * 0.16, 5.4, 11.0);
-  rgb = mix(rgb, deep * 0.75, clamp(nearShadow - near, 0.0, 1.0) * 0.45);
-  rgb = mix(rgb, pale, far * 0.28);
-  rgb = mix(rgb, vec3(0.95, 0.99, 1.0), near * 0.75);
+  // Reflejo de Fresnel sobre la cara mojada.
+  float fres = 0.07 + 0.93 * pow(1.0 - clamp(n.z, 0.0, 1.0), 2.2);
+  vec3 refl = room(reflect(vec3(0.0, 0.0, -1.0), n));
+  col = mix(col, refl, clamp(fres, 0.0, 0.85));
+  vec3 L = normalize(vec3(-0.5, -0.65, 0.55));
+  float spec = pow(clamp(dot(reflect(-L, n), vec3(0.0, 0.0, 1.0)), 0.0, 1.0), 40.0);
+  col += spec * 0.55 + max(dot(refl - 0.85, vec3(0.45)), 0.0) * 0.3;
 
-  // Burbujas.
-  float bubble = 1.0 - smoothstep(0.012, 0.035, m_worley(inside * 7.0));
-  bubble *= smoothstep(0.1, 0.4, m_noise(inside * 3.0 + 57.0));
-  rgb = mix(rgb, vec3(0.9, 0.98, 1.0), bubble * 0.8);
+  // Escarcha fina que se agarra a los bordes.
+  float rime = smoothstep(0.05, 0.4, fbm(s.p * 4.5 + 61.0)) * (1.0 - thick * 0.8);
+  float grain = smoothstep(-0.15, 0.55, m_noise(s.p * 48.0));
+  col = mix(col, vec3(0.94, 0.97, 1.0), rime * grain * 0.6);
 
-  // Luz que entra arriba y se concentra abajo, del lado contrario.
-  float caustic = pow(q, 2.0) * clamp(dot(n.xy, -L.xy) * 1.4, 0.0, 1.0);
-  rgb = mix(rgb, vec3(0.55, 0.93, 1.0), caustic * 0.65);
-  rgb *= 0.74 + 0.24 * clamp(dot(n, L) + 0.45, 0.0, 1.0);
+  // Canto: luz atrapada abajo a la derecha y una arista que recorta la silueta.
+  float edge = 1.0 - smoothstep(0.012, 0.05, -s.d);
+  float lit = clamp(dot(s.n, normalize(vec2(-0.55, -0.83))) * 0.5 + 0.5, 0.0, 1.0);
+  vec3 rimDark = mix(vec3(0.30, 0.56, 0.72), vec3(0.09, 0.30, 0.48), light);
+  col = mix(col, mix(rimDark, vec3(0.95, 0.99, 1.0), smoothstep(0.45, 0.95, lit)), edge * 0.7);
+  float inner = smoothstep(0.02, 0.045, -s.d) * (1.0 - smoothstep(0.045, 0.085, -s.d));
+  col += vec3(0.45, 0.6, 0.68) * inner * (1.0 - lit) * 0.35;
 
-  // Reflejos duros de superficie mojada.
-  vec3 r = reflect(vec3(0.0, 0.0, -1.0), n);
-  float band = smoothstep(0.1, 0.16, -r.y - r.x * 0.45) * (1.0 - smoothstep(0.36, 0.56, -r.y - r.x * 0.45));
-  float sheen = exp(-pow((s.p.x + s.p.y * 0.6 - (mod(s.time * 0.55, 6.0) - 2.5)) * 5.0, 2.0));
-  float spec = pow(clamp(dot(n, H), 0.0, 1.0), 70.0);
-  float fres = pow(1.0 - clamp(n.z, 0.0, 1.0), 2.0);
-  rgb += (1.0 - rgb) * clamp(band * 0.34 + spec * 0.95 + sheen * 0.3 + fres * 0.2, 0.0, 1.0);
-
-  // Arista nítida del bloque.
-  float rim = 1.0 - smoothstep(0.0, 0.028, -s.d);
-  rgb = mix(rgb, mix(mid, vec3(0.93, 0.98, 1.0), clamp(dot(s.n, L.xy) * 0.8 + 0.6, 0.0, 1.0)), rim * 0.85);
-  return vec4(rgb, 1.0);
+  // Destello que cruza cada tanto.
+  float sweep = exp(-pow((s.p.x + s.p.y * 0.6 - (mod(s.time * 0.5, 7.0) - 2.5)) * 6.0, 2.0));
+  col += sweep * (0.12 + fres * 0.5);
+  return vec4(col, 1.0);
 }
 
 

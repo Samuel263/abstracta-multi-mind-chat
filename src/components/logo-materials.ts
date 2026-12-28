@@ -95,8 +95,8 @@ const SPECS: Spec[] = [
     make: () => {
       const light = document.documentElement.getAttribute("data-theme") === "light";
       return pack(
-        [],
-        light ? [["#cdeeff", 0], ["#0d4272", 1]] : [["#e9f9ff", 0], ["#1a5f96", 1]],
+        [light ? 1 : 0],
+        light ? [["#e6f5fb", 0], ["#649dbd", 1]] : [["#e4f6fc", 0], ["#245474", 1]],
       );
     },
   },
